@@ -1,0 +1,171 @@
+# Gebirgsgruppen der Westalpen nach Höhne/Boulaz
+# Quelle: Wikipedia "Liste der Gebirgsgruppen in den Westalpen"
+# Polygon-Quelle: OpenStreetMap-Relationen
+#
+# grossgliederung: O=Östliche Westalpen (Bodensee–Matterhorn),
+#                  SW=Südwestliche Westalpen (Genfersee–Ligurisches Meer)
+# osm_relation_id: OSM-Relations-ID für den Polygon-Download
+#                  (fehlt bei Gruppen ohne OSM-Gebirgsrelation)
+
+# =========================================================
+# Östliche Westalpen (13 Gruppen, Nr. 69–81)
+# =========================================================
+
+- name: "Appenzeller Alpen"
+  nr: "69"
+  osm_relation_id: 11342353
+  grossgliederung: "O"
+
+- name: "Schwyzer Alpen"
+  nr: "70"
+  osm_relation_id: 11342351
+  grossgliederung: "O"
+
+- name: "Emmentaler Alpen"
+  nr: "71"
+  osm_relation_id: 11342350
+  grossgliederung: "O"
+
+- name: "Freiburger Alpen"
+  nr: "72"
+  osm_relation_id: 11342349
+  grossgliederung: "O"
+
+- name: "Urner Alpen"
+  nr: "73"
+  osm_relation_id: 11342348
+  grossgliederung: "O"
+
+- name: "Glarner Alpen"
+  nr: "74"
+  osm_relation_id: 11342352
+  grossgliederung: "O"
+
+- name: "Berner Alpen"
+  nr: "75"
+  osm_relation_id: 11342347
+  grossgliederung: "O"
+
+- name: "Adula-Alpen"
+  nr: "76"
+  osm_relation_id: 9157715
+  grossgliederung: "O"
+
+- name: "Gotthard-Gruppe"
+  nr: "77"
+  osm_relation_id: 11342346
+  grossgliederung: "O"
+
+- name: "Tambogruppe"
+  nr: "78"
+  # Keine Gebirgs-Relation in OSM gefunden
+  grossgliederung: "O"
+
+- name: "Tessiner Alpen"
+  nr: "79"
+  osm_relation_id: 8147638
+  grossgliederung: "O"
+
+- name: "Leone-Gruppe"
+  nr: "80"
+  osm_relation_id: 11342344
+  grossgliederung: "O"
+
+- name: "Walliser Alpen"
+  nr: "81"
+  osm_relation_id: 10617220
+  grossgliederung: "O"
+
+# =========================================================
+# Südwestliche Westalpen (18 Gruppen, Nr. 82–99)
+# =========================================================
+
+- name: "Chablais-Alpen"
+  nr: "82"
+  osm_relation_id: 12656627
+  grossgliederung: "SW"
+
+- name: "Bornes-Alpen"
+  nr: "83"
+  osm_relation_id: 12114547
+  grossgliederung: "SW"
+
+- name: "Mont-Blanc-Gruppe"
+  nr: "84"
+  osm_relation_id: 7465762
+  grossgliederung: "SW"
+
+- name: "Paradiso-Gruppe"
+  nr: "85"
+  osm_relation_id: 7466231
+  grossgliederung: "SW"
+
+- name: "Rutor-Gruppe"
+  nr: "86"
+  osm_relation_id: 7466117
+  grossgliederung: "SW"
+
+- name: "Bauget-Alpen"
+  nr: "87"
+  osm_relation_id: 7466521
+  grossgliederung: "SW"
+
+- name: "Vanoise"
+  nr: "88"
+  osm_relation_id: 7468709
+  grossgliederung: "SW"
+
+- name: "Chartreuse-Gruppe"
+  nr: "89"
+  osm_relation_id: 7468871
+  grossgliederung: "SW"
+
+- name: "Belledonne-Gruppe"
+  nr: "90"
+  osm_relation_id: 7468786
+  grossgliederung: "SW"
+
+- name: "Pelvoux"
+  nr: "91"
+  osm_relation_id: 7469148
+  grossgliederung: "SW"
+
+- name: "Charbonnel-Gruppe"
+  nr: "92"
+  osm_relation_id: 7467988
+  grossgliederung: "SW"
+
+- name: "Thabor-Gruppe"
+  nr: "93"
+  osm_relation_id: 7468988
+  grossgliederung: "SW"
+
+- name: "Cottische Alpen"
+  nr: "94"
+  osm_relation_id: 7469149
+  grossgliederung: "SW"
+
+- name: "Drôme-Alpen"
+  nr: "95"
+  # Keine Gebirgs-Relation in OSM gefunden (nur Département Drôme)
+  grossgliederung: "SW"
+
+- name: "Provenzalische Alpen"
+  nr: "96"
+  osm_relation_id: 7490092
+  grossgliederung: "SW"
+
+- name: "Provenzalische Voralpen"
+  nr: "97"
+  osm_relation_id: 7490482
+  grossgliederung: "SW"
+
+- name: "Seealpen"
+  nr: "98"
+  osm_relation_id: 7470949
+  grossgliederung: "SW"
+
+- name: "Ligurische Alpen"
+  nr: "99"
+  osm_relation_id: 7470631
+  grossgliederung: "SW"

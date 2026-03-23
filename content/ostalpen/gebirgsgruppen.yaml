@@ -1,0 +1,400 @@
+# AVE84 Gebirgsgruppen der Ostalpen
+# Quelle: OpenStreetMap-Relationen (region:type=mountain_area / natural=mountain_range)
+# Zuordnung zur Großgliederung nach Grassler 1984
+# Bezeichnungen gemäß Wikipedia: Liste der Gebirgsgruppen in den Ostalpen (nach AVE)
+#
+# nr: AVE84-Nummer (z.B. "3a", "45c")
+# grossgliederung: N=Nördliche, Z=Zentrale, S=Südliche, W=Westliche Ostalpen
+# osm_relation_id: OSM-Relations-ID für den Polygon-Download
+#                  (osm_relation_ids bei zusammengefassten Gruppen, z.B. Nr. 4)
+
+# =========================================================
+# Nördliche Ostalpen (27 Gruppen, Nr. 1–24)
+# =========================================================
+
+- name: "Bregenzerwaldgebirge"
+  nr: "1"
+  osm_relation_id: 2119132
+  grossgliederung: "N"
+
+- name: "Allgäuer Alpen"
+  nr: "2"
+  osm_relation_id: 2113378
+  grossgliederung: "N"
+
+- name: "Lechquellengebirge"
+  nr: "3a"
+  osm_relation_id: 2128074
+  grossgliederung: "N"
+
+- name: "Lechtaler Alpen"
+  nr: "3b"
+  osm_relation_id: 2113700
+  grossgliederung: "N"
+
+- name: "Wettersteingebirge und Mieminger Kette"
+  nr: "4"
+  osm_relation_ids: [2131103, 2131102]
+  grossgliederung: "N"
+
+- name: "Karwendel"
+  nr: "5"
+  osm_relation_id: 2114147
+  grossgliederung: "N"
+
+- name: "Brandenberger Alpen (Rofangebirge)"
+  nr: "6"
+  osm_relation_id: 2115760
+  grossgliederung: "N"
+
+- name: "Ammergauer Alpen"
+  nr: "7a"
+  osm_relation_id: 2121864
+  grossgliederung: "N"
+
+- name: "Bayerische Voralpen"
+  nr: "7b"
+  osm_relation_id: 2116473
+  grossgliederung: "N"
+
+- name: "Kaisergebirge"
+  nr: "8"
+  osm_relation_id: 2115422
+  grossgliederung: "N"
+
+- name: "Loferer und Leoganger Steinberge"
+  nr: "9"
+  osm_relation_id: 2115878
+  grossgliederung: "N"
+
+- name: "Berchtesgadener Alpen"
+  nr: "10"
+  osm_relation_id: 2110285
+  grossgliederung: "N"
+
+- name: "Chiemgauer Alpen"
+  nr: "11"
+  osm_relation_id: 2121875
+  grossgliederung: "N"
+
+- name: "Salzburger Schieferalpen"
+  nr: "12"
+  osm_relation_id: 2121939
+  grossgliederung: "N"
+
+- name: "Tennengebirge"
+  nr: "13"
+  osm_relation_id: 2127254
+  grossgliederung: "N"
+
+- name: "Dachsteingebirge"
+  nr: "14"
+  osm_relation_id: 2133305
+  grossgliederung: "N"
+
+- name: "Totes Gebirge"
+  nr: "15"
+  osm_relation_id: 2133678
+  grossgliederung: "N"
+
+- name: "Ennstaler Alpen"
+  nr: "16"
+  osm_relation_id: 2184646
+  grossgliederung: "N"
+
+- name: "Salzkammergut-Berge"
+  nr: "17a"
+  osm_relation_id: 2247337
+  grossgliederung: "N"
+
+- name: "Oberösterreichische Voralpen"
+  nr: "17b"
+  osm_relation_id: 2247373
+  grossgliederung: "N"
+
+- name: "Hochschwabgruppe"
+  nr: "18"
+  osm_relation_id: 2247474
+  grossgliederung: "N"
+
+- name: "Mürzsteger Alpen"
+  nr: "19"
+  osm_relation_id: 2247685
+  grossgliederung: "N"
+
+- name: "Rax-Schneeberg-Gruppe"
+  nr: "20"
+  osm_relation_id: 2450508
+  grossgliederung: "N"
+
+- name: "Ybbstaler Alpen"
+  nr: "21"
+  osm_relation_id: 2247594
+  grossgliederung: "N"
+
+- name: "Türnitzer Alpen"
+  nr: "22"
+  osm_relation_id: 2247622
+  grossgliederung: "N"
+
+- name: "Gutensteiner Alpen"
+  nr: "23"
+  osm_relation_id: 2450938
+  grossgliederung: "N"
+
+- name: "Wienerwald"
+  nr: "24"
+  osm_relation_id: 2450802
+  grossgliederung: "N"
+
+# =========================================================
+# Zentrale Ostalpen (27 Gruppen, Nr. 25–47)
+# =========================================================
+
+- name: "Rätikon"
+  nr: "25"
+  osm_relation_id: 2128682
+  grossgliederung: "Z"
+
+- name: "Silvretta"
+  nr: "26"
+  osm_relation_id: 2128866
+  grossgliederung: "Z"
+
+- name: "Samnaungruppe"
+  nr: "27"
+  osm_relation_id: 2128904
+  grossgliederung: "Z"
+
+- name: "Verwall"
+  nr: "28"
+  osm_relation_id: 2128915
+  grossgliederung: "Z"
+
+- name: "Sesvennagruppe"
+  nr: "29"
+  osm_relation_id: 2131534
+  grossgliederung: "Z"
+
+- name: "Ötztaler Alpen"
+  nr: "30"
+  osm_relation_id: 2127947
+  grossgliederung: "Z"
+
+- name: "Stubaier Alpen"
+  nr: "31"
+  osm_relation_id: 2127978
+  grossgliederung: "Z"
+
+- name: "Sarntaler Alpen"
+  nr: "32"
+  osm_relation_id: 2128006
+  grossgliederung: "Z"
+
+- name: "Tuxer Alpen"
+  nr: "33"
+  osm_relation_id: 2127994
+  grossgliederung: "Z"
+
+- name: "Kitzbüheler Alpen"
+  nr: "34"
+  osm_relation_id: 2127484
+  grossgliederung: "Z"
+
+- name: "Zillertaler Alpen"
+  nr: "35"
+  osm_relation_id: 2127524
+  grossgliederung: "Z"
+
+- name: "Venedigergruppe"
+  nr: "36"
+  osm_relation_id: 2129053
+  grossgliederung: "Z"
+
+- name: "Rieserfernergruppe"
+  nr: "37"
+  osm_relation_id: 2129138
+  grossgliederung: "Z"
+
+- name: "Villgratner Berge"
+  nr: "38"
+  osm_relation_id: 2129147
+  grossgliederung: "Z"
+
+- name: "Granatspitzgruppe"
+  nr: "39"
+  osm_relation_id: 2129171
+  grossgliederung: "Z"
+
+- name: "Glocknergruppe"
+  nr: "40"
+  osm_relation_id: 2129185
+  grossgliederung: "Z"
+
+- name: "Schobergruppe"
+  nr: "41"
+  osm_relation_id: 2129328
+  grossgliederung: "Z"
+
+- name: "Goldberggruppe"
+  nr: "42"
+  osm_relation_id: 2129451
+  grossgliederung: "Z"
+
+- name: "Kreuzeckgruppe"
+  nr: "43"
+  osm_relation_id: 2129513
+  grossgliederung: "Z"
+
+- name: "Ankogelgruppe"
+  nr: "44"
+  osm_relation_id: 2129638
+  grossgliederung: "Z"
+
+- name: "Radstädter Tauern"
+  nr: "45a"
+  osm_relation_id: 2131475
+  grossgliederung: "Z"
+
+- name: "Schladminger Tauern"
+  nr: "45b"
+  osm_relation_id: 2139207
+  grossgliederung: "Z"
+
+- name: "Rottenmanner und Wölzer Tauern"
+  nr: "45c"
+  osm_relation_id: 2139250
+  grossgliederung: "Z"
+
+- name: "Seckauer Tauern"
+  nr: "45d"
+  osm_relation_id: 2139274
+  grossgliederung: "Z"
+
+- name: "Gurktaler Alpen"
+  nr: "46a"
+  osm_relation_id: 2174087
+  grossgliederung: "Z"
+
+- name: "Lavanttaler Alpen"
+  nr: "46b"
+  osm_relation_id: 2451118
+  grossgliederung: "Z"
+
+- name: "Randgebirge östlich der Mur"
+  nr: "47"
+  osm_relation_id: 2451058
+  grossgliederung: "Z"
+
+# =========================================================
+# Südliche Ostalpen (15 Gruppen, Nr. 48–60)
+# =========================================================
+
+- name: "Ortler-Alpen"
+  nr: "48a"
+  osm_relation_id: 2139363
+  grossgliederung: "S"
+
+- name: "Sobretta-Gavia-Gruppe"
+  nr: "48b"
+  osm_relation_id: 2506610
+  grossgliederung: "S"
+
+- name: "Nonsberggruppe"
+  nr: "48c"
+  osm_relation_id: 2171176
+  grossgliederung: "S"
+
+- name: "Adamello-Presanella-Alpen"
+  nr: "49"
+  osm_relation_id: 2507329
+  grossgliederung: "S"
+
+- name: "Gardaseeberge"
+  nr: "50"
+  osm_relation_id: 2509205
+  grossgliederung: "S"
+
+- name: "Brentagruppe"
+  nr: "51"
+  osm_relation_id: 2141596
+  grossgliederung: "S"
+
+- name: "Dolomiten"
+  nr: "52"
+  osm_relation_id: 2139488
+  grossgliederung: "S"
+
+- name: "Fleimstaler Alpen"
+  nr: "53"
+  osm_relation_id: 2170204
+  grossgliederung: "S"
+
+- name: "Vizentiner Alpen"
+  nr: "54"
+  osm_relation_id: 2513045
+  grossgliederung: "S"
+
+- name: "Gailtaler Alpen"
+  nr: "56"
+  osm_relation_id: 2170766
+  grossgliederung: "S"
+
+- name: "Karnischer Hauptkamm"
+  nr: "57a"
+  osm_relation_id: 2515873
+  grossgliederung: "S"
+
+- name: "Südliche Karnische Alpen"
+  nr: "57b"
+  osm_relation_id: 2171020
+  grossgliederung: "S"
+
+- name: "Julische Alpen"
+  nr: "58"
+  osm_relation_id: 2174015
+  grossgliederung: "S"
+
+- name: "Karawanken und Bachergebirge"
+  nr: "59"
+  osm_relation_id: 2515928
+  grossgliederung: "S"
+
+- name: "Steiner Alpen"
+  nr: "60"
+  osm_relation_id: 2513971
+  grossgliederung: "S"
+
+# =========================================================
+# Westliche Ostalpen (6 Gruppen, Nr. 63–68)
+# =========================================================
+
+- name: "Plessur-Alpen"
+  nr: "63"
+  osm_relation_id: 2505682
+  grossgliederung: "W"
+
+- name: "Plattagruppe"
+  nr: "64"
+  osm_relation_id: 2505756
+  grossgliederung: "W"
+
+- name: "Albula-Alpen"
+  nr: "65"
+  osm_relation_id: 2505790
+  grossgliederung: "W"
+
+- name: "Bernina-Alpen"
+  nr: "66"
+  osm_relation_id: 2506037
+  grossgliederung: "W"
+
+- name: "Livigno-Alpen"
+  nr: "67"
+  osm_relation_id: 2506103
+  grossgliederung: "W"
+
+- name: "Bergamasker Alpen"
+  nr: "68"
+  osm_relation_id: 2506537
+  grossgliederung: "W"

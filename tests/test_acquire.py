@@ -1,7 +1,16 @@
 """Tests für src/regions.py und src/acquire.py."""
 
 from src.regions import BBox, Region, load_regions, get_alpen_bbox
-from src.acquire import srtm_tiles_for_bbox, overpass_to_geojson
+from src.acquire import (
+    srtm_tiles_for_bbox,
+    overpass_to_geojson,
+    load_gebirgsgruppen_yaml,
+    _build_ave84_query,
+    _assemble_rings,
+    _relation_to_polygon,
+    _merge_polygons,
+    overpass_to_ave84_geojson,
+)
 
 
 class TestBBox:
@@ -124,3 +133,317 @@ class TestOverpassToGeojson:
         f = geojson["features"][0]
         assert f["geometry"]["type"] == "LineString"
         assert len(f["geometry"]["coordinates"]) == 3
+
+
+# ============================================================
+# AVE84 Gebirgsgruppen
+# ============================================================
+
+class TestLoadGebirgsgruppen:
+    def test_loads_yaml(self):
+        gruppen = load_gebirgsgruppen_yaml("ostalpen")
+        assert len(gruppen) >= 70  # 75 erwartet
+
+    def test_required_keys(self):
+        gruppen = load_gebirgsgruppen_yaml("ostalpen")
+        for g in gruppen:
+            assert "name" in g
+            assert "nr" in g
+            assert "osm_relation_ids" in g
+            assert isinstance(g["osm_relation_ids"], list)
+            assert len(g["osm_relation_ids"]) >= 1
+            assert "grossgliederung" in g
+
+    def test_nr_unique(self):
+        gruppen = load_gebirgsgruppen_yaml("ostalpen")
+        nrs = [g["nr"] for g in gruppen]
+        assert len(nrs) == len(set(nrs)), "Doppelte AVE84-Nummern"
+
+    def test_nr_format(self):
+        """Nr ist ein String wie '1', '3a', '45c'."""
+        import re
+        gruppen = load_gebirgsgruppen_yaml("ostalpen")
+        for g in gruppen:
+            assert re.match(r"^\d+[a-d]?$", g["nr"]), (
+                f"{g['name']}: ungültiges nr-Format '{g['nr']}'"
+            )
+
+    def test_grossgliederung_values(self):
+        gruppen = load_gebirgsgruppen_yaml("ostalpen")
+        for g in gruppen:
+            assert g["grossgliederung"] in ("N", "Z", "S", "W"), (
+                f"{g['name']}: ungültige Großgliederung '{g['grossgliederung']}'"
+            )
+
+    def test_unique_relation_ids(self):
+        gruppen = load_gebirgsgruppen_yaml("ostalpen")
+        ids = [rid for g in gruppen for rid in g["osm_relation_ids"]]
+        assert len(ids) == len(set(ids)), "Doppelte OSM-Relations-IDs"
+
+    def test_multi_relation_group_exists(self):
+        """Mindestens eine Gruppe hat mehrere Relationen (Nr. 4)."""
+        gruppen = load_gebirgsgruppen_yaml("ostalpen")
+        multi = [g for g in gruppen if len(g["osm_relation_ids"]) > 1]
+        assert len(multi) >= 1
+        assert any("Wettersteingebirge" in g["name"] for g in multi)
+
+    def test_unique_names(self):
+        gruppen = load_gebirgsgruppen_yaml("ostalpen")
+        names = [g["name"] for g in gruppen]
+        assert len(names) == len(set(names)), "Doppelte Gruppennamen"
+
+    def test_grossgliederung_counts(self):
+        gruppen = load_gebirgsgruppen_yaml("ostalpen")
+        counts = {}
+        for g in gruppen:
+            counts[g["grossgliederung"]] = counts.get(g["grossgliederung"], 0) + 1
+        assert counts.get("N", 0) == 27
+        assert counts.get("Z", 0) == 27
+        assert counts.get("S", 0) == 15
+        assert counts.get("W", 0) == 6
+
+    def test_total_count(self):
+        gruppen = load_gebirgsgruppen_yaml("ostalpen")
+        assert len(gruppen) == 75
+
+
+class TestLoadGebirsgruppenWestalpen:
+    def test_loads_yaml(self):
+        gruppen = load_gebirgsgruppen_yaml("westalpen")
+        assert len(gruppen) == 31
+
+    def test_required_keys(self):
+        gruppen = load_gebirgsgruppen_yaml("westalpen")
+        for g in gruppen:
+            assert "name" in g
+            assert "nr" in g
+            assert "osm_relation_ids" in g
+            assert isinstance(g["osm_relation_ids"], list)
+            assert "grossgliederung" in g
+
+    def test_grossgliederung_values(self):
+        gruppen = load_gebirgsgruppen_yaml("westalpen")
+        for g in gruppen:
+            assert g["grossgliederung"] in ("O", "SW"), (
+                f"{g['name']}: ungültige Großgliederung '{g['grossgliederung']}'"
+            )
+
+    def test_grossgliederung_counts(self):
+        gruppen = load_gebirgsgruppen_yaml("westalpen")
+        counts = {}
+        for g in gruppen:
+            counts[g["grossgliederung"]] = counts.get(g["grossgliederung"], 0) + 1
+        assert counts.get("O", 0) == 13
+        assert counts.get("SW", 0) == 18
+
+    def test_unique_names(self):
+        gruppen = load_gebirgsgruppen_yaml("westalpen")
+        names = [g["name"] for g in gruppen]
+        assert len(names) == len(set(names))
+
+    def test_unique_nrs(self):
+        gruppen = load_gebirgsgruppen_yaml("westalpen")
+        nrs = [g["nr"] for g in gruppen]
+        assert len(nrs) == len(set(nrs))
+
+    def test_groups_without_osm_id(self):
+        """Tambogruppe und Drôme-Alpen haben keine OSM-Relation."""
+        gruppen = load_gebirgsgruppen_yaml("westalpen")
+        no_osm = [g["name"] for g in gruppen if not g["osm_relation_ids"]]
+        assert "Tambogruppe" in no_osm
+        assert "Drôme-Alpen" in no_osm
+        assert len(no_osm) == 2
+
+    def test_groups_with_osm_id(self):
+        """29 von 31 Gruppen haben eine OSM-Relation."""
+        gruppen = load_gebirgsgruppen_yaml("westalpen")
+        with_osm = [g for g in gruppen if g["osm_relation_ids"]]
+        assert len(with_osm) == 29
+
+
+class TestBuildAve84Query:
+    def test_contains_all_ids(self):
+        query = _build_ave84_query([111, 222, 333])
+        assert "111" in query
+        assert "222" in query
+        assert "333" in query
+
+    def test_out_geom(self):
+        query = _build_ave84_query([111])
+        assert "out geom" in query
+
+    def test_timeout(self):
+        query = _build_ave84_query([111])
+        assert "timeout" in query
+
+
+class TestAssembleRings:
+    def test_single_closed_way(self):
+        way = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]
+        rings = _assemble_rings([way])
+        assert len(rings) == 1
+        assert rings[0][0] == rings[0][-1]
+
+    def test_two_ways_forming_ring(self):
+        w1 = [[0, 0], [1, 0], [1, 1]]
+        w2 = [[1, 1], [0, 1], [0, 0]]
+        rings = _assemble_rings([w1, w2])
+        assert len(rings) == 1
+        assert rings[0][0] == rings[0][-1]
+        assert len(rings[0]) >= 5  # min. 4 Punkte + Schließung
+
+    def test_two_ways_reversed(self):
+        """Zweiter Way muss umgedreht werden."""
+        w1 = [[0, 0], [1, 0], [1, 1]]
+        w2 = [[0, 0], [0, 1], [1, 1]]  # Startpunkt = Startpunkt von w1
+        rings = _assemble_rings([w1, w2])
+        assert len(rings) == 1
+        assert rings[0][0] == rings[0][-1]
+
+    def test_empty_input(self):
+        assert _assemble_rings([]) == []
+
+    def test_two_separate_rings(self):
+        r1 = [[0, 0], [1, 0], [1, 1], [0, 0]]
+        r2 = [[5, 5], [6, 5], [6, 6], [5, 5]]
+        rings = _assemble_rings([r1, r2])
+        assert len(rings) == 2
+
+
+class TestRelationToPolygon:
+    def _make_relation(self, outer_ways):
+        """Hilfsfunktion: Overpass-Relation mit outer-Ways."""
+        members = []
+        for coords in outer_ways:
+            members.append({
+                "type": "way",
+                "role": "outer",
+                "geometry": [{"lon": c[0], "lat": c[1]} for c in coords],
+            })
+        return {"type": "relation", "id": 999, "members": members}
+
+    def test_single_polygon(self):
+        rel = self._make_relation([
+            [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]],
+        ])
+        geom = _relation_to_polygon(rel)
+        assert geom is not None
+        assert geom["type"] == "Polygon"
+
+    def test_multipolygon(self):
+        rel = self._make_relation([
+            [[0, 0], [1, 0], [1, 1], [0, 0]],
+            [[5, 5], [6, 5], [6, 6], [5, 5]],
+        ])
+        geom = _relation_to_polygon(rel)
+        assert geom is not None
+        assert geom["type"] == "MultiPolygon"
+
+    def test_no_outer_ways(self):
+        rel = {"type": "relation", "id": 999, "members": [
+            {"type": "way", "role": "inner", "geometry": [
+                {"lon": 0, "lat": 0}, {"lon": 1, "lat": 1},
+            ]},
+        ]}
+        geom = _relation_to_polygon(rel)
+        assert geom is None
+
+    def test_assembled_polygon(self):
+        """Zwei Ways ergeben zusammen ein Polygon."""
+        rel = self._make_relation([
+            [[0, 0], [1, 0], [1, 1]],
+            [[1, 1], [0, 1], [0, 0]],
+        ])
+        geom = _relation_to_polygon(rel)
+        assert geom is not None
+        assert geom["type"] == "Polygon"
+
+
+class TestMergePolygons:
+    def test_two_polygons_to_multi(self):
+        a = {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}
+        b = {"type": "Polygon", "coordinates": [[[5, 5], [6, 5], [6, 6], [5, 5]]]}
+        merged = _merge_polygons(a, b)
+        assert merged["type"] == "MultiPolygon"
+        assert len(merged["coordinates"]) == 2
+
+    def test_polygon_plus_multi(self):
+        a = {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}
+        b = {"type": "MultiPolygon", "coordinates": [
+            [[[5, 5], [6, 5], [6, 6], [5, 5]]],
+            [[[8, 8], [9, 8], [9, 9], [8, 8]]],
+        ]}
+        merged = _merge_polygons(a, b)
+        assert merged["type"] == "MultiPolygon"
+        assert len(merged["coordinates"]) == 3
+
+
+class TestOverpassToAve84Geojson:
+    def _make_overpass_relation(self, rid, coords):
+        return {
+            "type": "relation",
+            "id": rid,
+            "members": [{
+                "type": "way",
+                "role": "outer",
+                "geometry": [{"lon": c[0], "lat": c[1]} for c in coords],
+            }],
+        }
+
+    def test_basic_conversion(self):
+        gruppen = [
+            {"name": "Testgruppe", "osm_relation_ids": [42], "grossgliederung": "N"},
+        ]
+        data = {
+            "elements": [
+                self._make_overpass_relation(42, [
+                    [10, 47], [11, 47], [11, 48], [10, 48], [10, 47],
+                ]),
+            ]
+        }
+        geojson = overpass_to_ave84_geojson(data, gruppen)
+        assert geojson["type"] == "FeatureCollection"
+        assert len(geojson["features"]) == 1
+        f = geojson["features"][0]
+        assert f["properties"]["name"] == "Testgruppe"
+        assert f["properties"]["grossgliederung"] == "N"
+        assert f["geometry"]["type"] == "Polygon"
+
+    def test_multi_relation_group(self):
+        """Zwei Relationen werden zu einem MultiPolygon zusammengeführt."""
+        gruppen = [
+            {"name": "Kombi", "osm_relation_ids": [10, 20], "grossgliederung": "N"},
+        ]
+        data = {
+            "elements": [
+                self._make_overpass_relation(10, [
+                    [0, 0], [1, 0], [1, 1], [0, 1], [0, 0],
+                ]),
+                self._make_overpass_relation(20, [
+                    [5, 5], [6, 5], [6, 6], [5, 6], [5, 5],
+                ]),
+            ]
+        }
+        geojson = overpass_to_ave84_geojson(data, gruppen)
+        assert len(geojson["features"]) == 1
+        f = geojson["features"][0]
+        assert f["properties"]["name"] == "Kombi"
+        assert f["geometry"]["type"] == "MultiPolygon"
+        assert len(f["geometry"]["coordinates"]) == 2
+
+    def test_unknown_relation_ignored(self):
+        gruppen = [
+            {"name": "A", "osm_relation_ids": [1], "grossgliederung": "N"},
+        ]
+        data = {
+            "elements": [
+                {"type": "relation", "id": 999, "members": []},
+            ]
+        }
+        geojson = overpass_to_ave84_geojson(data, gruppen)
+        assert len(geojson["features"]) == 0
+
+    def test_empty_elements(self):
+        geojson = overpass_to_ave84_geojson({"elements": []}, [])
+        assert geojson["type"] == "FeatureCollection"
+        assert len(geojson["features"]) == 0

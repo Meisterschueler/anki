@@ -33,10 +33,14 @@ COLOR_CITY_TEXT = (30, 30, 30, 255)
 
 # Einteilung: Großgliederungs-Kürzel → Farbe (halbtransparent)
 COLOR_EINTEILUNG = {
-    "N": (0, 200, 200, 100),    # türkis
-    "Z": (240, 160, 0, 100),    # orange
-    "S": (0, 180, 0, 100),      # grün
-    "W": (220, 0, 0, 100),      # rot
+    # Ostalpen
+    "N": (0, 200, 200, 100),      # türkis — Nördliche Ostalpen
+    "Z": (240, 160, 0, 100),      # orange — Zentrale Ostalpen
+    "S": (0, 180, 0, 100),        # grün — Südliche Ostalpen
+    "W": (160, 50, 200, 100),     # violett — Westliche Ostalpen
+    # Westalpen
+    "O": (50, 100, 220, 100),     # blau — Östliche Westalpen
+    "SW": (220, 70, 130, 100),    # rosa — Südwestliche Westalpen
 }
 
 RIVER_WIDTH_PX = 2

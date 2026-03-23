@@ -12,14 +12,14 @@ Das Deck ist mehrstufig aufgebaut:
   - **Übersicht** — Karten zur Gliederung des gesamten Alpenraums (eigene Basemap für den gesamten Alpenraum). Inhalte:
     - Haupttäler (vereinfachte, großräumige Täler, z.B. "Inntal" statt "Oberinntal"/"Unterinntal")
     - Einzugsgebiete der großen Flusssysteme
-    - Großgliederung (Ostalpen: Nördliche/Zentrale/Südliche/Westliche; Westalpen: Nördliche/Südliche)
+    - Großgliederung (Ostalpen: Nördliche/Zentrale/Südliche/Westliche; Westalpen: Östliche/Südwestliche)
   - **Ostalpen** (Subdeck nur für die Ostalpen)
     - Täler (feingranular, z.B. "Oberinntal", "Unterinntal")
     - Seen
     - Gebirgsgruppen (nach AVE84 — Alpenvereinseinteilung der Ostalpen, 1984)
     - Gipfel
     - Pässe
-  - **Westalpen** (Subdeck für die Westalpen) — *zurückgestellt, Gebirgsgruppen-Datenquelle noch ungeklärt*
+  - **Westalpen** (Subdeck für die Westalpen) — *zurückgestellt*
     - Täler (feingranular)
     - Seen
     - Gebirgsgruppen (nach der Einteilung von Boulaz/Höhne, Quelle: [Wikipedia Alpenkarte](https://de.wikipedia.org/wiki/Alpen#/media/Datei:Alpenkarte.svg))
@@ -46,6 +46,7 @@ Allen Karten ist der prinzipielle Aufbau gemeinsam: Vorder- und/oder Rückseite 
 - **Täler**: OpenStreetMap (manuell kuratierte Liste)
 - **Gebirgsgruppen Ostalpen**: AVE84 (Alpenvereinseinteilung 1984)
 - **Gebirgsgruppen Westalpen**: Boulaz/Höhne (nach Wikipedia Alpenkarte.svg)
+- **Einzugsgebiete**: HydroBASINS Level 08 Europe (hydrosheds.org)
 
 ## Standardlayer
 
@@ -78,8 +79,10 @@ Zeigt die Einteilung des jeweiligen Alpenraums. Alle Einteilungs-Layer sind grun
   - Nördliche Ostalpen: **türkis**
   - Zentrale Ostalpen: **orange**
   - Südliche Ostalpen: **grün**
-  - Westliche Ostalpen: **rot**
-- **Westalpen**: Gebirgsgruppen nach Boulaz/Höhne
+  - Westliche Ostalpen: **violett**
+- **Westalpen**: Gebirgsgruppen nach Boulaz/Höhne, farblich nach Großgliederung:
+  - Östliche Westalpen: **blau**
+  - Südwestliche Westalpen: **rosa**
 
 Dieser Layer ist mit dem Button "Einteilung" ein- und ausblendbar.
 

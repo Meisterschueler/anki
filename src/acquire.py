@@ -3,31 +3,36 @@
 Downloads:
 - SRTM 90m DEM-Tiles von CGIAR-CSI
 - OSM-Features (Flüsse, Seen, Grenzen, Täler) via Overpass API
-- AVE84 Gebirgsgruppen (Hinweis: erfordert manuelle Vorbereitung)
-- HydroBASINS (Hinweis: erfordert manuellen Download)
+- AVE84 Gebirgsgruppen-Polygone via Overpass API
+- HydroBASINS Level 08 Europe von hydrosheds.org
 
 Usage:
     python -m src.acquire           # alles herunterladen
     python -m src.acquire --dem     # nur DEM
     python -m src.acquire --osm     # nur OSM
+    python -m src.acquire --ave84   # nur AVE84
 """
 
 import argparse
 import io
+import json
 import logging
 import time
 import zipfile
 from pathlib import Path
 
+import yaml
 import requests
 
-from src.regions import DATA_DIR, BBox, get_alpen_bbox
+from src.regions import CONTENT_DIR, DATA_DIR, BBox, get_alpen_bbox
 
 logger = logging.getLogger(__name__)
 
 SRTM_BASE_URL = "https://srtm.csi.cgiar.org/wp-content/uploads/files/srtm_5x5/TIFF"
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 OVERPASS_PAUSE = 10  # Sekunden Pause zwischen Queries, um Rate Limits zu vermeiden
+HYDROBASINS_URL = "https://data.hydrosheds.org/file/HydroBASINS/standard/hybas_eu_lev08_v1c.zip"
+HYDROBASINS_FILE = "hybas_eu_lev08_v1c.shp"
 
 
 # ---------------------------------------------------------------------------
@@ -194,8 +199,6 @@ def overpass_to_geojson(data: dict) -> dict:
 
 def acquire_osm() -> None:
     """Lädt OSM-Daten via Overpass API als GeoJSON."""
-    import json
-
     osm_dir = DATA_DIR / "osm"
     osm_dir.mkdir(parents=True, exist_ok=True)
 
@@ -231,22 +234,223 @@ def acquire_osm() -> None:
 # AVE84 Gebirgsgruppen
 # ---------------------------------------------------------------------------
 
+def load_gebirgsgruppen_yaml(region_key: str = "ostalpen") -> list[dict]:
+    """Lädt die Gebirgsgruppen-Definition aus content/<region>/gebirgsgruppen.yaml.
+
+    Normalisiert osm_relation_id (Einzelwert) und osm_relation_ids (Liste)
+    zu einem einheitlichen Key 'osm_relation_ids' (immer Liste).
+
+    Returns: Liste von Dicts mit keys: name, osm_relation_ids, grossgliederung.
+    """
+    path = CONTENT_DIR / region_key / "gebirgsgruppen.yaml"
+    with open(path, encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+    for g in data:
+        if "osm_relation_ids" in g:
+            pass  # bereits Liste
+        elif "osm_relation_id" in g:
+            g["osm_relation_ids"] = [g.pop("osm_relation_id")]
+        else:
+            g["osm_relation_ids"] = []
+    return data
+
+
+def _build_ave84_query(relation_ids: list[int]) -> str:
+    """Erzeugt eine Overpass-Query, die alle Relationen auf einmal abfragt."""
+    id_filter = ",".join(str(rid) for rid in relation_ids)
+    return (
+        "[out:json][timeout:600];\n"
+        f"(\n  relation(id:{id_filter});\n);\n"
+        "out geom;\n"
+    )
+
+
+def _assemble_rings(ways: list[list[list[float]]]) -> list[list[list[float]]]:
+    """Setzt eine Liste von Way-Koordinaten zu geschlossenen Ringen zusammen.
+
+    Jeder Way ist eine Liste von [lon, lat]. Aufeinanderfolgende Ways werden
+    am passenden Endpunkt verbunden, bis ein geschlossener Ring entsteht.
+
+    Returns: Liste geschlossener Ringe (jeder Ring = Liste von [lon, lat]).
+    """
+    if not ways:
+        return []
+
+    # Kopien anlegen, damit wir sie verbrauchen können
+    remaining = [list(w) for w in ways]
+    rings = []
+
+    while remaining:
+        ring = remaining.pop(0)
+        changed = True
+        while changed and (ring[0] != ring[-1] or len(ring) < 4):
+            changed = False
+            end = ring[-1]
+            for i, way in enumerate(remaining):
+                if way[0] == end:
+                    ring.extend(way[1:])
+                    remaining.pop(i)
+                    changed = True
+                    break
+                elif way[-1] == end:
+                    ring.extend(reversed(way[:-1]))
+                    remaining.pop(i)
+                    changed = True
+                    break
+            if not changed:
+                start = ring[0]
+                for i, way in enumerate(remaining):
+                    if way[-1] == start:
+                        ring = way[:-1] + ring
+                        remaining.pop(i)
+                        changed = True
+                        break
+                    elif way[0] == start:
+                        ring = list(reversed(way[1:])) + ring
+                        remaining.pop(i)
+                        changed = True
+                        break
+
+        # Ring schließen falls nötig
+        if ring[0] != ring[-1]:
+            ring.append(ring[0])
+        if len(ring) >= 4:
+            rings.append(ring)
+
+    return rings
+
+
+def _relation_to_polygon(element: dict) -> dict | None:
+    """Konvertiert ein Overpass-Relations-Element in ein GeoJSON-Polygon/MultiPolygon.
+
+    Extrahiert 'outer'-Ringe und assembliert sie zu Polygonen.
+    """
+    members = element.get("members", [])
+
+    outer_ways = []
+    for member in members:
+        role = member.get("role", "")
+        if member.get("type") == "way" and role in ("outer", ""):
+            if "geometry" in member:
+                coords = [[p["lon"], p["lat"]] for p in member["geometry"]]
+                if len(coords) >= 2:
+                    outer_ways.append(coords)
+
+    if not outer_ways:
+        return None
+
+    rings = _assemble_rings(outer_ways)
+    if not rings:
+        return None
+
+    if len(rings) == 1:
+        return {"type": "Polygon", "coordinates": rings}
+    else:
+        return {"type": "MultiPolygon", "coordinates": [[r] for r in rings]}
+
+
+def _merge_polygons(geom_a: dict, geom_b: dict) -> dict:
+    """Zwei Polygon/MultiPolygon-Geometrien zu einem MultiPolygon zusammenführen."""
+    def _rings(g: dict) -> list:
+        if g["type"] == "Polygon":
+            return [g["coordinates"]]
+        return g["coordinates"]  # MultiPolygon
+    return {"type": "MultiPolygon", "coordinates": _rings(geom_a) + _rings(geom_b)}
+
+
+def overpass_to_ave84_geojson(
+    data: dict,
+    gruppen: list[dict],
+) -> dict:
+    """Konvertiert Overpass-Relations-Daten in ein AVE84-GeoJSON.
+
+    Unterstützt Gruppen mit mehreren OSM-Relationen (osm_relation_ids).
+    Jedes Feature bekommt Properties: name, grossgliederung.
+    """
+    # Mapping: OSM-ID → Liste von Gruppen-Infos (eine ID kann nur zu einer Gruppe gehören)
+    id_to_info = {}
+    for g in gruppen:
+        for rid in g["osm_relation_ids"]:
+            id_to_info[rid] = g
+
+    # Polygone pro Relation extrahieren
+    relation_polygons: dict[int, dict] = {}
+    for element in data.get("elements", []):
+        if element["type"] != "relation":
+            continue
+        osm_id = element["id"]
+        if osm_id not in id_to_info:
+            continue
+        geom = _relation_to_polygon(element)
+        if geom:
+            relation_polygons[osm_id] = geom
+
+    # Pro Gruppe: alle Relationen zusammenführen
+    features = []
+    for g in gruppen:
+        polys = [relation_polygons[rid] for rid in g["osm_relation_ids"]
+                 if rid in relation_polygons]
+        if not polys:
+            for rid in g["osm_relation_ids"]:
+                if rid not in relation_polygons:
+                    logger.warning(
+                        "Keine Polygon-Geometrie für %s (OSM %d)",
+                        g["name"], rid,
+                    )
+            continue
+
+        geom = polys[0]
+        for p in polys[1:]:
+            geom = _merge_polygons(geom, p)
+
+        features.append({
+            "type": "Feature",
+            "properties": {
+                "name": g["name"],
+                "grossgliederung": g["grossgliederung"],
+            },
+            "geometry": geom,
+        })
+
+    return {"type": "FeatureCollection", "features": features}
+
+
 def acquire_ave84() -> None:
-    """Prüft ob AVE84-Daten vorhanden sind und gibt Hinweise."""
-    ave84_path = DATA_DIR / "gebirgsgruppen" / "ave84.geojson"
+    """Lädt AVE84-Gebirgsgruppen-Polygone via Overpass API."""
+    ave84_dir = DATA_DIR / "gebirgsgruppen"
+    ave84_dir.mkdir(parents=True, exist_ok=True)
+    ave84_path = ave84_dir / "ave84.geojson"
 
     if ave84_path.exists():
         logger.info("AVE84-Daten vorhanden: %s", ave84_path)
         return
 
-    (DATA_DIR / "gebirgsgruppen").mkdir(parents=True, exist_ok=True)
-    logger.warning(
-        "AVE84-Daten fehlen: %s\n"
-        "  Die Gebirgsgruppen-Polygone nach AVE84 müssen manuell bereitgestellt werden.\n"
-        "  Erwartetes Format: GeoJSON FeatureCollection mit Properties:\n"
-        "    - name: Name der Gebirgsgruppe\n"
-        "    - grossgliederung: 'N' | 'Z' | 'S' | 'W' (Nördliche/Zentrale/Südliche/Westliche)",
-        ave84_path,
+    gruppen = load_gebirgsgruppen_yaml()
+    relation_ids = [rid for g in gruppen for rid in g["osm_relation_ids"]]
+    logger.info(
+        "Lade %d AVE84-Gebirgsgruppen (%d Relationen) via Overpass ...",
+        len(gruppen), len(relation_ids),
+    )
+
+    query = _build_ave84_query(relation_ids)
+    raw = query_overpass(query)
+    geojson = overpass_to_ave84_geojson(raw, gruppen)
+
+    n_features = len(geojson["features"])
+    n_expected = len(gruppen)
+    if n_features < n_expected:
+        received_names = {f["properties"]["name"] for f in geojson["features"]}
+        for g in gruppen:
+            if g["name"] not in received_names:
+                ids = g["osm_relation_ids"]
+                logger.warning("Kein Polygon erhalten: %s (OSM %s)", g["name"], ids)
+
+    with open(ave84_path, "w", encoding="utf-8") as f:
+        json.dump(geojson, f, ensure_ascii=False)
+
+    logger.info(
+        "AVE84: %d/%d Gebirgsgruppen → %s",
+        n_features, n_expected, ave84_path,
     )
 
 
@@ -255,22 +459,32 @@ def acquire_ave84() -> None:
 # ---------------------------------------------------------------------------
 
 def acquire_hydrobasins() -> None:
-    """Prüft ob HydroBASINS-Daten vorhanden sind und gibt Hinweise."""
-    hydrobasins_path = DATA_DIR / "hydrobasins" / "hybas_eu_lev08_v1c.shp"
+    """Lädt HydroBASINS Level 08 Europe herunter, falls nicht vorhanden."""
+    hydrobasins_dir = DATA_DIR / "hydrobasins"
+    hydrobasins_path = hydrobasins_dir / HYDROBASINS_FILE
 
     if hydrobasins_path.exists():
         logger.info("HydroBASINS-Daten vorhanden: %s", hydrobasins_path)
         return
 
-    (DATA_DIR / "hydrobasins").mkdir(parents=True, exist_ok=True)
-    logger.warning(
-        "HydroBASINS-Daten fehlen: %s\n"
-        "  Download von: https://www.hydrosheds.org/products/hydrobasins\n"
-        "  Benötigt: HydroBASINS Level 08, Region Europe\n"
-        "  Die .shp-Datei (+ .shx, .dbf, .prj) nach %s entpacken.",
-        hydrobasins_path,
-        hydrobasins_path.parent,
-    )
+    hydrobasins_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("Lade HydroBASINS Level 08 Europe (ca. 32 MB) ...")
+    resp = requests.get(HYDROBASINS_URL, timeout=120)
+    resp.raise_for_status()
+
+    with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+        # Nur die Shapefile-Komponenten extrahieren (shp, shx, dbf, prj, cpg)
+        shapefile_exts = {".shp", ".shx", ".dbf", ".prj", ".cpg"}
+        extracted = []
+        for member in zf.namelist():
+            if Path(member).suffix.lower() in shapefile_exts:
+                # Flach extrahieren (ohne Unterverzeichnisse)
+                filename = Path(member).name
+                target = hydrobasins_dir / filename
+                target.write_bytes(zf.read(member))
+                extracted.append(filename)
+
+    logger.info("HydroBASINS: %d Dateien → %s", len(extracted), hydrobasins_dir)
 
 
 # ---------------------------------------------------------------------------
@@ -281,16 +495,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Quelldaten herunterladen.")
     parser.add_argument("--dem", action="store_true", help="Nur DEM herunterladen")
     parser.add_argument("--osm", action="store_true", help="Nur OSM herunterladen")
+    parser.add_argument("--ave84", action="store_true", help="Nur AVE84 herunterladen")
     parser.add_argument("--check", action="store_true", help="Nur prüfen was fehlt")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
-    run_all = not (args.dem or args.osm or args.check)
+    run_all = not (args.dem or args.osm or args.ave84 or args.check)
 
-    if args.check or run_all:
-        acquire_ave84()
+    if args.check:
         acquire_hydrobasins()
+        return
 
     if args.dem or run_all:
         acquire_dem()
@@ -298,10 +513,11 @@ def main() -> None:
     if args.osm or run_all:
         acquire_osm()
 
-    if not args.check:
-        # Immer prüfen ob manuelle Daten da sind
+    if args.ave84 or run_all:
         acquire_ave84()
-        acquire_hydrobasins()
+
+    # Immer prüfen ob manuelle Daten da sind
+    acquire_hydrobasins()
 
 
 if __name__ == "__main__":
