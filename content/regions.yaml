@@ -6,14 +6,14 @@ uebersicht:
 
 ostalpen:
   name: "Ostalpen"
-  bbox: [9.2, 45.5, 17.5, 48.5]
+  bbox: [9.05, 45.2, 16.82, 48.62]
   basemap_rotation: true
   einteilung: "ave84"
   kartentypen: [taeler, seen, gebirgsgruppen, gipfel, paesse]
 
 # westalpen:                     # zurückgestellt
 #   name: "Westalpen"
-#   bbox: [4.0, 43.5, 10.0, 48.0]
+#   bbox: [4.5, 42.8, 9.9, 47.7]
 #   basemap_rotation: true
 #   einteilung: "boulaz_hoehne"
 #   kartentypen: [taeler, seen, gebirgsgruppen, gipfel, paesse]

@@ -4,6 +4,7 @@ Lädt die Regionskonfiguration aus content/regions.yaml und stellt
 Bounding Boxes und Bildabmessungen bereit.
 """
 
+import math
 from pathlib import Path
 from typing import NamedTuple
 
@@ -41,6 +42,17 @@ class BBox(NamedTuple):
     def is_landscape(self) -> bool:
         return self.width_deg >= self.height_deg
 
+    @property
+    def aspect_ratio(self) -> float:
+        """Seitenverhältnis (Breite/Höhe) mit cos(mid_lat)-Korrektur.
+
+        In EPSG:4326 (Plate Carrée) ist 1° Länge physisch kürzer als
+        1° Breite — der Faktor ist cos(Breitengrad). Ohne Korrektur
+        wären die Karten in X-Richtung gestreckt.
+        """
+        mid_lat = math.radians((self.south + self.north) / 2)
+        return (self.width_deg * math.cos(mid_lat)) / self.height_deg
+
     def overpass_str(self) -> str:
         """Bounding Box im Overpass-Format: south,west,north,east."""
         return f"{self.south},{self.west},{self.north},{self.east}"
@@ -58,14 +70,23 @@ class Region:
         self.kartentypen: list[str] = config.get("kartentypen", [])
 
     def image_size(self) -> tuple[int, int]:
-        """Bildgröße in Pixeln (width, height) unter Einhaltung der Maxima."""
-        ratio = self.bbox.width_deg / self.bbox.height_deg
-        if self.bbox.is_landscape:
+        """Bildgröße in Pixeln (width, height) unter Einhaltung der Maxima.
+
+        Verwendet bbox.aspect_ratio (cos(mid_lat)-korrigiert), damit die
+        Karte trotz Plate-Carrée-Projektion realistische Proportionen hat.
+        """
+        ratio = self.bbox.aspect_ratio
+        if ratio >= 1:  # Querformat
             w = MAX_LONG
-            h = min(int(w / ratio), MAX_SHORT)
-        else:
+            h = int(w / ratio)
+        else:  # Hochformat
             h = MAX_LONG
-            w = min(int(h * ratio), MAX_SHORT)
+            w = int(h * ratio)
+        # Kurzseite auf MAX_SHORT begrenzen
+        if min(w, h) > MAX_SHORT:
+            scale = MAX_SHORT / min(w, h)
+            w = int(w * scale)
+            h = int(h * scale)
         return w, h
 
     def __repr__(self) -> str:

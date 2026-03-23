@@ -50,7 +50,7 @@
   lon: 10.8167
   hoehe: 1216
   azimut: 170
-  taeler: ["Inntal bei Imst", "Lechtal bei Reutte"]
+  taeler: ["Oberinntal", "Lechtal"]
 
 - name: "Semmering"
   lat: 47.6333

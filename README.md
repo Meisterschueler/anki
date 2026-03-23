@@ -33,6 +33,7 @@ Allen Karten ist der prinzipielle Aufbau gemeinsam: Vorder- und/oder Rückseite 
 ### Projektion und Bildformat
 
 - Projektion: **EPSG:4326** (Plate Carrée / Equirectangular)
+- Aspekt-Korrektur: **cos(mid_lat)** — korrigiert das Seitenverhältnis, damit 1° Länge und 1° Breite im Bild proportional korrekt dargestellt werden (ohne Korrektur wäre die Karte bei 47° N um ~47% zu breit)
 - Bildformat: **WebP** (konfigurierbar über `IMG_EXT` in `src/regions.py`)
 - Alle Layer eines Subdecks haben identische Abmessungen
 - Maximale Abmessungen: Die längste Seite ist max. **3840 px**, die kürzeste max. **2160 px** (hartes Maximum). Bei den Ostalpen ist die X-Achse die längere, bei den Westalpen die Y-Achse.
