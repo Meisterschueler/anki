@@ -1,116 +1,127 @@
-# Peak Soaring — Alpen-Lerndecks für Anki
+# Anki "Alpen"
 
-Erzeugt Anki-Lerndecks (`.apkg`) für **Gebirgsgruppen** und **Landmarks** der Alpen.
+Dies ist die Spezifikation für das Anki-Deck "Alpen".
 
-## Unterstützte Decks
+Mit diesem Projekt wird automatisch ein Deck für die Lernsoftware "Anki" generiert. Es heißt "Alpen", weil es zum Lernen der Geographie der Alpen bestimmt ist. Es richtet sich speziell an Segelflieger, d.h. an Personen, die sich im Alpenraum großräumig orientieren müssen.
 
-### Gebirgsgruppen (Polygon-Decks)
+## Aufbau des Decks
 
-| Region | System | Gruppen | Datenquelle |
-|--------|--------|---------|-------------|
-| Ostalpen | AVE 84 | 75 | OSM (`ref:aveo`) |
-| Westalpen | SOIUSA (Sezioni) | 14 | uMap (homoalpinus.com) |
-| Westalpen | SOIUSA (Sottosezioni) | 55 | uMap (homoalpinus.com) |
+Das Deck ist mehrstufig aufgebaut:
 
-### POI-Decks (Punkte)
+- **Alpen** (Hauptdeck)
+  - **Übersicht** — Karten zur Gliederung des gesamten Alpenraums (eigene Basemap für den gesamten Alpenraum). Inhalte:
+    - Haupttäler (vereinfachte, großräumige Täler, z.B. "Inntal" statt "Oberinntal"/"Unterinntal")
+    - Einzugsgebiete der großen Flusssysteme
+    - Großgliederung (Ostalpen: Nördliche/Zentrale/Südliche/Westliche; Westalpen: Nördliche/Südliche)
+  - **Ostalpen** (Subdeck nur für die Ostalpen)
+    - Täler (feingranular, z.B. "Oberinntal", "Unterinntal")
+    - Seen
+    - Gebirgsgruppen (nach AVE84 — Alpenvereinseinteilung der Ostalpen, 1984)
+    - Gipfel
+    - Pässe
+  - **Westalpen** (Subdeck für die Westalpen)
+    - Täler (feingranular)
+    - Seen
+    - Gebirgsgruppen (nach der Einteilung von Boulaz/Höhne, Quelle: [Wikipedia Alpenkarte](https://de.wikipedia.org/wiki/Alpen#/media/Datei:Alpenkarte.svg))
+    - Gipfel
+    - Pässe
 
-| Region | System | POIs | Inhalt |
-|--------|--------|------|--------|
-| Ostalpen | POIs | 40 | Gipfel, Pässe, Orte, Täler aus "Peak Soaring" |
+## Karten
+
+Allen Karten ist der prinzipielle Aufbau gemeinsam: Vorder- und/oder Rückseite haben eine stumme Karte der Alpen (oder einen Ausschnitt) und ggf. weitere Layer, die über Buttons vom Benutzer ein- und ausgeblendet werden können. Der Zustand der Buttons wird in der Session gespeichert.
+
+### Projektion und Bildformat
+
+- Projektion: **EPSG:4326** (Plate Carrée / Equirectangular)
+- Bildformat: **AVIF**
+- Alle Layer eines Subdecks haben identische Abmessungen
+- Maximale Abmessungen: Die längste Seite ist max. **3840 px**, die kürzeste max. **2160 px** (hartes Maximum). Bei den Ostalpen ist die X-Achse die längere, bei den Westalpen die Y-Achse.
+- Zielgeräte: Desktop und Mobil
+- Kartenausschnitt: Jedes Subdeck zeigt den vollständigen jeweiligen Alpenraum
+
+### Datenquellen
+
+- **DEM**: SRTM 90m (3 arc-second)
+- **Flüsse, Seen, Ländergrenzen**: OpenStreetMap
+- **Täler**: OpenStreetMap (manuell kuratierte Liste)
+- **Gebirgsgruppen Ostalpen**: AVE84 (Alpenvereinseinteilung 1984)
+- **Gebirgsgruppen Westalpen**: Boulaz/Höhne (nach Wikipedia Alpenkarte.svg)
+
+## Standardlayer
+
+Jede Karte hat drei Standardlayer, die übereinander dargestellt werden:
+
+1. **Stumme Karte** (immer sichtbar)
+2. **Kontext-Layer** (ein-/ausblendbar per Button "Kontext")
+3. **Einteilungs-Layer** (ein-/ausblendbar per Button "Einteilung")
+
+### Stumme Karte
+
+Die stumme Karte zeigt das Relief (Hillshade), sowie sichtbare Flüsse, Seen und Meere. Sie wird mit Lichteinfall aus **315°** gerendert.
+
+Für die Subdecks "Ostalpen" und "Westalpen" wird eine zusätzliche **rotierte** Version mit Lichteinfall aus **135°** gerendert. Beide Versionen haben in ihrer oberen rechten Ecke einen Nordpfeil. Mit Klick auf den Nordpfeil wird die jeweils andere Beleuchtungsvariante gezeigt. Auch dieser Zustand wird in der Session gespeichert.
+
+### Kontext-Layer
+
+Zeigt **manuell ausgewählte Städte** und **Ländergrenzen**. Dieser Layer ist mit dem Button "Kontext" ein- und ausblendbar.
+
+### Einteilungs-Layer
+
+Zeigt die Einteilung des jeweiligen Alpenraums. Alle Einteilungs-Layer sind grundsätzlich **halbtransparent**.
+
+- **Übersicht**: Großgliederung — Nördliche/Zentrale/Südliche/Westliche Ostalpen und Nördliche/Südliche Westalpen
+- **Ostalpen**: Gebirgsgruppen nach AVE84 (Alpenvereinseinteilung 1984), farblich nach Großgliederung:
+  - Nördliche Ostalpen: **türkis**
+  - Zentrale Ostalpen: **orange**
+  - Südliche Ostalpen: **grün**
+  - Westliche Ostalpen: **rot**
+- **Westalpen**: Gebirgsgruppen nach Boulaz/Höhne
+
+Dieser Layer ist mit dem Button "Einteilung" ein- und ausblendbar.
 
 ## Kartentypen
 
-### Gebirgsgruppen-Karten
+### Täler
 
-Einzelnes Template mit Toggle-Button:
+- **Vorderseite**: "Welches Tal ist das?" — Eine **rote, dicke, gestrichelte Linie** markiert den Talverlauf.
+- **Rückseite**: Name des Tals. Karte bleibt identisch.
 
-- **Vorderseite**: Reliefkarte mit rot hervorgehobener Gruppe + „▦ Einteilung"-Button
-  (blendet die farbige Gesamteinteilung als Hinweis ein)
-- **Rückseite**: Name + höchster Gipfel + Reliefkarte mit Gruppe, Städten und
-  Ländergrenzen + „▦ Einteilung"-Button
+### Seen
 
-### POI-Karten
+- **Vorderseite**: "Welcher See ist das?" — Der Mittelpunkt des Sees wird mit einem **roten Ring** markiert.
+- **Rückseite**: Name des Sees. Karte bleibt identisch.
 
-Zwei Templates pro POI:
+### Gebirgsgruppen
 
-- **Template 1 — „Wo ist X?"**: Name gegeben → Ort auf der Karte finden
-- **Template 2 — „Was ist das?"**: Ort markiert → Name erraten
+Eine Gebirgsgruppe wird durch ein Polygon definiert. Auf der Vorderseite wird das Polygon nicht direkt angezeigt, damit der Lernende die Form nicht wiedererkennt. Stattdessen wird gefragt: "Welche Gebirgsgruppe ist das?" und das Polygon wird durch **rote, nicht-transparente Fragezeichen** ersetzt.
 
-## Datenquellen
+**Fragezeichen-Platzierungs-Algorithmus:**
 
-| Quelle | Verwendung |
-|--------|-----------|
-| OpenStreetMap | Gebirgsgruppen-Polygone, Ländergrenzen, Flüsse, Seen |
-| uMap #954288 | SOIUSA-Polygone (Westalpen) |
-| CGIAR-CSI SRTM 90m | Höhenmodell für Reliefkarte |
+1. Finde den **größten einbeschriebenen Kreis** innerhalb des Polygons (Largest Inscribed Circle).
+2. Setze ein Fragezeichen in diesen Kreis, so groß wie der Kreis es erlaubt.
+3. Markiere diese Fläche als belegt.
+4. Finde den nächstgrößten einbeschriebenen Kreis in der verbleibenden freien Fläche des Polygons.
+5. Wiederhole ab Schritt 2 — **abbrechen**, wenn der neue Kreis kleiner als **1/3 des ersten** wäre.
 
-## Setup
+- **Vorderseite**: Fragezeichen-Darstellung + Frage "Welche Gebirgsgruppe ist das?"
+- **Rückseite**: Name der Gebirgsgruppe und das **tatsächliche Polygon** anstelle der Fragezeichen.
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate        # Windows
-pip install -r requirements.txt
-```
+### Gipfel
 
-## Workflow
+- **Vorderseite**: "Welcher Gipfel ist das?" — Der Gipfel wird mit einem **roten Ring** markiert.
+- **Rückseite**: Name des Gipfels, Höhe und Gebirgsgruppe. Karte bleibt identisch.
 
-```bash
-# 1. Geodaten herunterladen
-python scripts/01_download_data.py --region ostalpen
-python scripts/download_soiusa_umap.py   # Westalpen SOIUSA
+### Pässe
 
-# 2. Basemap erzeugen (Hillshade + Seen + Flüsse)
-python scripts/02_generate_basemap.py --region ostalpen
+- **Vorderseite**: "Welcher Pass ist das?" — Der Pass wird mit einem **roten Ring** markiert. Optional zusätzliche Frage: "Welche Täler verbindet er?"
+- **Rückseite**: Name des Passes, Höhe und verbundene Täler. Zusätzlich zum Ring wird ein **roter Doppelpfeil** entlang der Übergangsachse angezeigt (senkrecht zum Kamm, zeigt in Richtung der beiden verbundenen Täler).
 
-# 3. Kartenbilder erzeugen
-python scripts/03_generate_cards.py --region ostalpen --system ave84 --force
-python scripts/03b_generate_poi_cards.py --region ostalpen --system pois --force
+### Einzugsgebiete
 
-# 4. Anki-Deck (.apkg) bauen
-python scripts/04_build_deck.py --region ostalpen --system ave84
-python scripts/04_build_deck.py --region ostalpen --system pois
+- **Vorderseite**: "Wo ist der [Flussname] und wie ist sein Einzugsgebiet?" — Karte ohne Markierung.
+- **Rückseite**: Flussname und ein **rotes Polygon**, das das Einzugsgebiet zeigt.
 
-# 5. Tests ausführen
-python scripts/05_run_tests.py
-```
+### Großgliederung
 
-## Projektstruktur
-
-```
-peak_soaring/
-├── models.py                        # Gebirgsgruppe Dataclass
-├── deck.py                          # Region / Classification / Deck / POIDeck
-├── classifications/
-│   ├── ave84.py                     # 75 Ostalpen-Gruppen (AVE 84)
-│   ├── soiusa.py                    # 14 Westalpen-Sezioni (SOIUSA)
-│   ├── soiusa_sts.py                # 55 Westalpen-Sottosezioni (SOIUSA)
-│   └── pois.py                      # 40 POIs (Gipfel, Pässe, Orte, Täler)
-├── regions/
-│   ├── ostalpen.py                  # Bbox, Städte, Projektion
-│   └── westalpen.py
-├── scripts/
-│   ├── 01_download_data.py          # OSM + DEM herunterladen
-│   ├── 02_generate_basemap.py       # Rendering-Funktionen (Basemap, Polygone, …)
-│   ├── 03_generate_cards.py         # Kartenbilder für Polygon-Decks
-│   ├── 03b_generate_poi_cards.py    # Kartenbilder für POI-Decks
-│   ├── 04_build_deck.py             # .apkg-Export (Polygon + POI)
-│   ├── 05_run_tests.py              # Pytest-Runner
-│   └── download_soiusa_umap.py      # SOIUSA-Polygone von uMap
-├── tests/
-│   ├── test_deck_size.py            # .apkg Dateigröße < 50 MB
-│   └── test_image_dimensions.py     # Alle Bilder gleiche Dimensionen
-├── data/
-│   ├── osm/                         # GeoJSON (Polygone, Grenzen, Gewässer)
-│   └── dem/                         # Höhenmodell (GeoTIFF)
-└── output/
-    ├── ostalpen_ave84/              # .apkg + Bilder
-    ├── ostalpen_pois/               # .apkg + Bilder
-    ├── westalpen_soiusa/            # .apkg + Bilder
-    └── westalpen_soiusa_sts/        # .apkg + Bilder
-```
-
-## Lizenz
-
-- Kartendaten: © OpenStreetMap Contributors (ODbL)
-- SOIUSA-Polygone: homoalpinus.com / Capleymar
-- SRTM-Daten: CGIAR-CSI / NASA (Public Domain)
+- **Vorderseite**: "Wo liegen die [Name]?" (z.B. "Wo liegen die Nördlichen Ostalpen?") — Karte ohne Markierung.
+- **Rückseite**: Ein **rotes Polygon**, das den gefragten Bereich markiert, sowie die geographischen Merkmale (Täler, Flüsse), die diese Grenze definieren.
