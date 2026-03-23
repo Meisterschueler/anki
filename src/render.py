@@ -26,6 +26,8 @@ from src.cards import (
     render_tal_overlay,
     render_punkt_overlay,
     render_pass_back_overlay,
+    render_gebirgsgruppe_front,
+    render_gebirgsgruppe_back,
     render_polygon_overlay,
 )
 from src.layers import render_basemap, render_einteilung, render_kontext
@@ -100,7 +102,7 @@ def render_region(region: Region) -> None:
         elif kartentyp == "grossgliederung":
             _render_grossgliederung(region, out_dir, prefix)
         elif kartentyp == "gebirgsgruppen":
-            logger.info("Gebirgsgruppen-Overlays übersprungen (noch nicht implementiert)")
+            _render_gebirgsgruppen(region, out_dir, prefix)
 
 
 # ==============================================================
@@ -168,6 +170,38 @@ def _render_paesse(region: Region, out_dir: Path, prefix: str) -> None:
                 region, item["lat"], item["lon"], item["azimut"],
             )
             save_avif(img, back)
+
+
+def _render_gebirgsgruppen(
+    region: Region, out_dir: Path, prefix: str,
+) -> None:
+    """Rendert Gebirgsgruppen-Overlays (Fragezeichen VS, Polygon RS)."""
+    ave84_path = DATA_DIR / "gebirgsgruppen" / "ave84.geojson"
+    if not ave84_path.exists():
+        logger.warning("AVE84-GeoJSON nicht vorhanden: %s", ave84_path)
+        return
+    with open(ave84_path, encoding="utf-8") as f:
+        geojson = json.load(f)
+
+    for feature in geojson["features"]:
+        name = feature["properties"]["name"]
+        safe = _safe_filename(name)
+
+        front_path = out_dir / f"{prefix}_gebirgsgruppe_{safe}_front.avif"
+        if not front_path.exists():
+            img = render_gebirgsgruppe_front(region, feature)
+            if img:
+                save_avif(img, front_path)
+            else:
+                logger.warning("Kein Front-Overlay für Gebirgsgruppe '%s'", name)
+
+        back_path = out_dir / f"{prefix}_gebirgsgruppe_{safe}_back.avif"
+        if not back_path.exists():
+            img = render_gebirgsgruppe_back(region, feature)
+            if img:
+                save_avif(img, back_path)
+            else:
+                logger.warning("Kein Back-Overlay für Gebirgsgruppe '%s'", name)
 
 
 def _render_einzugsgebiete(

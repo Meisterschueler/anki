@@ -55,12 +55,13 @@ anki/
 │   │   ├── einzugsgebiete.yaml
 │   │   └── grossgliederung.yaml
 │   ├── ostalpen/
+│   │   ├── gebirgsgruppen.yaml
 │   │   ├── taeler.yaml
 │   │   ├── seen.yaml
 │   │   ├── gipfel.yaml
 │   │   └── paesse.yaml
 │   └── westalpen/              # zurückgestellt
-│       ├── taeler.yaml
+│       ├── gebirgsgruppen.yaml
 │       ├── seen.yaml
 │       ├── gipfel.yaml
 │       └── paesse.yaml
@@ -244,9 +245,10 @@ Pässe haben zusätzlich eine Übergangsachse (Azimut in Grad), die die Richtung
 Polygone kommen direkt aus den Quelldaten (GeoJSON) und werden über den Namen verknüpft. Die YAML-Datei enthält nur Metadaten und die Zuordnung zur Großgliederung:
 
 ```yaml
-# content/ostalpen/gebirgsgruppen.yaml wird nicht benötigt —
-# die Gebirgsgruppen kommen vollständig aus data/gebirgsgruppen/ave84.geojson
-# Die Zuordnung zu N/Z/S/W steht als Attribut im GeoJSON.
+# content/ostalpen/gebirgsgruppen.yaml definiert die AVE84-Gruppen
+# mit Name, Nr, Großgliederung (N/Z/S/W) und OSM-Relations-ID(s).
+# acquire.py lädt damit die Polygone via Overpass und erzeugt
+# data/gebirgsgruppen/ave84.geojson.
 ```
 
 ## Tests

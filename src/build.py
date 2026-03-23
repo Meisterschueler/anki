@@ -15,7 +15,7 @@ from pathlib import Path
 import genanki
 import yaml
 
-from src.regions import CONTENT_DIR, OUTPUT_DIR, Region, load_regions
+from src.regions import CONTENT_DIR, DATA_DIR, OUTPUT_DIR, Region, load_regions
 
 logger = logging.getLogger(__name__)
 
@@ -534,6 +534,39 @@ def build_paesse_notes(
     return notes
 
 
+def build_gebirgsgruppen_notes(
+    region: Region, model: genanki.Model,
+) -> list[genanki.Note]:
+    """Erzeugt Notes für Gebirgsgruppen (AVE84)."""
+    ave84_path = DATA_DIR / "gebirgsgruppen" / "ave84.geojson"
+    if not ave84_path.exists():
+        logger.warning("AVE84-GeoJSON nicht vorhanden: %s", ave84_path)
+        return []
+    import json
+    with open(ave84_path, encoding="utf-8") as f:
+        geojson = json.load(f)
+
+    notes = []
+    for feature in geojson["features"]:
+        name = feature["properties"]["name"]
+        safe = _safe_filename(name)
+        overlay_front = f"{region.key}_gebirgsgruppe_{safe}_front.avif"
+        overlay_back = f"{region.key}_gebirgsgruppe_{safe}_back.avif"
+        notes.append(genanki.Note(
+            model=model,
+            fields=[
+                name,
+                overlay_front,
+                overlay_back,
+                "",
+                "Welche Gebirgsgruppe ist das?",
+            ],
+            guid=genanki.guid_for(f"gebirgsgruppe_{region.key}_{name}"),
+            tags=[region.key, "gebirgsgruppen"],
+        ))
+    return notes
+
+
 def build_einzugsgebiete_notes(
     region: Region, model: genanki.Model,
 ) -> list[genanki.Note]:
@@ -677,9 +710,12 @@ def build_deck() -> Path:
                 notes = build_paesse_notes(region, model)
 
             elif kartentyp == "gebirgsgruppen":
-                # TODO: Gebirgsgruppen benötigen AVE84-Daten
-                logger.info("Gebirgsgruppen übersprungen (AVE84-Daten erforderlich)")
-                continue
+                model = _make_model_two_overlays(
+                    "Gebirgsgruppe", region_key, has_rot, has_eint,
+                    "{{Question}}",
+                    '<div class="answer">{{Name}}</div>',
+                )
+                notes = build_gebirgsgruppen_notes(region, model)
 
             elif kartentyp == "einzugsgebiete":
                 model = _make_model_back_only(
