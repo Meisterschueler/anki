@@ -11,7 +11,6 @@ Usage:
 import argparse
 import logging
 
-import pillow_avif  # noqa: F401 — registriert AVIF-Codec bei Pillow
 from PIL import Image
 
 from src.layers import render_basemap, render_einteilung, render_kontext
