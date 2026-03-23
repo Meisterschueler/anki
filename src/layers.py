@@ -1,0 +1,422 @@
+"""Layer-Rendering: Basemap, Kontext, Einteilung.
+
+Rendert die Standardlayer als PIL Images (RGBA).
+
+- Basemap: Hillshade (aus SRTM DEM) + Meer + Flüsse + Seen + Nordpfeil
+- Kontext: Ländergrenzen + Städte (transparentes Overlay)
+- Einteilung: Gebirgsgruppen-Polygone (halbtransparentes Overlay)
+"""
+
+import json
+import logging
+import math
+from pathlib import Path
+
+import numpy as np
+import yaml
+from PIL import Image, ImageDraw, ImageFont
+
+from src.regions import BBox, Region, CONTENT_DIR, DATA_DIR
+
+logger = logging.getLogger(__name__)
+
+# ============================================================
+# Farben (RGBA)
+# ============================================================
+
+COLOR_SEA = (187, 210, 230, 255)
+COLOR_WATER = (147, 190, 220, 255)
+COLOR_RIVER = (100, 160, 210, 255)
+COLOR_BORDER = (100, 100, 100, 160)
+COLOR_CITY_DOT = (50, 50, 50, 255)
+COLOR_CITY_TEXT = (30, 30, 30, 255)
+
+# Einteilung: Großgliederungs-Kürzel → Farbe (halbtransparent)
+COLOR_EINTEILUNG = {
+    "N": (0, 200, 200, 100),    # türkis
+    "Z": (240, 160, 0, 100),    # orange
+    "S": (0, 180, 0, 100),      # grün
+    "W": (220, 0, 0, 100),      # rot
+}
+
+RIVER_WIDTH_PX = 2
+BORDER_WIDTH_PX = 2
+CITY_DOT_RADIUS = 5
+NORTH_ARROW_SIZE = 60
+
+
+# ============================================================
+# Koordinatentransformation
+# ============================================================
+
+def geo_to_pixel(
+    lon: float, lat: float, bbox: BBox, w: int, h: int,
+) -> tuple[float, float]:
+    """Geographische Koordinaten → Pixel-Koordinaten."""
+    x = (lon - bbox.west) / bbox.width_deg * w
+    y = (bbox.north - lat) / bbox.height_deg * h
+    return x, y
+
+
+def geo_coords_to_pixels(
+    coords: list, bbox: BBox, w: int, h: int,
+) -> list[tuple[float, float]]:
+    """Liste von [lon, lat] Paaren → Liste von (px_x, px_y)."""
+    return [geo_to_pixel(c[0], c[1], bbox, w, h) for c in coords]
+
+
+# ============================================================
+# DEM laden
+# ============================================================
+
+def load_dem(region: Region) -> tuple[np.ndarray, float, float]:
+    """SRTM-Tiles für eine Region laden und zusammenführen.
+
+    Returns:
+        (elevation, cellsize_x_m, cellsize_y_m)
+        elevation: float32 Array, NaN für Nodata/Meer.
+        cellsize_x_m, cellsize_y_m: ungefähre Pixelgröße in Metern.
+    """
+    import rasterio
+    from rasterio.merge import merge
+
+    dem_dir = DATA_DIR / "dem"
+    tile_paths = sorted(dem_dir.glob("srtm_*.tif"))
+
+    if not tile_paths:
+        raise FileNotFoundError(
+            f"Keine SRTM-Tiles in {dem_dir}. "
+            "Bitte zuerst 'python -m src.acquire --dem' ausführen."
+        )
+
+    bbox = region.bbox
+    datasets = []
+    for tp in tile_paths:
+        ds = rasterio.open(tp)
+        b = ds.bounds
+        if b.right > bbox.west and b.left < bbox.east and b.top > bbox.south and b.bottom < bbox.north:
+            datasets.append(ds)
+        else:
+            ds.close()
+
+    if not datasets:
+        raise FileNotFoundError(
+            f"Keine SRTM-Tiles überlappen Region {region.key} ({bbox})."
+        )
+
+    logger.info("Lade %d SRTM-Tile(s) für %s", len(datasets), region.key)
+
+    # Ziel-Auflösung: 2× Bildgröße (guter Kompromiss Qualität/Speicher)
+    w_img, h_img = region.image_size()
+    target_res_x = bbox.width_deg / (w_img * 2)
+    target_res_y = bbox.height_deg / (h_img * 2)
+
+    mosaic, mosaic_transform = merge(
+        datasets,
+        bounds=(bbox.west, bbox.south, bbox.east, bbox.north),
+        res=(target_res_x, target_res_y),
+    )
+
+    for ds in datasets:
+        ds.close()
+
+    elevation = mosaic[0].astype(np.float32)
+    elevation[elevation < -1000] = np.nan  # SRTM nodata (−32768) → NaN
+
+    # Pixelgröße in Metern (Näherung am Breitengrad-Mittelpunkt)
+    center_lat = (bbox.north + bbox.south) / 2
+    lat_m = 111_000.0
+    lon_m = 111_000.0 * math.cos(math.radians(center_lat))
+    rows, cols = elevation.shape
+    cellsize_x = bbox.width_deg / cols * lon_m
+    cellsize_y = bbox.height_deg / rows * lat_m
+
+    logger.info("DEM geladen: %d×%d, Zellgröße %.0f×%.0f m", cols, rows, cellsize_x, cellsize_y)
+    return elevation, cellsize_x, cellsize_y
+
+
+# ============================================================
+# Hillshade
+# ============================================================
+
+def compute_hillshade(
+    elevation: np.ndarray,
+    cellsize_x: float = 1.0,
+    cellsize_y: float = 1.0,
+    azimuth: float = 315.0,
+    altitude: float = 45.0,
+) -> np.ndarray:
+    """Hillshade aus Höhenraster berechnen.
+
+    Parameters:
+        elevation: 2D float-Array (NaN = nodata/Meer)
+        cellsize_x, cellsize_y: Pixelgröße in Metern
+        azimuth: Lichtrichtung in Grad (0=N, 90=O, 315=NW)
+        altitude: Lichthöhe über Horizont in Grad
+
+    Returns:
+        2D uint8 Array (0–255) mit Hillshade.
+    """
+    elev = np.where(np.isnan(elevation), 0.0, elevation)
+
+    # Gradienten in Metern
+    dy, dx = np.gradient(elev, cellsize_y, cellsize_x)
+
+    # Winkel in Radians
+    az_rad = math.radians(360.0 - azimuth + 90.0)
+    alt_rad = math.radians(altitude)
+
+    slope = np.arctan(np.sqrt(dx**2 + dy**2))
+    aspect = np.arctan2(-dy, dx)
+
+    hs = (
+        np.cos(alt_rad) * np.cos(slope)
+        + np.sin(alt_rad) * np.sin(slope) * np.cos(az_rad - aspect)
+    )
+
+    hs = np.clip(hs, 0.0, 1.0)
+    return (hs * 255).astype(np.uint8)
+
+
+# ============================================================
+# GeoJSON laden
+# ============================================================
+
+def load_geojson(path: Path) -> dict | None:
+    """GeoJSON laden. Gibt None zurück wenn Datei fehlt."""
+    if not path.exists():
+        logger.warning("GeoJSON nicht gefunden: %s", path)
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ============================================================
+# Basemap
+# ============================================================
+
+def render_basemap(region: Region, azimuth: float = 315.0) -> Image.Image:
+    """Basemap rendern: Hillshade + Meer + Flüsse + Seen [+ Nordpfeil].
+
+    Returns RGBA PIL Image in region.image_size().
+    """
+    w, h = region.image_size()
+    bbox = region.bbox
+
+    # 1. DEM → Hillshade
+    elevation, cx, cy = load_dem(region)
+    hs = compute_hillshade(elevation, cx, cy, azimuth=azimuth)
+    sea_mask = np.isnan(elevation)
+
+    # 2. Hillshade → RGB (Graustufen)
+    hs_rgb = np.stack([hs, hs, hs], axis=-1)
+    hs_rgb[sea_mask] = COLOR_SEA[:3]
+
+    alpha = np.full(hs.shape, 255, dtype=np.uint8)
+    rgba = np.concatenate([hs_rgb, alpha[..., np.newaxis]], axis=-1)
+
+    img = Image.fromarray(rgba, "RGBA")
+    img = img.resize((w, h), Image.Resampling.LANCZOS)
+
+    # 3. Gewässer zeichnen
+    draw = ImageDraw.Draw(img)
+    _draw_lakes(draw, bbox, w, h)
+    _draw_rivers(draw, bbox, w, h)
+
+    # 4. Nordpfeil (nur bei Regionen mit Rotation)
+    if region.basemap_rotation:
+        _draw_north_arrow(draw, w)
+
+    return img
+
+
+# ============================================================
+# Gewässer auf Basemap
+# ============================================================
+
+def _draw_rivers(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
+    geojson = load_geojson(DATA_DIR / "osm" / "alpen_rivers.geojson")
+    if not geojson:
+        return
+    for feature in geojson["features"]:
+        geom = feature["geometry"]
+        _draw_linestring_geom(draw, geom, bbox, w, h, COLOR_RIVER, RIVER_WIDTH_PX)
+
+
+def _draw_lakes(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
+    geojson = load_geojson(DATA_DIR / "osm" / "alpen_lakes.geojson")
+    if not geojson:
+        return
+    for feature in geojson["features"]:
+        geom = feature["geometry"]
+        gtype = geom["type"]
+        if gtype in ("Polygon", "MultiPolygon"):
+            _draw_polygon_geom(draw, geom, bbox, w, h, COLOR_WATER, COLOR_WATER)
+        elif gtype == "LineString":
+            # Geschlossene Ways → als Polygon füllen
+            px = geo_coords_to_pixels(geom["coordinates"], bbox, w, h)
+            if len(px) >= 3:
+                draw.polygon(px, fill=COLOR_WATER, outline=COLOR_WATER)
+        elif gtype == "MultiLineString":
+            for line in geom["coordinates"]:
+                px = geo_coords_to_pixels(line, bbox, w, h)
+                if len(px) >= 3:
+                    draw.polygon(px, fill=COLOR_WATER, outline=COLOR_WATER)
+
+
+# ============================================================
+# Generische Geometrie-Zeichner
+# ============================================================
+
+def _draw_linestring_geom(
+    draw: ImageDraw.Draw, geom: dict, bbox: BBox, w: int, h: int,
+    color: tuple, width: int,
+) -> None:
+    """LineString oder MultiLineString zeichnen."""
+    if geom["type"] == "LineString":
+        px = geo_coords_to_pixels(geom["coordinates"], bbox, w, h)
+        if len(px) >= 2:
+            draw.line(px, fill=color, width=width)
+    elif geom["type"] == "MultiLineString":
+        for line in geom["coordinates"]:
+            px = geo_coords_to_pixels(line, bbox, w, h)
+            if len(px) >= 2:
+                draw.line(px, fill=color, width=width)
+
+
+def _draw_polygon_geom(
+    draw: ImageDraw.Draw, geom: dict, bbox: BBox, w: int, h: int,
+    fill: tuple | None, outline: tuple | None,
+) -> None:
+    """Polygon oder MultiPolygon zeichnen."""
+    if geom["type"] == "Polygon":
+        for ring in geom["coordinates"]:
+            px = geo_coords_to_pixels(ring, bbox, w, h)
+            if len(px) >= 3:
+                draw.polygon(px, fill=fill, outline=outline)
+    elif geom["type"] == "MultiPolygon":
+        for polygon in geom["coordinates"]:
+            for ring in polygon:
+                px = geo_coords_to_pixels(ring, bbox, w, h)
+                if len(px) >= 3:
+                    draw.polygon(px, fill=fill, outline=outline)
+
+
+# ============================================================
+# Nordpfeil
+# ============================================================
+
+def _draw_north_arrow(draw: ImageDraw.Draw, img_width: int) -> None:
+    """Nordpfeil in die obere rechte Ecke zeichnen."""
+    margin = 30
+    size = NORTH_ARROW_SIZE
+    cx = img_width - margin - size // 2
+    cy = margin + size // 2
+
+    # Pfeil-Dreieck (Spitze nach oben)
+    tip = (cx, cy - size // 2)
+    left = (cx - size // 4, cy + size // 4)
+    right = (cx + size // 4, cy + size // 4)
+    draw.polygon([tip, left, (cx, cy), right], fill=(0, 0, 0, 200))
+
+    # "N" unter dem Pfeil
+    try:
+        font = ImageFont.truetype("arial.ttf", size // 3)
+    except OSError:
+        font = ImageFont.load_default()
+    text_bb = draw.textbbox((0, 0), "N", font=font)
+    tw = text_bb[2] - text_bb[0]
+    draw.text(
+        (cx - tw // 2, cy + size // 4 + 4),
+        "N",
+        fill=(0, 0, 0, 200),
+        font=font,
+    )
+
+
+# ============================================================
+# Kontext-Layer
+# ============================================================
+
+def render_kontext(region: Region) -> Image.Image:
+    """Kontext-Layer: Ländergrenzen + Städte (transparentes Overlay)."""
+    w, h = region.image_size()
+    bbox = region.bbox
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    _draw_borders(draw, bbox, w, h)
+    _draw_cities(draw, bbox, w, h)
+
+    return img
+
+
+def _draw_borders(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
+    geojson = load_geojson(DATA_DIR / "osm" / "alpen_borders.geojson")
+    if not geojson:
+        return
+    for feature in geojson["features"]:
+        geom = feature["geometry"]
+        _draw_linestring_geom(draw, geom, bbox, w, h, COLOR_BORDER, BORDER_WIDTH_PX)
+
+
+def _draw_cities(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
+    cities_path = CONTENT_DIR / "staedte.yaml"
+    with open(cities_path, encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+
+    all_cities = list(data.get("basis", []))
+    all_cities.extend(data.get("zusaetzlich", []))
+
+    try:
+        font = ImageFont.truetype("arial.ttf", 18)
+    except OSError:
+        font = ImageFont.load_default()
+
+    for city in all_cities:
+        lat, lon = city["lat"], city["lon"]
+        if not (bbox.west <= lon <= bbox.east and bbox.south <= lat <= bbox.north):
+            continue
+
+        x, y = geo_to_pixel(lon, lat, bbox, w, h)
+
+        r = CITY_DOT_RADIUS
+        draw.ellipse([x - r, y - r, x + r, y + r], fill=COLOR_CITY_DOT)
+        draw.text((x + r + 4, y - 10), city["name"], fill=COLOR_CITY_TEXT, font=font)
+
+
+# ============================================================
+# Einteilungs-Layer
+# ============================================================
+
+def render_einteilung(region: Region) -> Image.Image | None:
+    """Einteilungs-Layer: halbtransparente Klassifikations-Polygone.
+
+    Gibt None zurück wenn keine Einteilung definiert oder Daten fehlen.
+    """
+    if not region.einteilung:
+        return None
+
+    w, h = region.image_size()
+    bbox = region.bbox
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    if region.einteilung == "ave84":
+        _draw_ave84(draw, bbox, w, h)
+
+    return img
+
+
+def _draw_ave84(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
+    """AVE84-Gebirgsgruppen halbtransparent nach Großgliederung einfärben."""
+    geojson = load_geojson(DATA_DIR / "gebirgsgruppen" / "ave84.geojson")
+    if not geojson:
+        return
+
+    for feature in geojson["features"]:
+        props = feature["properties"]
+        gg = props.get("grossgliederung", "")
+        color = COLOR_EINTEILUNG.get(gg, (150, 150, 150, 80))
+
+        _draw_polygon_geom(draw, feature["geometry"], bbox, w, h, fill=color, outline=None)
