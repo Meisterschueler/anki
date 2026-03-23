@@ -221,19 +221,19 @@ def _map_html(
     if overlay_file and side == "front":
         parts.append(
             f'<div class="overlay">'
-            f'{_img_tag(overlay_file)}'
+            f'{overlay_file}'
             f'</div>'
         )
     elif overlay_back_file and side == "back":
         parts.append(
             f'<div class="overlay">'
-            f'{_img_tag(overlay_back_file)}'
+            f'{overlay_back_file}'
             f'</div>'
         )
     elif overlay_file and side == "back":
         parts.append(
             f'<div class="overlay">'
-            f'{_img_tag(overlay_file)}'
+            f'{overlay_file}'
             f'</div>'
         )
 
@@ -435,7 +435,7 @@ def build_taeler_notes(
     notes = []
     for item in items:
         name = item["name"]
-        overlay_file = f"{region.key}_tal_{_safe_filename(name)}.avif"
+        overlay_file = _img_tag(f"{region.key}_tal_{_safe_filename(name)}.avif")
         notes.append(genanki.Note(
             model=model,
             fields=[
@@ -459,7 +459,7 @@ def build_seen_notes(
     notes = []
     for item in items:
         name = item["name"]
-        overlay_file = f"{region.key}_see_{_safe_filename(name)}.avif"
+        overlay_file = _img_tag(f"{region.key}_see_{_safe_filename(name)}.avif")
         notes.append(genanki.Note(
             model=model,
             fields=[
@@ -485,7 +485,7 @@ def build_gipfel_notes(
         name = item["name"]
         hoehe = item["hoehe"]
         gg = item.get("gebirgsgruppe", "")
-        overlay_file = f"{region.key}_gipfel_{_safe_filename(name)}.avif"
+        overlay_file = _img_tag(f"{region.key}_gipfel_{_safe_filename(name)}.avif")
         extra = f"{hoehe} m"
         if gg:
             extra += f" · {gg}"
@@ -514,8 +514,8 @@ def build_paesse_notes(
         name = item["name"]
         hoehe = item["hoehe"]
         taeler = item.get("taeler", [])
-        overlay_front = f"{region.key}_pass_{_safe_filename(name)}_front.avif"
-        overlay_back = f"{region.key}_pass_{_safe_filename(name)}_back.avif"
+        overlay_front = _img_tag(f"{region.key}_pass_{_safe_filename(name)}_front.avif")
+        overlay_back = _img_tag(f"{region.key}_pass_{_safe_filename(name)}_back.avif")
         extra = f"{hoehe} m"
         if taeler:
             extra += f" · {' ↔ '.join(taeler)}"
@@ -550,8 +550,8 @@ def build_gebirgsgruppen_notes(
     for feature in geojson["features"]:
         name = feature["properties"]["name"]
         safe = _safe_filename(name)
-        overlay_front = f"{region.key}_gebirgsgruppe_{safe}_front.avif"
-        overlay_back = f"{region.key}_gebirgsgruppe_{safe}_back.avif"
+        overlay_front = _img_tag(f"{region.key}_gebirgsgruppe_{safe}_front.avif")
+        overlay_back = _img_tag(f"{region.key}_gebirgsgruppe_{safe}_back.avif")
         notes.append(genanki.Note(
             model=model,
             fields=[
@@ -576,7 +576,7 @@ def build_einzugsgebiete_notes(
     notes = []
     for item in items:
         name = item["name"]
-        overlay_file = f"{region.key}_einzugsgebiet_{_safe_filename(name)}.avif"
+        overlay_file = _img_tag(f"{region.key}_einzugsgebiet_{_safe_filename(name)}.avif")
         notes.append(genanki.Note(
             model=model,
             fields=[
@@ -602,7 +602,7 @@ def build_grossgliederung_notes(
         section = data.get(section_key, [])
         for item in section:
             name = item["name"]
-            overlay_file = f"{region.key}_grossgliederung_{_safe_filename(name)}.avif"
+            overlay_file = _img_tag(f"{region.key}_grossgliederung_{_safe_filename(name)}.avif")
             notes.append(genanki.Note(
                 model=model,
                 fields=[
