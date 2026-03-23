@@ -326,7 +326,10 @@ def _draw_lakes(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
             # bestehen aus vielen offenen Segmenten, die nur zusammen-
             # gefügt einen geschlossenen Umriss ergeben.
             shp = shapely_shape(geom)
-            merged = linemerge(shp)
+            if gtype == "MultiLineString":
+                merged = linemerge(shp)
+            else:
+                merged = shp  # LineString direkt verwenden
             for poly in polygonize(merged):
                 poly_geojson = mapping(poly)
                 _draw_polygon_geom(
