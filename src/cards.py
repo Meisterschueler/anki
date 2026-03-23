@@ -34,9 +34,9 @@ logger = logging.getLogger(__name__)
 # Farben & Konstanten
 # ==============================================================
 
-COLOR_MARKER = (220, 30, 30, 255)     # knallrot, nicht-transparent
-COLOR_MARKER_FILL = (220, 30, 30, 0)  # transparent (nur Outline)
-COLOR_POLY = (220, 30, 30, 140)       # rotes Polygon (halbtransparent)
+COLOR_MARKER = (204, 0, 0, 255)       # #cc0000, wie altes Projekt
+COLOR_MARKER_FILL = (204, 0, 0, 0)    # transparent (nur Outline)
+COLOR_POLY = (204, 0, 0, 140)         # rotes Polygon (halbtransparent)
 RING_RADIUS = 18                       # äußerer Radius des Rings
 RING_WIDTH = 4                         # Strichstärke Ring
 VALLEY_LINE_WIDTH = 6                  # dicke gestrichelte Linie

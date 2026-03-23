@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 COLOR_SEA = (187, 210, 230, 255)
 COLOR_WATER = (147, 190, 220, 255)
 COLOR_RIVER = (100, 160, 210, 255)
-COLOR_BORDER = (100, 100, 100, 160)
+COLOR_BORDER = (204, 0, 0, 200)       # feine rote Linie (#cc0000)
 COLOR_CITY_DOT = (50, 50, 50, 255)
 COLOR_CITY_TEXT = (30, 30, 30, 255)
 
@@ -44,7 +44,7 @@ COLOR_EINTEILUNG = {
 }
 
 RIVER_WIDTH_PX = 2
-BORDER_WIDTH_PX = 2
+BORDER_WIDTH_PX = 1
 CITY_DOT_RADIUS = 5
 NORTH_ARROW_SIZE = 60
 
@@ -269,8 +269,8 @@ def render_basemap(region: Region, azimuth: float = 315.0) -> Image.Image:
     # 4. Hillshade mit Farben kombinieren (Multiply-Blending)
     # Hillshade (0-255) als Faktor normalisiert, leicht aufgehellt
     hs_factor = hs.astype(np.float32) / 255.0
-    # Aufhellen: 0.3 + 0.7 * hillshade → Bereich 0.3–1.0
-    hs_factor = 0.3 + 0.7 * hs_factor
+    # Aufhellen: 0.4 + 0.6 * hillshade → Bereich 0.4–1.0
+    hs_factor = 0.4 + 0.6 * hs_factor
     combined = hyp_rgb.astype(np.float32) * hs_factor[..., np.newaxis]
     combined = np.clip(combined, 0, 255).astype(np.uint8)
 
@@ -319,14 +319,19 @@ def _draw_lakes(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
             _draw_polygon_geom(draw, geom, bbox, w, h, COLOR_WATER, COLOR_WATER)
         elif gtype == "LineString":
             # Geschlossene Ways → als Polygon füllen
-            px = geo_coords_to_pixels(geom["coordinates"], bbox, w, h)
-            if len(px) >= 3:
-                draw.polygon(px, fill=COLOR_WATER, outline=COLOR_WATER)
-        elif gtype == "MultiLineString":
-            for line in geom["coordinates"]:
-                px = geo_coords_to_pixels(line, bbox, w, h)
+            coords = geom["coordinates"]
+            if coords and coords[0] == coords[-1]:
+                px = geo_coords_to_pixels(coords, bbox, w, h)
                 if len(px) >= 3:
                     draw.polygon(px, fill=COLOR_WATER, outline=COLOR_WATER)
+        elif gtype == "MultiLineString":
+            # Nur geschlossene Ringe als Polygon füllen;
+            # offene Teillinien ignorieren (Artefakte vermeiden).
+            for line in geom["coordinates"]:
+                if line and line[0] == line[-1]:
+                    px = geo_coords_to_pixels(line, bbox, w, h)
+                    if len(px) >= 3:
+                        draw.polygon(px, fill=COLOR_WATER, outline=COLOR_WATER)
 
 
 # ============================================================
@@ -434,7 +439,7 @@ def _draw_cities(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
     all_cities.extend(data.get("zusaetzlich", []))
 
     try:
-        font = ImageFont.truetype("arial.ttf", 18)
+        font = ImageFont.truetype("arial.ttf", 24)
     except OSError:
         font = ImageFont.load_default()
 

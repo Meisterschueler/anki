@@ -81,24 +81,31 @@ CARD_CSS = """\
   display: none;
 }
 .controls {
-  margin: 8px 0;
+  position: absolute;
+  top: 8px;
+  left: 8px;
   display: flex;
-  gap: 8px;
-  justify-content: center;
+  gap: 6px;
+  z-index: 5;
   flex-wrap: wrap;
 }
 .controls button {
-  padding: 6px 14px;
-  border: 1px solid #999;
-  border-radius: 4px;
-  background: #f0f0f0;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: #2E86C1;
+  background: rgba(235, 245, 251, 0.9);
+  border: 1px solid #AED6F1;
+  border-radius: 5px;
   cursor: pointer;
-  font-size: 14px;
+  line-height: normal;
+}
+.controls button:hover {
+  background: rgba(212, 230, 241, 0.95);
 }
 .controls button.active {
-  background: #4a90d9;
-  color: #fff;
-  border-color: #4a90d9;
+  background: rgba(174, 214, 241, 0.95);
+  color: #1a5276;
+  border-color: #85c1e9;
 }
 .question {
   font-size: 20px;
@@ -264,9 +271,8 @@ def _map_html(
         )
 
     parts.append('</div>')  # overlay-wrap
-    parts.append('</div>')  # map-container
 
-    # Buttons
+    # Buttons (absolut positioniert auf der Karte, außerhalb overlay-wrap)
     buttons = ['<div class="controls">']
     buttons.append(
         '<button class="toggle-btn" data-target="kontext" data-default="off">Kontext</button>'
@@ -277,6 +283,8 @@ def _map_html(
         )
     buttons.append('</div>')
     parts.extend(buttons)
+
+    parts.append('</div>')  # map-container
 
     return "\n".join(parts)
 
