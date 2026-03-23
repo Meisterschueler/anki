@@ -33,7 +33,7 @@ Allen Karten ist der prinzipielle Aufbau gemeinsam: Vorder- und/oder Rückseite 
 ### Projektion und Bildformat
 
 - Projektion: **EPSG:4326** (Plate Carrée / Equirectangular)
-- Bildformat: **AVIF**
+- Bildformat: **WebP** (konfigurierbar über `IMG_EXT` in `src/regions.py`)
 - Alle Layer eines Subdecks haben identische Abmessungen
 - Maximale Abmessungen: Die längste Seite ist max. **3840 px**, die kürzeste max. **2160 px** (hartes Maximum). Bei den Ostalpen ist die X-Achse die längere, bei den Westalpen die Y-Achse.
 - Zielgeräte: Desktop und Mobil
@@ -60,7 +60,11 @@ Jede Karte hat drei Standardlayer, die übereinander dargestellt werden:
 
 Die stumme Karte zeigt das Relief (Hillshade), sowie sichtbare Flüsse, Seen und Meere. Sie wird mit Lichteinfall aus **315°** gerendert.
 
+Die **Farbcodierung** ist hypsometrisch (Höhe → Farbe), basierend auf einer 8-stufigen Palette von Grün (Tiefland, 0 m) über Gelbbraun (Mittelgebirge) und Dunkelbraun (Hochgebirge, ~3000 m) bis fast Weiß (Eis/Schnee, 4200 m). Die Höhenstufen und Farben sind in `HYPSOMETRIC_PALETTE` in `src/layers.py` definiert.
+
 Für die Subdecks "Ostalpen" und "Westalpen" wird eine zusätzliche **rotierte** Version mit Lichteinfall aus **135°** gerendert. Beide Versionen haben in ihrer oberen rechten Ecke einen Nordpfeil. Mit Klick auf den Nordpfeil wird die jeweils andere Beleuchtungsvariante gezeigt. Auch dieser Zustand wird in der Session gespeichert.
+
+**Technische Umsetzung (Option C):** Zwei vorgerenderte Basemaps pro Region — 315° (Nord-oben) und 135° + 180°-Drehung (Süd-oben). Per Klick wird die sichtbare Basemap gewechselt und alle Overlays per CSS `transform: rotate(180deg)` gedreht. So bleibt die Hillshade-Beleuchtung in beiden Orientierungen physikalisch korrekt (Licht immer von links oben).
 
 ### Kontext-Layer
 
@@ -111,7 +115,7 @@ Eine Gebirgsgruppe wird durch ein Polygon definiert. Auf der Vorderseite wird da
 5. Wiederhole ab Schritt 2 — **abbrechen**, wenn der neue Kreis kleiner als **1/3 des ersten** wäre.
 
 - **Vorderseite**: Fragezeichen-Darstellung + Frage "Welche Gebirgsgruppe ist das?"
-- **Rückseite**: Name der Gebirgsgruppe und das **tatsächliche Polygon** anstelle der Fragezeichen.
+- **Rückseite**: Name der Gebirgsgruppe und der **Polygon-Umriss** (nur Kontur, nicht gefüllt) anstelle der Fragezeichen.
 
 ### Gipfel
 

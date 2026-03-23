@@ -10,7 +10,7 @@ ostalpen:
   - name: "Südliche Ostalpen"
     farbe: "grün"
   - name: "Westliche Ostalpen"
-    farbe: "rot"
+    farbe: "violett"
 
 westalpen:  # zurückgestellt
   - name: "Nördliche Westalpen"

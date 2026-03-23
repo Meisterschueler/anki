@@ -255,9 +255,12 @@ def draw_question_marks(
     for cx, cy, radius in marks_px:
         font_size = max(12, int(radius * 1.6))
         try:
-            font = ImageFont.truetype("arial.ttf", font_size)
+            font = ImageFont.truetype("arialbd.ttf", font_size)
         except OSError:
-            font = ImageFont.load_default()
+            try:
+                font = ImageFont.truetype("Arial Bold.ttf", font_size)
+            except OSError:
+                font = ImageFont.load_default()
 
         text_bb = draw.textbbox((0, 0), "?", font=font)
         tw = text_bb[2] - text_bb[0]
@@ -368,16 +371,34 @@ def render_gebirgsgruppe_front(
 def render_gebirgsgruppe_back(
     region: Region, polygon_geojson: dict,
 ) -> Image.Image | None:
-    """Gebirgsgruppen-Rückseite: tatsächliches Polygon."""
+    """Gebirgsgruppen-Rückseite: roter Umriss (ohne Füllung)."""
     w, h = region.image_size()
     bbox = region.bbox
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
     geom = polygon_geojson.get("geometry", polygon_geojson)
-    _draw_polygon_geom(draw, geom, bbox, w, h, fill=COLOR_POLY, outline=COLOR_MARKER)
+    _draw_polygon_outline(draw, geom, bbox, w, h, COLOR_MARKER, RING_WIDTH)
 
     return img
+
+
+def _draw_polygon_outline(
+    draw: ImageDraw.Draw, geom: dict, bbox: BBox, w: int, h: int,
+    color: tuple, width: int,
+) -> None:
+    """Zeichnet nur den Umriss eines Polygons/MultiPolygons als dicke Linie."""
+    if geom["type"] == "Polygon":
+        for ring in geom["coordinates"]:
+            px = geo_coords_to_pixels(ring, bbox, w, h)
+            if len(px) >= 3:
+                draw.line(px + [px[0]], fill=color, width=width, joint="curve")
+    elif geom["type"] == "MultiPolygon":
+        for polygon in geom["coordinates"]:
+            for ring in polygon:
+                px = geo_coords_to_pixels(ring, bbox, w, h)
+                if len(px) >= 3:
+                    draw.line(px + [px[0]], fill=color, width=width, joint="curve")
 
 
 def render_polygon_overlay(

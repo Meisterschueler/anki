@@ -4,7 +4,8 @@ Rendert für jede Region:
 - Standardlayer (Basemap, Kontext, Einteilung)
 - Kartentyp-spezifische Overlays (Tal-Linien, Ringe, Polygone)
 
-Alle Dateien werden als AVIF in output/images/<region>/ gespeichert.
+Alle Dateien werden in output/images/<region>/ gespeichert.
+Das Bildformat wird durch IMG_EXT in src/regions.py gesteuert.
 Dateinamen beginnen mit dem Region-Key als Präfix, damit es im
 Anki-Mediaordner keine Namenskollisionen gibt.
 
@@ -31,15 +32,16 @@ from src.cards import (
     render_polygon_overlay,
 )
 from src.layers import render_basemap, render_einteilung, render_kontext
-from src.regions import CONTENT_DIR, DATA_DIR, OUTPUT_DIR, Region, load_regions
+from src.regions import CONTENT_DIR, DATA_DIR, IMG_EXT, OUTPUT_DIR, Region, load_regions
 
 logger = logging.getLogger(__name__)
 
 
-def save_avif(img: Image.Image, path, quality: int = 80) -> None:
-    """PIL Image als AVIF speichern."""
+def save_image(img: Image.Image, path, quality: int = 80) -> None:
+    """PIL Image im konfigurierten Format speichern (siehe IMG_EXT)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(str(path), format="AVIF", quality=quality)
+    pil_format = IMG_EXT.upper()
+    img.save(str(path), format=pil_format, quality=quality)
     logger.info("Gespeichert: %s (%d×%d)", path, img.width, img.height)
 
 
@@ -64,27 +66,29 @@ def render_region(region: Region) -> None:
 
     # === Standardlayer ===
 
-    # Basemap (normal, 315°)
-    logger.info("Rendere Basemap %s (315°) …", region.key)
+    # Basemap (315° — Beleuchtung von NW, Karte Nord-oben)
+    logger.info("Rendere Basemap %s …", region.key)
     basemap = render_basemap(region, azimuth=315.0)
-    save_avif(basemap, out_dir / f"{prefix}_basemap.avif")
+    save_image(basemap, out_dir / f"{prefix}_basemap.{IMG_EXT}")
 
-    # Basemap (rotiert, 135°)
+    # Rotierte Basemap (135° Beleuchtung, dann 180° drehen → Süd-oben,
+    # Licht weiterhin von links-oben).  Nur für Regionen mit Rotation.
     if region.basemap_rotation:
-        logger.info("Rendere Basemap %s (135°) …", region.key)
+        logger.info("Rendere Basemap (rotiert) %s …", region.key)
         basemap_rot = render_basemap(region, azimuth=135.0)
-        save_avif(basemap_rot, out_dir / f"{prefix}_basemap_rot.avif")
+        basemap_rot = basemap_rot.rotate(180)
+        save_image(basemap_rot, out_dir / f"{prefix}_basemap_rot.{IMG_EXT}")
 
     # Kontext-Layer
     logger.info("Rendere Kontext %s …", region.key)
     kontext = render_kontext(region)
-    save_avif(kontext, out_dir / f"{prefix}_kontext.avif")
+    save_image(kontext, out_dir / f"{prefix}_kontext.{IMG_EXT}")
 
     # Einteilungs-Layer
     einteilung = render_einteilung(region)
     if einteilung:
         logger.info("Rendere Einteilung %s …", region.key)
-        save_avif(einteilung, out_dir / f"{prefix}_einteilung.avif")
+        save_image(einteilung, out_dir / f"{prefix}_einteilung.{IMG_EXT}")
 
     # === Kartentyp-Overlays ===
 
@@ -119,13 +123,13 @@ def _render_taeler(
 
     for item in items:
         name = item["name"]
-        fname = f"{prefix}_tal_{_safe_filename(name)}.avif"
+        fname = f"{prefix}_tal_{_safe_filename(name)}.{IMG_EXT}"
         target = out_dir / fname
         if target.exists():
             continue
         img = render_tal_overlay(region, name)
         if img:
-            save_avif(img, target)
+            save_image(img, target)
         else:
             logger.warning("Kein Overlay für Tal '%s'", name)
 
@@ -140,12 +144,12 @@ def _render_punkt_gruppe(
 
     for item in items:
         name = item["name"]
-        fname = f"{prefix}_{file_prefix}_{_safe_filename(name)}.avif"
+        fname = f"{prefix}_{file_prefix}_{_safe_filename(name)}.{IMG_EXT}"
         target = out_dir / fname
         if target.exists():
             continue
         img = render_punkt_overlay(region, item["lat"], item["lon"])
-        save_avif(img, target)
+        save_image(img, target)
 
 
 def _render_paesse(region: Region, out_dir: Path, prefix: str) -> None:
@@ -158,18 +162,18 @@ def _render_paesse(region: Region, out_dir: Path, prefix: str) -> None:
         safe = _safe_filename(name)
 
         # Vorderseite: nur Ring
-        front = out_dir / f"{prefix}_pass_{safe}_front.avif"
+        front = out_dir / f"{prefix}_pass_{safe}_front.{IMG_EXT}"
         if not front.exists():
             img = render_punkt_overlay(region, item["lat"], item["lon"])
-            save_avif(img, front)
+            save_image(img, front)
 
         # Rückseite: Ring + Doppelpfeil
-        back = out_dir / f"{prefix}_pass_{safe}_back.avif"
+        back = out_dir / f"{prefix}_pass_{safe}_back.{IMG_EXT}"
         if not back.exists():
             img = render_pass_back_overlay(
                 region, item["lat"], item["lon"], item["azimut"],
             )
-            save_avif(img, back)
+            save_image(img, back)
 
 
 def _render_gebirgsgruppen(
@@ -187,19 +191,19 @@ def _render_gebirgsgruppen(
         name = feature["properties"]["name"]
         safe = _safe_filename(name)
 
-        front_path = out_dir / f"{prefix}_gebirgsgruppe_{safe}_front.avif"
+        front_path = out_dir / f"{prefix}_gebirgsgruppe_{safe}_front.{IMG_EXT}"
         if not front_path.exists():
             img = render_gebirgsgruppe_front(region, feature)
             if img:
-                save_avif(img, front_path)
+                save_image(img, front_path)
             else:
                 logger.warning("Kein Front-Overlay für Gebirgsgruppe '%s'", name)
 
-        back_path = out_dir / f"{prefix}_gebirgsgruppe_{safe}_back.avif"
+        back_path = out_dir / f"{prefix}_gebirgsgruppe_{safe}_back.{IMG_EXT}"
         if not back_path.exists():
             img = render_gebirgsgruppe_back(region, feature)
             if img:
-                save_avif(img, back_path)
+                save_image(img, back_path)
             else:
                 logger.warning("Kein Back-Overlay für Gebirgsgruppe '%s'", name)
 
@@ -207,23 +211,123 @@ def _render_gebirgsgruppen(
 def _render_einzugsgebiete(
     region: Region, out_dir: Path, prefix: str,
 ) -> None:
-    """Rendert Einzugsgebiets-Polygone (HydroBASINS).
+    """Rendert Einzugsgebiets-Polygone aus HydroBASINS Level 08."""
+    import geopandas as gpd
+    from shapely.geometry import box, mapping
+    from shapely.ops import unary_union
 
-    TODO: HydroBASINS-Daten nach Einzugsgebiet filtern.
-    Vorerst wird ein Platzhalter-Log ausgegeben.
-    """
-    logger.info("Einzugsgebiets-Overlays übersprungen (HydroBASINS-Filterung noch nicht implementiert)")
+    # MAIN_BAS-IDs der 5 alpinen Haupteinzugsgebiete
+    RIVER_MAIN_BAS = {
+        "Rhein":  2080023010,
+        "Donau":  2080008490,
+        "Rhône":  2080016510,
+        "Po":     2080013010,
+        "Etsch":  2080012980,
+    }
+
+    shp_path = DATA_DIR / "hydrobasins" / "hybas_eu_lev08_v1c.shp"
+    if not shp_path.exists():
+        logger.warning("HydroBASINS nicht vorhanden: %s", shp_path)
+        return
+
+    logger.info("Lade HydroBASINS …")
+    shp = gpd.read_file(shp_path)
+
+    # Auf erweiterten Alpenraum clippen (Performance)
+    alps_box = box(region.bbox.west - 2, region.bbox.south - 2,
+                   region.bbox.east + 2, region.bbox.north + 2)
+    shp = shp[shp.intersects(alps_box)]
+
+    path = CONTENT_DIR / "uebersicht" / "einzugsgebiete.yaml"
+    items = _load_yaml(path)
+
+    for item in items:
+        name = item["name"]
+        safe = _safe_filename(name)
+        fname = f"{prefix}_einzugsgebiet_{safe}.{IMG_EXT}"
+        target = out_dir / fname
+        if target.exists():
+            continue
+
+        main_bas_id = RIVER_MAIN_BAS.get(name)
+        if main_bas_id is None:
+            logger.warning("Kein MAIN_BAS-Mapping für '%s'", name)
+            continue
+
+        basins = shp[shp["MAIN_BAS"] == main_bas_id]
+        if basins.empty:
+            logger.warning("Keine HydroBASINS-Polygone für '%s' (MAIN_BAS=%d)", name, main_bas_id)
+            continue
+
+        merged = unary_union(basins.geometry)
+        geojson_geom = mapping(merged)
+
+        img = render_polygon_overlay(region, geojson_geom)
+        if img:
+            save_image(img, target)
+        else:
+            logger.warning("Kein Overlay für Einzugsgebiet '%s'", name)
 
 
 def _render_grossgliederung(
     region: Region, out_dir: Path, prefix: str,
 ) -> None:
-    """Rendert Großgliederungs-Polygone (aggregierte AVE84-Bereiche).
+    """Rendert Großgliederungs-Polygone (aggregierte AVE84-Bereiche)."""
+    from shapely.geometry import shape as shapely_shape, mapping
+    from shapely.ops import unary_union
 
-    TODO: Polygone aus AVE84-GeoJSON nach Großgliederung aggregieren.
-    Vorerst wird ein Platzhalter-Log ausgegeben.
-    """
-    logger.info("Großgliederungs-Overlays übersprungen (Polygon-Aggregierung noch nicht implementiert)")
+    ave84_path = DATA_DIR / "gebirgsgruppen" / "ave84.geojson"
+    if not ave84_path.exists():
+        logger.warning("AVE84-GeoJSON nicht vorhanden: %s", ave84_path)
+        return
+
+    with open(ave84_path, encoding="utf-8") as f:
+        geojson = json.load(f)
+
+    # Name → Grossgliederungs-Code Mapping
+    NAME_TO_CODE = {
+        "Nördliche Ostalpen": "N",
+        "Zentrale Ostalpen": "Z",
+        "Südliche Ostalpen": "S",
+        "Westliche Ostalpen": "W",
+    }
+
+    path = CONTENT_DIR / "uebersicht" / "grossgliederung.yaml"
+    data = _load_yaml(path)
+
+    for section_key in ("ostalpen", "westalpen"):
+        section = data.get(section_key, [])
+        for item in section:
+            name = item["name"]
+            safe = _safe_filename(name)
+            fname = f"{prefix}_grossgliederung_{safe}.{IMG_EXT}"
+            target = out_dir / fname
+            if target.exists():
+                continue
+
+            code = NAME_TO_CODE.get(name)
+            if code is None:
+                logger.warning("Kein Grossgliederungs-Code für '%s'", name)
+                continue
+
+            # Alle AVE84-Features mit diesem Code aggregieren
+            polys = []
+            for feature in geojson["features"]:
+                if feature["properties"].get("grossgliederung") == code:
+                    polys.append(shapely_shape(feature["geometry"]))
+
+            if not polys:
+                logger.warning("Keine AVE84-Polygone für Grossgliederung '%s' (Code=%s)", name, code)
+                continue
+
+            merged = unary_union(polys)
+            geojson_geom = mapping(merged)
+
+            img = render_polygon_overlay(region, geojson_geom)
+            if img:
+                save_image(img, target)
+            else:
+                logger.warning("Kein Overlay für Grossgliederung '%s'", name)
 
 
 def main() -> None:

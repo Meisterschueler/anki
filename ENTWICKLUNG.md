@@ -258,7 +258,7 @@ Polygone kommen direkt aus den Quelldaten (GeoJSON) und werden über den Namen v
 | Ebene | Was wird geprüft | Wann |
 |-------|-----------------|------|
 | **Content-Validierung** | YAML-Syntax, Pflichtfelder, Koordinaten im gültigen Bereich | Vor jedem Build |
-| **Render-Tests** | Bildabmessungen ≤ 3840×2160, AVIF-Format, Layer-Größen identisch | Nach Render |
+| **Render-Tests** | Bildabmessungen ≤ 3840×2160, korrektes Format (IMG_EXT), Layer-Größen identisch | Nach Render |
 | **Build-Tests** | Deck-Struktur, erwartete Kartenzahl, alle Medien eingebettet | Nach Build |
 
 ### Beispiel
@@ -278,7 +278,7 @@ def test_image_dimensions():
 
 - Kleinbuchstaben, Unterstriche als Trenner: `ostalpen_taeler.yaml`
 - Regionsname als Präfix bei regionsspezifischen Dateien
-- Bildnamen: `{region}_{layer}_{variante}.avif`
+- Bildnamen: `{region}_{layer}_{variante}.{IMG_EXT}`
 
 ### Python
 

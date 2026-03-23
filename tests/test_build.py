@@ -84,7 +84,7 @@ class TestModels:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         assert isinstance(model, genanki.Model)
-        assert len(model.fields) == 4
+        assert len(model.fields) == 8
         assert model.fields[0]["name"] == "Name"
 
     def test_two_overlay_model(self):
@@ -92,7 +92,7 @@ class TestModels:
             "Test", "ostalpen", True, True,
             "{{Question}}", '<div>{{Name}}</div>',
         )
-        assert len(model.fields) == 5
+        assert len(model.fields) == 9
         assert model.fields[1]["name"] == "OverlayFront"
         assert model.fields[2]["name"] == "OverlayBack"
 
@@ -101,7 +101,7 @@ class TestModels:
             "Test", "ostalpen", True, True,
             "{{Question}}", '<div>{{Name}}</div>',
         )
-        assert len(model.fields) == 4
+        assert len(model.fields) == 8
 
     def test_css_present(self):
         assert ".card" in CARD_CSS
@@ -123,8 +123,12 @@ class TestModels:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         qfmt = model.templates[0]["qfmt"]
-        assert "basemap_rot" in qfmt
         assert "basemap-toggle" in qfmt
+        assert "{{Basemap}}" in qfmt
+        assert "{{BasemapRot}}" in qfmt
+        assert "basemap-normal" in qfmt
+        assert "basemap-rotated" in qfmt
+        assert "overlay-wrap" in qfmt
 
     def test_no_rotation_no_toggle_element(self):
         """Ohne Rotation: kein klickbares Toggle-Element im HTML-Markup."""
@@ -133,10 +137,7 @@ class TestModels:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         qfmt = model.templates[0]["qfmt"]
-        # Das <div class="basemap-toggle"> Element darf nicht da sein
         assert 'class="overlay clickable basemap-toggle"' not in qfmt
-        # Keine rotierte Basemap
-        assert "basemap_rot.avif" not in qfmt
 
 
 # ==============================================================

@@ -15,7 +15,7 @@ from pathlib import Path
 import genanki
 import yaml
 
-from src.regions import CONTENT_DIR, DATA_DIR, OUTPUT_DIR, Region, load_regions
+from src.regions import CONTENT_DIR, DATA_DIR, IMG_EXT, OUTPUT_DIR, Region, load_regions
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +51,19 @@ CARD_CSS = """\
   max-width: 100%;
   height: auto;
   display: block;
+}
+.basemap-rotated {
+  display: none;
+}
+.overlay-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.overlay-wrap.rotated {
+  transform: rotate(180deg);
 }
 .overlay {
   position: absolute;
@@ -137,18 +150,21 @@ LAYER_JS = """\
     });
   });
 
-  // Nordpfeil: Basemap-Rotation Toggle
+  // Nordpfeil: Basemap wechseln + Overlays drehen
   q('.basemap-toggle').forEach(function(arrow) {
-    var normal = q('.basemap-normal')[0];
-    var rotated = q('.basemap-rotated')[0];
-    if (!normal || !rotated) return;
+    var container = card.querySelector('.map-container');
+    if (!container) return;
+    var bmNormal = container.querySelector('.basemap-normal');
+    var bmRotated = container.querySelector('.basemap-rotated');
+    var overlayWrap = container.querySelector('.overlay-wrap');
 
     var key = 'basemap_rot';
     var isRotated = sessionStorage.getItem(key) === '1';
 
     function apply() {
-      normal.classList.toggle('hidden', isRotated);
-      rotated.classList.toggle('hidden', !isRotated);
+      if (bmNormal) bmNormal.style.display = isRotated ? 'none' : '';
+      if (bmRotated) bmRotated.style.display = isRotated ? '' : 'none';
+      if (overlayWrap) overlayWrap.classList.toggle('rotated', isRotated);
     }
     apply();
 
@@ -174,66 +190,68 @@ def _img_tag(filename: str, css_class: str = "") -> str:
 
 
 def _map_html(
-    region_key: str,
     has_rotation: bool,
-    overlay_file: str | None = None,
-    overlay_back_file: str | None = None,
+    overlay_field: str | None = None,
+    overlay_back_field: str | None = None,
     has_einteilung: bool = False,
     side: str = "front",
 ) -> str:
     """Baut den HTML-Block für die Kartenansicht.
 
+    Alle Bilder (Basemap, Kontext, Einteilung) kommen aus Notiz-Feldern,
+    die als {{Feldname}} im Template expandiert werden.
+
     Args:
-        region_key: z.B. "ostalpen"
         has_rotation: ob Nordpfeil-Toggle verfügbar ist
-        overlay_file: Overlay-Bild (auf beiden Seiten oder nur VS)
-        overlay_back_file: Overlay nur auf der Rückseite
+        overlay_field: Feld-Referenz für Overlay (auf beiden Seiten oder nur VS)
+        overlay_back_field: Feld-Referenz für Overlay nur auf RS
         has_einteilung: ob Einteilungs-Layer verfügbar
         side: "front" oder "back"
     """
-    prefix = region_key
-
     parts = ['<div class="map-container">']
 
-    # Basemap
+    # Basemap Normal (aus Notiz-Feld)
+    parts.append('<div class="basemap-normal">{{Basemap}}</div>')
+
+    # Basemap Rotiert (aus Notiz-Feld, initial versteckt per CSS)
     if has_rotation:
-        parts.append(_img_tag(f"{prefix}_basemap.avif", "basemap-normal"))
-        parts.append(_img_tag(f"{prefix}_basemap_rot.avif", "basemap-rotated overlay hidden"))
-    else:
-        parts.append(_img_tag(f"{prefix}_basemap.avif", ""))
+        parts.append('<div class="basemap-rotated">{{BasemapRot}}</div>')
 
-    # Kontext-Overlay
-    parts.append(
-        f'<div class="overlay layer-kontext hidden">'
-        f'{_img_tag(f"{prefix}_kontext.avif")}'
-        f'</div>'
-    )
+    # Overlay-Wrapper (wird per CSS gedreht)
+    parts.append('<div class="overlay-wrap">')
 
-    # Einteilungs-Overlay
+    # Einteilungs-Overlay (aus Notiz-Feld) — unter dem Kontext
     if has_einteilung:
         parts.append(
-            f'<div class="overlay layer-einteilung hidden">'
-            f'{_img_tag(f"{prefix}_einteilung.avif")}'
-            f'</div>'
+            '<div class="overlay layer-einteilung hidden">'
+            '{{Einteilung}}'
+            '</div>'
         )
 
+    # Kontext-Overlay (aus Notiz-Feld) — über der Einteilung
+    parts.append(
+        '<div class="overlay layer-kontext hidden">'
+        '{{Kontext}}'
+        '</div>'
+    )
+
     # Kartentyp-Overlay (Vorderseite oder beide Seiten)
-    if overlay_file and side == "front":
+    if overlay_field and side == "front":
         parts.append(
             f'<div class="overlay">'
-            f'{overlay_file}'
+            f'{overlay_field}'
             f'</div>'
         )
-    elif overlay_back_file and side == "back":
+    elif overlay_back_field and side == "back":
         parts.append(
             f'<div class="overlay">'
-            f'{overlay_back_file}'
+            f'{overlay_back_field}'
             f'</div>'
         )
-    elif overlay_file and side == "back":
+    elif overlay_field and side == "back":
         parts.append(
             f'<div class="overlay">'
-            f'{overlay_file}'
+            f'{overlay_field}'
             f'</div>'
         )
 
@@ -245,6 +263,7 @@ def _map_html(
             '</div>'
         )
 
+    parts.append('</div>')  # overlay-wrap
     parts.append('</div>')  # map-container
 
     # Buttons
@@ -277,7 +296,7 @@ def _make_model_simple(
 ) -> genanki.Model:
     """Modell für einfache Kartentypen (Ring/Linie auf Karte, Antwort als Text).
 
-    Fields: Name, Overlay, Question
+    Fields: Name, Overlay, Extra, Question, Basemap, Kontext, Einteilung
     """
     front_overlay = "{{Overlay}}" if overlay_on_front else None
     back_overlay = "{{Overlay}}"
@@ -285,7 +304,7 @@ def _make_model_simple(
     front_html = (
         '<div class="card">\n'
         f'<div class="question">{question_field}</div>\n'
-        + _map_html(region_key, has_rotation, front_overlay if overlay_on_front else None,
+        + _map_html(has_rotation, front_overlay if overlay_on_front else None,
                     has_einteilung=has_einteilung, side="front")
         + "\n" + LAYER_JS
         + "\n</div>"
@@ -294,21 +313,27 @@ def _make_model_simple(
     back_html = (
         '<div class="card">\n'
         f'{answer_fields_html}\n'
-        + _map_html(region_key, has_rotation, back_overlay,
+        + _map_html(has_rotation, back_overlay,
                     has_einteilung=has_einteilung, side="back")
         + "\n" + LAYER_JS
         + "\n</div>"
     )
 
+    fields = [
+        {"name": "Name"},
+        {"name": "Overlay"},
+        {"name": "Extra"},
+        {"name": "Question"},
+        {"name": "Basemap"},
+        {"name": "BasemapRot"},
+        {"name": "Kontext"},
+        {"name": "Einteilung"},
+    ]
+
     return genanki.Model(
         model_id=_stable_id(f"model_{name}_{region_key}"),
         name=f"Alpen {name}",
-        fields=[
-            {"name": "Name"},
-            {"name": "Overlay"},
-            {"name": "Extra"},     # Höhe, Gebirgsgruppe, Täler, etc.
-            {"name": "Question"},
-        ],
+        fields=fields,
         templates=[{
             "name": "Karte",
             "qfmt": front_html,
@@ -328,12 +353,12 @@ def _make_model_two_overlays(
 ) -> genanki.Model:
     """Modell mit getrennten Overlays für VS und RS (z.B. Gebirgsgruppen, Pässe).
 
-    Fields: Name, OverlayFront, OverlayBack, Extra, Question
+    Fields: Name, OverlayFront, OverlayBack, Extra, Question, Basemap, Kontext, Einteilung
     """
     front_html = (
         '<div class="card">\n'
         f'<div class="question">{question_field}</div>\n'
-        + _map_html(region_key, has_rotation, "{{OverlayFront}}",
+        + _map_html(has_rotation, "{{OverlayFront}}",
                     has_einteilung=has_einteilung, side="front")
         + "\n" + LAYER_JS
         + "\n</div>"
@@ -342,23 +367,29 @@ def _make_model_two_overlays(
     back_html = (
         '<div class="card">\n'
         f'{answer_fields_html}\n'
-        + _map_html(region_key, has_rotation, None,
-                    overlay_back_file="{{OverlayBack}}",
+        + _map_html(has_rotation, None,
+                    overlay_back_field="{{OverlayBack}}",
                     has_einteilung=has_einteilung, side="back")
         + "\n" + LAYER_JS
         + "\n</div>"
     )
 
+    fields = [
+        {"name": "Name"},
+        {"name": "OverlayFront"},
+        {"name": "OverlayBack"},
+        {"name": "Extra"},
+        {"name": "Question"},
+        {"name": "Basemap"},
+        {"name": "BasemapRot"},
+        {"name": "Kontext"},
+        {"name": "Einteilung"},
+    ]
+
     return genanki.Model(
         model_id=_stable_id(f"model_2o_{name}_{region_key}"),
         name=f"Alpen {name} (2 Overlays)",
-        fields=[
-            {"name": "Name"},
-            {"name": "OverlayFront"},
-            {"name": "OverlayBack"},
-            {"name": "Extra"},
-            {"name": "Question"},
-        ],
+        fields=fields,
         templates=[{
             "name": "Karte",
             "qfmt": front_html,
@@ -380,7 +411,7 @@ def _make_model_back_only(
     front_html = (
         '<div class="card">\n'
         f'<div class="question">{question_field}</div>\n'
-        + _map_html(region_key, has_rotation,
+        + _map_html(has_rotation,
                     has_einteilung=has_einteilung, side="front")
         + "\n" + LAYER_JS
         + "\n</div>"
@@ -389,22 +420,28 @@ def _make_model_back_only(
     back_html = (
         '<div class="card">\n'
         f'{answer_fields_html}\n'
-        + _map_html(region_key, has_rotation, None,
-                    overlay_back_file="{{Overlay}}",
+        + _map_html(has_rotation, None,
+                    overlay_back_field="{{Overlay}}",
                     has_einteilung=has_einteilung, side="back")
         + "\n" + LAYER_JS
         + "\n</div>"
     )
 
+    fields = [
+        {"name": "Name"},
+        {"name": "Overlay"},
+        {"name": "Extra"},
+        {"name": "Question"},
+        {"name": "Basemap"},
+        {"name": "BasemapRot"},
+        {"name": "Kontext"},
+        {"name": "Einteilung"},
+    ]
+
     return genanki.Model(
         model_id=_stable_id(f"model_bo_{name}_{region_key}"),
         name=f"Alpen {name} (Back Only)",
-        fields=[
-            {"name": "Name"},
-            {"name": "Overlay"},
-            {"name": "Extra"},
-            {"name": "Question"},
-        ],
+        fields=fields,
         templates=[{
             "name": "Karte",
             "qfmt": front_html,
@@ -423,6 +460,21 @@ def _load_yaml(path: Path) -> list | dict:
         return yaml.safe_load(f)
 
 
+def _layer_fields(region: Region) -> list[str]:
+    """Erzeugt die 4 Layer-Feldwerte [Basemap, BasemapRot, Kontext, Einteilung].
+
+    Alle Felder enthalten <img>-Tags. BasemapRot ist leer,
+    wenn die Region keine Rotation hat. Einteilung ist leer,
+    wenn die Region keine Einteilung hat.
+    """
+    prefix = region.key
+    basemap = _img_tag(f"{prefix}_basemap.{IMG_EXT}")
+    basemap_rot = _img_tag(f"{prefix}_basemap_rot.{IMG_EXT}") if region.basemap_rotation else ""
+    kontext = _img_tag(f"{prefix}_kontext.{IMG_EXT}")
+    einteilung = _img_tag(f"{prefix}_einteilung.{IMG_EXT}") if region.einteilung else ""
+    return [basemap, basemap_rot, kontext, einteilung]
+
+
 def build_taeler_notes(
     region: Region, model: genanki.Model,
 ) -> list[genanki.Note]:
@@ -431,11 +483,12 @@ def build_taeler_notes(
     yaml_key = "haupttaeler" if region.key == "uebersicht" else "taeler"
     path = CONTENT_DIR / subdir / f"{yaml_key}.yaml"
     items = _load_yaml(path)
+    layers = _layer_fields(region)
 
     notes = []
     for item in items:
         name = item["name"]
-        overlay_file = _img_tag(f"{region.key}_tal_{_safe_filename(name)}.avif")
+        overlay_file = _img_tag(f"{region.key}_tal_{_safe_filename(name)}.{IMG_EXT}")
         notes.append(genanki.Note(
             model=model,
             fields=[
@@ -443,7 +496,7 @@ def build_taeler_notes(
                 overlay_file,
                 "",
                 "Welches Tal ist das?",
-            ],
+            ] + layers,
             guid=genanki.guid_for(f"tal_{region.key}_{name}"),
             tags=[region.key, "taeler"],
         ))
@@ -455,11 +508,12 @@ def build_seen_notes(
 ) -> list[genanki.Note]:
     path = CONTENT_DIR / region.key / "seen.yaml"
     items = _load_yaml(path)
+    layers = _layer_fields(region)
 
     notes = []
     for item in items:
         name = item["name"]
-        overlay_file = _img_tag(f"{region.key}_see_{_safe_filename(name)}.avif")
+        overlay_file = _img_tag(f"{region.key}_see_{_safe_filename(name)}.{IMG_EXT}")
         notes.append(genanki.Note(
             model=model,
             fields=[
@@ -467,7 +521,7 @@ def build_seen_notes(
                 overlay_file,
                 "",
                 "Welcher See ist das?",
-            ],
+            ] + layers,
             guid=genanki.guid_for(f"see_{region.key}_{name}"),
             tags=[region.key, "seen"],
         ))
@@ -479,13 +533,14 @@ def build_gipfel_notes(
 ) -> list[genanki.Note]:
     path = CONTENT_DIR / region.key / "gipfel.yaml"
     items = _load_yaml(path)
+    layers = _layer_fields(region)
 
     notes = []
     for item in items:
         name = item["name"]
         hoehe = item["hoehe"]
         gg = item.get("gebirgsgruppe", "")
-        overlay_file = _img_tag(f"{region.key}_gipfel_{_safe_filename(name)}.avif")
+        overlay_file = _img_tag(f"{region.key}_gipfel_{_safe_filename(name)}.{IMG_EXT}")
         extra = f"{hoehe} m"
         if gg:
             extra += f" · {gg}"
@@ -496,7 +551,7 @@ def build_gipfel_notes(
                 overlay_file,
                 extra,
                 "Welcher Gipfel ist das?",
-            ],
+            ] + layers,
             guid=genanki.guid_for(f"gipfel_{region.key}_{name}"),
             tags=[region.key, "gipfel"],
         ))
@@ -508,14 +563,15 @@ def build_paesse_notes(
 ) -> list[genanki.Note]:
     path = CONTENT_DIR / region.key / "paesse.yaml"
     items = _load_yaml(path)
+    layers = _layer_fields(region)
 
     notes = []
     for item in items:
         name = item["name"]
         hoehe = item["hoehe"]
         taeler = item.get("taeler", [])
-        overlay_front = _img_tag(f"{region.key}_pass_{_safe_filename(name)}_front.avif")
-        overlay_back = _img_tag(f"{region.key}_pass_{_safe_filename(name)}_back.avif")
+        overlay_front = _img_tag(f"{region.key}_pass_{_safe_filename(name)}_front.{IMG_EXT}")
+        overlay_back = _img_tag(f"{region.key}_pass_{_safe_filename(name)}_back.{IMG_EXT}")
         extra = f"{hoehe} m"
         if taeler:
             extra += f" · {' ↔ '.join(taeler)}"
@@ -527,7 +583,7 @@ def build_paesse_notes(
                 overlay_back,
                 extra,
                 "Welcher Pass ist das?",
-            ],
+            ] + layers,
             guid=genanki.guid_for(f"pass_{region.key}_{name}"),
             tags=[region.key, "paesse"],
         ))
@@ -545,13 +601,14 @@ def build_gebirgsgruppen_notes(
     import json
     with open(ave84_path, encoding="utf-8") as f:
         geojson = json.load(f)
+    layers = _layer_fields(region)
 
     notes = []
     for feature in geojson["features"]:
         name = feature["properties"]["name"]
         safe = _safe_filename(name)
-        overlay_front = _img_tag(f"{region.key}_gebirgsgruppe_{safe}_front.avif")
-        overlay_back = _img_tag(f"{region.key}_gebirgsgruppe_{safe}_back.avif")
+        overlay_front = _img_tag(f"{region.key}_gebirgsgruppe_{safe}_front.{IMG_EXT}")
+        overlay_back = _img_tag(f"{region.key}_gebirgsgruppe_{safe}_back.{IMG_EXT}")
         notes.append(genanki.Note(
             model=model,
             fields=[
@@ -560,7 +617,7 @@ def build_gebirgsgruppen_notes(
                 overlay_back,
                 "",
                 "Welche Gebirgsgruppe ist das?",
-            ],
+            ] + layers,
             guid=genanki.guid_for(f"gebirgsgruppe_{region.key}_{name}"),
             tags=[region.key, "gebirgsgruppen"],
         ))
@@ -572,11 +629,12 @@ def build_einzugsgebiete_notes(
 ) -> list[genanki.Note]:
     path = CONTENT_DIR / "uebersicht" / "einzugsgebiete.yaml"
     items = _load_yaml(path)
+    layers = _layer_fields(region)
 
     notes = []
     for item in items:
         name = item["name"]
-        overlay_file = _img_tag(f"{region.key}_einzugsgebiet_{_safe_filename(name)}.avif")
+        overlay_file = _img_tag(f"{region.key}_einzugsgebiet_{_safe_filename(name)}.{IMG_EXT}")
         notes.append(genanki.Note(
             model=model,
             fields=[
@@ -584,7 +642,7 @@ def build_einzugsgebiete_notes(
                 overlay_file,
                 "",
                 f"Wo ist der {name} und wie ist sein Einzugsgebiet?",
-            ],
+            ] + layers,
             guid=genanki.guid_for(f"einzugsgebiet_{name}"),
             tags=[region.key, "einzugsgebiete"],
         ))
@@ -596,13 +654,14 @@ def build_grossgliederung_notes(
 ) -> list[genanki.Note]:
     path = CONTENT_DIR / "uebersicht" / "grossgliederung.yaml"
     data = _load_yaml(path)
+    layers = _layer_fields(region)
 
     notes = []
     for section_key in ("ostalpen", "westalpen"):
         section = data.get(section_key, [])
         for item in section:
             name = item["name"]
-            overlay_file = _img_tag(f"{region.key}_grossgliederung_{_safe_filename(name)}.avif")
+            overlay_file = _img_tag(f"{region.key}_grossgliederung_{_safe_filename(name)}.{IMG_EXT}")
             notes.append(genanki.Note(
                 model=model,
                 fields=[
@@ -610,7 +669,7 @@ def build_grossgliederung_notes(
                     overlay_file,
                     "",
                     f"Wo liegen die {name}?",
-                ],
+                ] + layers,
                 guid=genanki.guid_for(f"grossgliederung_{name}"),
                 tags=[region.key, "grossgliederung"],
             ))
@@ -636,7 +695,7 @@ def collect_media_files(images_dir: Path) -> list[str]:
     if not images_dir.exists():
         return []
     media = []
-    for p in images_dir.rglob("*.avif"):
+    for p in images_dir.rglob(f"*.{IMG_EXT}"):
         media.append(str(p))
     return sorted(media)
 

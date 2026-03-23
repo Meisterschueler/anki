@@ -197,37 +197,98 @@ def load_geojson(path: Path) -> dict | None:
 
 # ============================================================
 # Basemap
+# Hypsometrische Farbpalette (Höhenstufen, nach Originalpalette aus 02_generate_basemap.py)
+# Basiert auf LinearSegmentedColormap mit MAX_HILLSHADE_ELEVATION = 4200 m
+# Jeder Eintrag: (max_höhe_m, (R, G, B))
+HYPSOMETRIC_PALETTE = [
+    (0,    (143, 179, 120)),   # tiefes Grün (Tiefland)
+    (630,  (171, 199, 133)),   # Vorland, helles Grün
+    (1260, (204, 199, 140)),   # Hügelland, Gelbgrün
+    (1890, (209, 184, 128)),   # Voralpen, warmgelb-braun
+    (2520, (189, 153, 112)),   # Waldgrenze/Fels, braun
+    (3150, (166, 133, 107)),   # Hochfels, dunkelbraun
+    (3700, (199, 191, 186)),   # Grat/Firn, Graubraun
+    (4200, (242, 242, 247)),   # Eis/Schnee, fast Weiß
+]
+
+
+def _elevation_to_color(elevation: np.ndarray) -> np.ndarray:
+    """Ordnet jeder Höhe eine RGB-Farbe zu (lineare Interpolation zwischen Stufen).
+
+    Args:
+        elevation: 2D float32 Array (NaN = Meer/Nodata)
+
+    Returns:
+        3D uint8 Array (H, W, 3) mit RGB-Werten
+    """
+    h, w = elevation.shape
+    rgb = np.zeros((h, w, 3), dtype=np.float32)
+
+    # Geklammerte Höhe für Interpolation
+    elev = np.nan_to_num(elevation, nan=0.0)
+    elev = np.clip(elev, 0.0, HYPSOMETRIC_PALETTE[-1][0])
+
+    # Stufenweise lineare Interpolation
+    prev_h, prev_c = HYPSOMETRIC_PALETTE[0]
+    for max_h, color in HYPSOMETRIC_PALETTE[1:]:
+        mask = (elev > prev_h) & (elev <= max_h)
+        if mask.any():
+            t = (elev[mask] - prev_h) / max(max_h - prev_h, 1)
+            for ch in range(3):
+                rgb[mask, ch] = prev_c[ch] + t * (color[ch] - prev_c[ch])
+        prev_h, prev_c = max_h, color
+
+    # Alles <= erste Stufe
+    below = elev <= HYPSOMETRIC_PALETTE[0][0]
+    for ch in range(3):
+        rgb[below, ch] = HYPSOMETRIC_PALETTE[0][1][ch]
+
+    return rgb.astype(np.uint8)
+
+
 # ============================================================
 
 def render_basemap(region: Region, azimuth: float = 315.0) -> Image.Image:
-    """Basemap rendern: Hillshade + Meer + Flüsse + Seen [+ Nordpfeil].
+    """Basemap rendern: Hypsometrische Farben + Hillshade + Meer + Gewässer [+ Nordpfeil].
 
     Returns RGBA PIL Image in region.image_size().
     """
     w, h = region.image_size()
     bbox = region.bbox
 
-    # 1. DEM → Hillshade
+    # 1. DEM laden
     elevation, cx, cy = load_dem(region)
-    hs = compute_hillshade(elevation, cx, cy, azimuth=azimuth)
     sea_mask = np.isnan(elevation)
 
-    # 2. Hillshade → RGB (Graustufen)
-    hs_rgb = np.stack([hs, hs, hs], axis=-1)
-    hs_rgb[sea_mask] = COLOR_SEA[:3]
+    # 2. Hillshade berechnen
+    hs = compute_hillshade(elevation, cx, cy, azimuth=azimuth)
+
+    # 3. Hypsometrische Farben
+    hyp_rgb = _elevation_to_color(elevation)
+
+    # 4. Hillshade mit Farben kombinieren (Multiply-Blending)
+    # Hillshade (0-255) als Faktor normalisiert, leicht aufgehellt
+    hs_factor = hs.astype(np.float32) / 255.0
+    # Aufhellen: 0.3 + 0.7 * hillshade → Bereich 0.3–1.0
+    hs_factor = 0.3 + 0.7 * hs_factor
+    combined = hyp_rgb.astype(np.float32) * hs_factor[..., np.newaxis]
+    combined = np.clip(combined, 0, 255).astype(np.uint8)
+
+    # Meer einfärben
+    combined[sea_mask] = COLOR_SEA[:3]
 
     alpha = np.full(hs.shape, 255, dtype=np.uint8)
-    rgba = np.concatenate([hs_rgb, alpha[..., np.newaxis]], axis=-1)
+    rgba = np.concatenate([combined, alpha[..., np.newaxis]], axis=-1)
 
     img = Image.fromarray(rgba, "RGBA")
     img = img.resize((w, h), Image.Resampling.LANCZOS)
 
-    # 3. Gewässer zeichnen
+    # 5. Gewässer zeichnen
     draw = ImageDraw.Draw(img)
     _draw_lakes(draw, bbox, w, h)
     _draw_rivers(draw, bbox, w, h)
 
-    # 4. Nordpfeil (nur bei Regionen mit Rotation)
+    # 6. Nordpfeil (nur bei Regionen mit Rotation)
     if region.basemap_rotation:
         _draw_north_arrow(draw, w)
 
