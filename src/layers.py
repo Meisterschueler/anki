@@ -309,6 +309,9 @@ def _draw_rivers(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
 
 
 def _draw_lakes(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
+    from shapely.geometry import shape as shapely_shape, mapping
+    from shapely.ops import linemerge, polygonize
+
     geojson = load_geojson(DATA_DIR / "osm" / "alpen_lakes.geojson")
     if not geojson:
         return
@@ -317,21 +320,19 @@ def _draw_lakes(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
         gtype = geom["type"]
         if gtype in ("Polygon", "MultiPolygon"):
             _draw_polygon_geom(draw, geom, bbox, w, h, COLOR_WATER, COLOR_WATER)
-        elif gtype == "LineString":
-            # Geschlossene Ways → als Polygon füllen
-            coords = geom["coordinates"]
-            if coords and coords[0] == coords[-1]:
-                px = geo_coords_to_pixels(coords, bbox, w, h)
-                if len(px) >= 3:
-                    draw.polygon(px, fill=COLOR_WATER, outline=COLOR_WATER)
-        elif gtype == "MultiLineString":
-            # Nur geschlossene Ringe als Polygon füllen;
-            # offene Teillinien ignorieren (Artefakte vermeiden).
-            for line in geom["coordinates"]:
-                if line and line[0] == line[-1]:
-                    px = geo_coords_to_pixels(line, bbox, w, h)
-                    if len(px) >= 3:
-                        draw.polygon(px, fill=COLOR_WATER, outline=COLOR_WATER)
+        elif gtype in ("LineString", "MultiLineString"):
+            # Linien zu geschlossenen Ringen zusammenfügen, dann als
+            # Polygone füllen.  Große Seen (Bodensee, Ammersee, …)
+            # bestehen aus vielen offenen Segmenten, die nur zusammen-
+            # gefügt einen geschlossenen Umriss ergeben.
+            shp = shapely_shape(geom)
+            merged = linemerge(shp)
+            for poly in polygonize(merged):
+                poly_geojson = mapping(poly)
+                _draw_polygon_geom(
+                    draw, poly_geojson, bbox, w, h,
+                    COLOR_WATER, COLOR_WATER,
+                )
 
 
 # ============================================================

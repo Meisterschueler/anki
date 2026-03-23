@@ -272,25 +272,41 @@ def _render_einzugsgebiete(
 def _render_grossgliederung(
     region: Region, out_dir: Path, prefix: str,
 ) -> None:
-    """Rendert Großgliederungs-Polygone (aggregierte AVE84-Bereiche)."""
+    """Rendert Großgliederungs-Polygone.
+
+    Ostalpen: aggregierte AVE84-Bereiche nach grossgliederung-Code (N/Z/S/W).
+    Westalpen: aggregierte SOIUSA SZ nach SR-Feld (Settore/Sektor).
+    """
     from shapely.geometry import shape as shapely_shape, mapping
     from shapely.ops import unary_union
 
-    ave84_path = DATA_DIR / "gebirgsgruppen" / "ave84.geojson"
-    if not ave84_path.exists():
-        logger.warning("AVE84-GeoJSON nicht vorhanden: %s", ave84_path)
-        return
-
-    with open(ave84_path, encoding="utf-8") as f:
-        geojson = json.load(f)
-
-    # Name → Grossgliederungs-Code Mapping
-    NAME_TO_CODE = {
+    # Ostalpen: Name → AVE84-grossgliederung-Code
+    OSTALPEN_CODE = {
         "Nördliche Ostalpen": "N",
         "Zentrale Ostalpen": "Z",
         "Südliche Ostalpen": "S",
         "Westliche Ostalpen": "W",
     }
+
+    # Westalpen: Name → SOIUSA SR-Feld
+    WESTALPEN_SR = {
+        "Nördliche Westalpen": "Alpi Nord-occidentali",
+        "Südliche Westalpen": "Alpi Sud-occidentali",
+    }
+
+    # Daten laden
+    ave84_path = DATA_DIR / "gebirgsgruppen" / "ave84.geojson"
+    soiusa_path = DATA_DIR / "gebirgsgruppen" / "westalpen_soiusa_sz.geojson"
+
+    ave84_features = []
+    if ave84_path.exists():
+        with open(ave84_path, encoding="utf-8") as f:
+            ave84_features = json.load(f)["features"]
+
+    soiusa_features = []
+    if soiusa_path.exists():
+        with open(soiusa_path, encoding="utf-8") as f:
+            soiusa_features = json.load(f)["features"]
 
     path = CONTENT_DIR / "uebersicht" / "grossgliederung.yaml"
     data = _load_yaml(path)
@@ -305,19 +321,24 @@ def _render_grossgliederung(
             if target.exists():
                 continue
 
-            code = NAME_TO_CODE.get(name)
-            if code is None:
-                logger.warning("Kein Grossgliederungs-Code für '%s'", name)
+            polys = []
+
+            if name in OSTALPEN_CODE:
+                code = OSTALPEN_CODE[name]
+                for feature in ave84_features:
+                    if feature["properties"].get("grossgliederung") == code:
+                        polys.append(shapely_shape(feature["geometry"]))
+            elif name in WESTALPEN_SR:
+                sr = WESTALPEN_SR[name]
+                for feature in soiusa_features:
+                    if feature["properties"].get("SR") == sr:
+                        polys.append(shapely_shape(feature["geometry"]))
+            else:
+                logger.warning("Kein Mapping für Grossgliederung '%s'", name)
                 continue
 
-            # Alle AVE84-Features mit diesem Code aggregieren
-            polys = []
-            for feature in geojson["features"]:
-                if feature["properties"].get("grossgliederung") == code:
-                    polys.append(shapely_shape(feature["geometry"]))
-
             if not polys:
-                logger.warning("Keine AVE84-Polygone für Grossgliederung '%s' (Code=%s)", name, code)
+                logger.warning("Keine Polygone für Grossgliederung '%s'", name)
                 continue
 
             merged = unary_union(polys)
