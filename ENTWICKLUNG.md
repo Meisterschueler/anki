@@ -59,7 +59,7 @@ anki/
 │   │   ├── seen.yaml
 │   │   ├── gipfel.yaml
 │   │   └── paesse.yaml
-│   └── westalpen/
+│   └── westalpen/              # zurückgestellt
 │       ├── taeler.yaml
 │       ├── seen.yaml
 │       ├── gipfel.yaml
@@ -80,15 +80,11 @@ anki/
 │   └── utils.py                # Gemeinsame Hilfsfunktionen
 │
 ├── output/                     # ARTEFAKTE (generiert, .gitignore)
-│   ├── uebersicht/
-│   │   ├── images/
-│   │   └── anki_uebersicht.apkg
-│   ├── ostalpen/
-│   │   ├── images/
-│   │   └── anki_ostalpen.apkg
-│   └── westalpen/
-│       ├── images/
-│       └── anki_westalpen.apkg
+│   ├── images/
+│   │   ├── uebersicht/
+│   │   ├── ostalpen/
+│   │   └── westalpen/          # zurückgestellt
+│   └── anki_alpen.apkg         # Einzelnes Deck mit allen Subdecks
 │
 └── tests/
     ├── conftest.py
@@ -113,7 +109,7 @@ content/ + data/
 └─────────────┘     └─────────────┘     └─────────────┘
        │                   │                   │
        ▼                   ▼                   ▼
-    data/            output/*/images/     output/*/*.apkg
+    data/            output/*/images/     output/anki_alpen.apkg
 ```
 
 ### Stufe 1: acquire
@@ -134,7 +130,7 @@ content/ + data/
 ### Stufe 3: build
 
 - **Eingabe**: `content/` (Kartendefinitionen) + `output/*/images/` (gerenderte Bilder)
-- **Ausgabe**: `output/*/*.apkg` Anki-Deck-Dateien
+- **Ausgabe**: `output/anki_alpen.apkg` — ein einzelnes Deck mit allen Subdecks (Übersicht, Ostalpen, später Westalpen)
 - **Ablauf**: Erzeugt Anki-Notes mit HTML-Templates, bindet Bilder als Media ein, baut .apkg
 
 ### Ausführung
@@ -176,10 +172,28 @@ ostalpen:
   kartentypen: [taeler, seen, gebirgsgruppen, gipfel, paesse]
 
 westalpen:
-  name: "Westalpen"
+  name: "Westalpen"                  # zurückgestellt
   basemap_rotation: true
   einteilung: "boulaz_hoehne"
   kartentypen: [taeler, seen, gebirgsgruppen, gipfel, paesse]
+```
+
+## Konkrete Inhalte (Erstausstattung)
+
+Die folgenden Listen definieren den Mindestumfang für die erste Version. Sie dienen als Vorlage für die entsprechenden YAML-Dateien in `content/`. **Sobald die YAML-Dateien existieren, sind diese die alleinige Quelle** — die Listen hier werden dann entfernt.
+
+### Haupttäler (Übersicht → `content/uebersicht/haupttaeler.yaml`)
+
+Inntal, Rheintal, Etschtal, Drautal, Rhônetal, Potal, Ennstal, Salzachtal, Mur-Mürztal, Wipptal
+
+### Einzugsgebiete (Übersicht → `content/uebersicht/einzugsgebiete.yaml`)
+
+Rhein, Donau, Rhône, Po, Etsch
+
+### Städte (Kontext-Layer → `content/staedte.yaml`)
+
+- **Basisstädte**: Wien, München, Lyon, Marseille, Laibach, Innsbruck
+- **Zusätzliche Städte**: Aosta, Barcelonnette, Bozen, Meran, Briançon
 ```
 
 ## Inhaltsformat

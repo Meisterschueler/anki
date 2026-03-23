@@ -19,7 +19,7 @@ Das Deck ist mehrstufig aufgebaut:
     - Gebirgsgruppen (nach AVE84 — Alpenvereinseinteilung der Ostalpen, 1984)
     - Gipfel
     - Pässe
-  - **Westalpen** (Subdeck für die Westalpen)
+  - **Westalpen** (Subdeck für die Westalpen) — *zurückgestellt, Gebirgsgruppen-Datenquelle noch ungeklärt*
     - Täler (feingranular)
     - Seen
     - Gebirgsgruppen (nach der Einteilung von Boulaz/Höhne, Quelle: [Wikipedia Alpenkarte](https://de.wikipedia.org/wiki/Alpen#/media/Datei:Alpenkarte.svg))
@@ -63,7 +63,11 @@ Für die Subdecks "Ostalpen" und "Westalpen" wird eine zusätzliche **rotierte**
 
 ### Kontext-Layer
 
-Zeigt **manuell ausgewählte Städte** und **Ländergrenzen**. Dieser Layer ist mit dem Button "Kontext" ein- und ausblendbar.
+Zeigt **Städte** und **Ländergrenzen**. Dieser Layer ist mit dem Button "Kontext" ein- und ausblendbar.
+
+- **Basisstädte** sind in jeder Region sichtbar (sofern im Kartenausschnitt)
+- **Zusätzliche Städte** erscheinen nur in den Regionen, in deren Ausschnitt sie liegen
+- Die konkreten Städte sind in `content/staedte.yaml` definiert
 
 ### Einteilungs-Layer
 
@@ -113,7 +117,7 @@ Eine Gebirgsgruppe wird durch ein Polygon definiert. Auf der Vorderseite wird da
 
 ### Pässe
 
-- **Vorderseite**: "Welcher Pass ist das?" — Der Pass wird mit einem **roten Ring** markiert. Optional zusätzliche Frage: "Welche Täler verbindet er?"
+- **Vorderseite**: "Welcher Pass ist das?" — Der Pass wird mit einem **roten Ring** markiert.
 - **Rückseite**: Name des Passes, Höhe und verbundene Täler. Zusätzlich zum Ring wird ein **roter Doppelpfeil** entlang der Übergangsachse angezeigt (senkrecht zum Kamm, zeigt in Richtung der beiden verbundenen Täler).
 
 ### Einzugsgebiete

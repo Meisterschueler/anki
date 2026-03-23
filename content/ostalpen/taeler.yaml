@@ -1,0 +1,54 @@
+# Ostalpen Täler (feingranular)
+# Geometrien kommen aus dem OSM-Extrakt, verknüpft über den Namen.
+# Diese Liste wird nach und nach erweitert.
+
+- name: "Oberinntal"
+  geometrie_quelle: "osm"
+
+- name: "Unterinntal"
+  geometrie_quelle: "osm"
+
+- name: "Wipptal"
+  geometrie_quelle: "osm"
+
+- name: "Zillertal"
+  geometrie_quelle: "osm"
+
+- name: "Stubaital"
+  geometrie_quelle: "osm"
+
+- name: "Ötztal"
+  geometrie_quelle: "osm"
+
+- name: "Salzachtal"
+  geometrie_quelle: "osm"
+
+- name: "Ennstal"
+  geometrie_quelle: "osm"
+
+- name: "Drautal"
+  geometrie_quelle: "osm"
+
+- name: "Eisacktal"
+  geometrie_quelle: "osm"
+
+- name: "Pustertal"
+  geometrie_quelle: "osm"
+
+- name: "Etschtal"
+  geometrie_quelle: "osm"
+
+- name: "Murtal"
+  geometrie_quelle: "osm"
+
+- name: "Mürztal"
+  geometrie_quelle: "osm"
+
+- name: "Gailtal"
+  geometrie_quelle: "osm"
+
+- name: "Lesachtal"
+  geometrie_quelle: "osm"
+
+- name: "Lechtal"
+  geometrie_quelle: "osm"

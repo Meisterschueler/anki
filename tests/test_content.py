@@ -1,0 +1,94 @@
+"""Validierung der Content-YAML-Dateien."""
+
+from pathlib import Path
+
+import yaml
+import pytest
+
+
+def load_yaml(path: Path) -> list | dict:
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+class TestRegions:
+    def test_regions_exist(self, content_dir: Path):
+        path = content_dir / "regions.yaml"
+        assert path.exists()
+
+    def test_regions_have_required_fields(self, content_dir: Path):
+        regions = load_yaml(content_dir / "regions.yaml")
+        for key, region in regions.items():
+            assert "name" in region, f"Region '{key}' hat kein 'name'-Feld"
+            assert "kartentypen" in region, f"Region '{key}' hat kein 'kartentypen'-Feld"
+
+
+class TestStaedte:
+    def test_staedte_exist(self, content_dir: Path):
+        path = content_dir / "staedte.yaml"
+        assert path.exists()
+
+    def test_staedte_have_coordinates(self, content_dir: Path):
+        data = load_yaml(content_dir / "staedte.yaml")
+        for kategorie in ("basis", "zusaetzlich"):
+            assert kategorie in data, f"Kategorie '{kategorie}' fehlt"
+            for stadt in data[kategorie]:
+                assert "name" in stadt, f"Stadt ohne Name in '{kategorie}'"
+                assert "lat" in stadt, f"Stadt '{stadt.get('name')}' ohne lat"
+                assert "lon" in stadt, f"Stadt '{stadt.get('name')}' ohne lon"
+                assert -90 <= stadt["lat"] <= 90
+                assert -180 <= stadt["lon"] <= 180
+
+
+class TestGipfel:
+    def test_gipfel_have_required_fields(self, content_dir: Path):
+        path = content_dir / "ostalpen" / "gipfel.yaml"
+        if not path.exists():
+            pytest.skip("gipfel.yaml existiert noch nicht")
+        gipfel = load_yaml(path)
+        for g in gipfel:
+            assert "name" in g
+            assert "lat" in g
+            assert "lon" in g
+            assert "hoehe" in g
+            assert "gebirgsgruppe" in g
+            assert g["hoehe"] > 0
+
+
+class TestPaesse:
+    def test_paesse_have_required_fields(self, content_dir: Path):
+        path = content_dir / "ostalpen" / "paesse.yaml"
+        if not path.exists():
+            pytest.skip("paesse.yaml existiert noch nicht")
+        paesse = load_yaml(path)
+        for p in paesse:
+            assert "name" in p
+            assert "lat" in p
+            assert "lon" in p
+            assert "hoehe" in p
+            assert "azimut" in p
+            assert "taeler" in p
+            assert len(p["taeler"]) == 2, f"Pass '{p['name']}' hat nicht genau 2 Täler"
+            assert 0 <= p["azimut"] < 360
+
+
+class TestTaeler:
+    def test_taeler_have_required_fields(self, content_dir: Path):
+        for subdir in ("uebersicht", "ostalpen"):
+            yaml_name = "haupttaeler.yaml" if subdir == "uebersicht" else "taeler.yaml"
+            path = content_dir / subdir / yaml_name
+            if not path.exists():
+                continue
+            taeler = load_yaml(path)
+            for t in taeler:
+                assert "name" in t, f"Tal ohne Name in {path}"
+
+
+class TestEinzugsgebiete:
+    def test_einzugsgebiete_have_required_fields(self, content_dir: Path):
+        path = content_dir / "uebersicht" / "einzugsgebiete.yaml"
+        if not path.exists():
+            pytest.skip("einzugsgebiete.yaml existiert noch nicht")
+        gebiete = load_yaml(path)
+        for g in gebiete:
+            assert "name" in g

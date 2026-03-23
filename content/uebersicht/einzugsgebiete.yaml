@@ -1,0 +1,14 @@
+- name: "Rhein"
+  geometrie_quelle: "hydrobasins"
+
+- name: "Donau"
+  geometrie_quelle: "hydrobasins"
+
+- name: "Rhône"
+  geometrie_quelle: "hydrobasins"
+
+- name: "Po"
+  geometrie_quelle: "hydrobasins"
+
+- name: "Etsch"
+  geometrie_quelle: "hydrobasins"

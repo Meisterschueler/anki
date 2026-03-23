@@ -1,0 +1,36 @@
+basis:
+  - name: "Wien"
+    lat: 48.2082
+    lon: 16.3738
+  - name: "München"
+    lat: 48.1351
+    lon: 11.5820
+  - name: "Lyon"
+    lat: 45.7640
+    lon: 4.8357
+  - name: "Marseille"
+    lat: 43.2965
+    lon: 5.3698
+  - name: "Laibach"
+    lat: 46.0569
+    lon: 14.5058
+  - name: "Innsbruck"
+    lat: 47.2692
+    lon: 11.4041
+
+zusaetzlich:
+  - name: "Aosta"
+    lat: 45.7372
+    lon: 7.3209
+  - name: "Barcelonnette"
+    lat: 44.3871
+    lon: 6.6513
+  - name: "Bozen"
+    lat: 46.4983
+    lon: 11.3548
+  - name: "Meran"
+    lat: 46.6713
+    lon: 11.1593
+  - name: "Briançon"
+    lat: 44.8958
+    lon: 6.6364

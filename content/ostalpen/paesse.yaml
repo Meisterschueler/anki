@@ -1,0 +1,60 @@
+# Ostalpen Pässe
+# azimut: Richtung der Übergangsachse in Grad (0=Nord, 90=Ost, etc.)
+# taeler: die beiden verbundenen Täler/Regionen
+# Diese Liste wird nach und nach erweitert.
+
+- name: "Brennerpass"
+  lat: 47.0422
+  lon: 11.5078
+  hoehe: 1370
+  azimut: 170
+  taeler: ["Wipptal", "Eisacktal"]
+
+- name: "Arlbergpass"
+  lat: 47.1297
+  lon: 10.2117
+  hoehe: 1793
+  azimut: 90
+  taeler: ["Stanzer Tal", "Klostertal"]
+
+- name: "Reschenpass"
+  lat: 46.8500
+  lon: 10.5083
+  hoehe: 1507
+  azimut: 170
+  taeler: ["Oberinntal", "Vinschgau"]
+
+- name: "Timmelsjoch"
+  lat: 46.9075
+  lon: 11.0953
+  hoehe: 2474
+  azimut: 170
+  taeler: ["Ötztal", "Passeiertal"]
+
+- name: "Großglockner Hochalpenstraße"
+  lat: 47.0822
+  lon: 12.8428
+  hoehe: 2504
+  azimut: 170
+  taeler: ["Fuscher Tal", "Mölltal"]
+
+- name: "Tauernpass (Radstädter Tauern)"
+  lat: 47.2333
+  lon: 13.4167
+  hoehe: 1738
+  azimut: 170
+  taeler: ["Ennstal", "Lungau"]
+
+- name: "Fernpass"
+  lat: 47.3267
+  lon: 10.8167
+  hoehe: 1216
+  azimut: 170
+  taeler: ["Inntal bei Imst", "Lechtal bei Reutte"]
+
+- name: "Semmering"
+  lat: 47.6333
+  lon: 15.8333
+  hoehe: 985
+  azimut: 135
+  taeler: ["Mürztal", "Schwarzatal"]

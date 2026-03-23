@@ -1,0 +1,43 @@
+# Ostalpen Seen
+# Koordinaten sind der Mittelpunkt des Sees.
+# Diese Liste wird nach und nach erweitert.
+
+- name: "Bodensee"
+  lat: 47.5580
+  lon: 9.4848
+
+- name: "Chiemsee"
+  lat: 47.8600
+  lon: 12.4400
+
+- name: "Gardasee"
+  lat: 45.6500
+  lon: 10.6333
+
+- name: "Achensee"
+  lat: 47.4333
+  lon: 11.7167
+
+- name: "Wörthersee"
+  lat: 46.6250
+  lon: 14.1500
+
+- name: "Millstätter See"
+  lat: 46.7917
+  lon: 13.5833
+
+- name: "Zeller See"
+  lat: 47.3167
+  lon: 12.7833
+
+- name: "Wolfgangsee"
+  lat: 47.7500
+  lon: 13.3833
+
+- name: "Traunsee"
+  lat: 47.8667
+  lon: 13.7833
+
+- name: "Attersee"
+  lat: 47.8667
+  lon: 13.5333

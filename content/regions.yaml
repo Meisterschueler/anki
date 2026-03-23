@@ -1,0 +1,16 @@
+uebersicht:
+  name: "Übersicht"
+  basemap_rotation: false
+  kartentypen: [haupttaeler, einzugsgebiete, grossgliederung]
+
+ostalpen:
+  name: "Ostalpen"
+  basemap_rotation: true
+  einteilung: "ave84"
+  kartentypen: [taeler, seen, gebirgsgruppen, gipfel, paesse]
+
+# westalpen:                     # zurückgestellt
+#   name: "Westalpen"
+#   basemap_rotation: true
+#   einteilung: "boulaz_hoehne"
+#   kartentypen: [taeler, seen, gebirgsgruppen, gipfel, paesse]

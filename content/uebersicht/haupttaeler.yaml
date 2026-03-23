@@ -1,0 +1,29 @@
+- name: "Inntal"
+  geometrie_quelle: "osm"  # Feature-Name in OSM-Extrakt
+
+- name: "Rheintal"
+  geometrie_quelle: "osm"
+
+- name: "Etschtal"
+  geometrie_quelle: "osm"
+
+- name: "Drautal"
+  geometrie_quelle: "osm"
+
+- name: "Rhônetal"
+  geometrie_quelle: "osm"
+
+- name: "Potal"
+  geometrie_quelle: "osm"
+
+- name: "Ennstal"
+  geometrie_quelle: "osm"
+
+- name: "Salzachtal"
+  geometrie_quelle: "osm"
+
+- name: "Mur-Mürztal"
+  geometrie_quelle: "osm"
+
+- name: "Wipptal"
+  geometrie_quelle: "osm"

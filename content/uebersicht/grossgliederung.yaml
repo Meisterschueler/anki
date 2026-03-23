@@ -1,0 +1,17 @@
+# Großgliederung: Bereiche der Alpen für den Kartentyp "Wo liegen die...?"
+# Polygone kommen aus den Quelldaten (AVE84 aggregiert für Ostalpen,
+# manuell definiert für Westalpen-Grob)
+
+ostalpen:
+  - name: "Nördliche Ostalpen"
+    farbe: "türkis"
+  - name: "Zentrale Ostalpen"
+    farbe: "orange"
+  - name: "Südliche Ostalpen"
+    farbe: "grün"
+  - name: "Westliche Ostalpen"
+    farbe: "rot"
+
+westalpen:  # zurückgestellt
+  - name: "Nördliche Westalpen"
+  - name: "Südliche Westalpen"
