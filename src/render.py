@@ -220,9 +220,19 @@ def _render_seen(
 def _render_gipfel(
     region: Region, out_dir: Path, prefix: str,
 ) -> None:
-    """Rendert Gipfel-Overlays (Ring + Bergsymbol, nur Rückseite)."""
+    """Rendert Gipfel-Overlays (Ring + Bergsymbol + Gebirgsgruppen-Polygon)."""
     path = CONTENT_DIR / region.key / "gipfel.yaml"
     items = _load_yaml(path)
+
+    # Gebirgsgruppen-Polygone laden (für den roten Umriss auf der RS)
+    gg_features = {}
+    if region.einteilung:
+        geojson_path = DATA_DIR / "gebirgsgruppen" / f"{region.einteilung}.geojson"
+        if geojson_path.exists():
+            with open(geojson_path, encoding="utf-8") as f:
+                gg_data = json.load(f)
+            for feat in gg_data["features"]:
+                gg_features[feat["properties"]["name"]] = feat
 
     for item in items:
         name = item["name"]
@@ -230,7 +240,12 @@ def _render_gipfel(
         target = out_dir / fname
         if target.exists():
             continue
-        img = render_gipfel_back_overlay(region, item["lat"], item["lon"])
+        gg_name = item.get("gebirgsgruppe", "")
+        gg_feat = gg_features.get(gg_name)
+        img = render_gipfel_back_overlay(
+            region, item["lat"], item["lon"],
+            gebirgsgruppe_geojson=gg_feat,
+        )
         save_image(img, target)
 
 

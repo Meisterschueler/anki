@@ -127,7 +127,7 @@ Eine Gebirgsgruppe wird durch ein Polygon definiert. Auf der Vorderseite wird da
 ### Gipfel
 
 - **Vorderseite**: "Wo liegt der [Gipfelname]? In welcher Gebirgsgruppe liegt er?" — Stumme Karte ohne Markierung.
-- **Rückseite**: Name des Gipfels, Höhe und Gebirgsgruppe. Ein **roter Ring** mit einem **roten Dreieck** (Bergsymbol) markiert die Position.
+- **Rückseite**: Name des Gipfels, Höhe und Gebirgsgruppe. Ein **roter Ring** mit einem **roten Dreieck** (Bergsymbol) markiert die Position. Zusätzlich wird der **Umriss der zugehörigen Gebirgsgruppe** als roter Polygon-Umriss eingezeichnet (falls in den Daten vorhanden).
 
 ### Pässe
 

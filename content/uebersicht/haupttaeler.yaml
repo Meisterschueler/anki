@@ -19,7 +19,10 @@
 - name: "Salzachtal"
   geometrie_quelle: "osm"
 
-- name: "Mur-Mürztal"
+- name: "Murtal"
+  geometrie_quelle: "osm"
+
+- name: "Mürztal"
   geometrie_quelle: "osm"
 
 - name: "Wipptal"

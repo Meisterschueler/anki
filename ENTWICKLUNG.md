@@ -185,7 +185,7 @@ Die folgenden Listen definieren den Mindestumfang für die erste Version. Sie di
 
 ### Haupttäler (Übersicht → `content/uebersicht/haupttaeler.yaml`)
 
-Inntal, Rheintal, Etschtal, Drautal, Rhônetal, Ennstal, Salzachtal, Mur-Mürztal, Wipptal
+Inntal, Rheintal, Etschtal, Drautal, Rhônetal, Ennstal, Salzachtal, Murtal, Mürztal, Wipptal
 
 ### Einzugsgebiete (Übersicht → `content/uebersicht/einzugsgebiete.yaml`)
 

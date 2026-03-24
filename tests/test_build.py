@@ -163,7 +163,7 @@ class TestTaelerNotes:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_taeler_notes(region, model)
-        assert len(notes) == 9  # 9 Haupttäler
+        assert len(notes) == 10  # 10 Haupttäler
         names = [n.fields[0] for n in notes]
         assert "Inntal" in names
 

@@ -18,6 +18,7 @@ import numpy as np
 import yaml
 from PIL import Image, ImageDraw, ImageFont
 from shapely.geometry import Polygon as ShapelyPolygon, MultiPolygon, shape
+from shapely import maximum_inscribed_circle
 
 from src.layers import (
     geo_to_pixel,
@@ -215,6 +216,9 @@ def draw_double_arrow(
 def _largest_inscribed_circle(polygon: ShapelyPolygon, occupied: list[tuple] | None = None) -> tuple[float, float, float]:
     """Findet den größten einbeschriebenen Kreis in einem Polygon.
 
+    Nutzt shapely.maximum_inscribed_circle() für präzise Ergebnisse.
+    Bei belegten Kreisen wird das Polygon vorab ausgestanzt.
+
     Args:
         polygon: Shapely Polygon
         occupied: Liste von (cx, cy, r) bereits belegten Kreisen
@@ -222,37 +226,27 @@ def _largest_inscribed_circle(polygon: ShapelyPolygon, occupied: list[tuple] | N
     Returns:
         (cx, cy, radius) des größten Kreises
     """
-    bounds = polygon.bounds  # (minx, miny, maxx, maxy)
-    resolution = max(bounds[2] - bounds[0], bounds[3] - bounds[1]) / 50
+    from shapely.geometry import Point
 
-    best_x, best_y, best_d = bounds[0], bounds[1], 0.0
+    work_poly = polygon
+    if occupied:
+        for ox, oy, orad in occupied:
+            hole = Point(ox, oy).buffer(orad)
+            work_poly = work_poly.difference(hole)
+        # Nach Differenz kann MultiPolygon entstehen — größtes nehmen
+        if work_poly.is_empty:
+            return polygon.centroid.x, polygon.centroid.y, 0.0
+        if isinstance(work_poly, MultiPolygon):
+            work_poly = max(work_poly.geoms, key=lambda p: p.area)
+        if not isinstance(work_poly, ShapelyPolygon) or work_poly.is_empty:
+            return polygon.centroid.x, polygon.centroid.y, 0.0
 
-    x = bounds[0]
-    while x <= bounds[2]:
-        y = bounds[1]
-        while y <= bounds[3]:
-            from shapely.geometry import Point
-            pt = Point(x, y)
-            if polygon.contains(pt):
-                d = polygon.exterior.distance(pt)
-                # Innere Ringe berücksichtigen
-                for interior in polygon.interiors:
-                    d = min(d, interior.distance(pt))
+    result = maximum_inscribed_circle(work_poly, tolerance=0.0001)
+    # result ist eine LineString: Startpunkt = Zentrum, Endpunkt = nächster Rand
+    center_x, center_y = result.coords[0]
+    radius = result.length
 
-                # Bereits belegte Kreise berücksichtigen
-                if occupied:
-                    for ox, oy, orad in occupied:
-                        dist_to_occ = math.hypot(x - ox, y - oy) - orad
-                        d = min(d, dist_to_occ)
-
-                if d > best_d:
-                    best_d = d
-                    best_x = x
-                    best_y = y
-            y += resolution
-        x += resolution
-
-    return best_x, best_y, best_d
+    return center_x, center_y, radius
 
 
 def compute_question_marks(
@@ -378,11 +372,18 @@ def render_see_back_overlay(
 
 def render_gipfel_back_overlay(
     region: Region, lat: float, lon: float,
+    gebirgsgruppe_geojson: dict | None = None,
 ) -> Image.Image:
-    """Gipfel-Rückseite: Ring + Bergsymbol."""
+    """Gipfel-Rückseite: Ring + Bergsymbol + optionaler Gebirgsgruppen-Umriss."""
     w, h = region.image_size()
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
+
+    # Gebirgsgruppe als roten Umriss (unter dem Ring)
+    if gebirgsgruppe_geojson:
+        geom = gebirgsgruppe_geojson.get("geometry", gebirgsgruppe_geojson)
+        _draw_polygon_outline(draw, geom, region.bbox, w, h, COLOR_MARKER, RING_WIDTH)
+
     cx, cy = geo_to_pixel(lon, lat, region.bbox, w, h)
     draw_ring(draw, cx, cy)
     _draw_mountain_symbol(draw, cx, cy)
@@ -525,11 +526,15 @@ _VALLEY_ALIASES: dict[str, list[str]] = {
     "inntal": ["oberinntal", "unterinntal"],
     "rheintal": ["alpenrheintal"],
     "rhônetal": ["rhonetal", "vallée du rhône"],
-    "mur-mürztal": [
-        "murtal", "oberes murtal", "oberstes murtal", "mittleres murtal",
-        "mürztal", "oberes mürztal",
+    "murtal": [
+        "oberes murtal", "oberstes murtal", "mittleres murtal",
     ],
+    "mürztal": ["oberes mürztal"],
 }
+
+# Features, deren nördlichster Punkt unter diesem Breitengrad liegt,
+# werden gefiltert (z.B. südfranzösisches Rhônetal).
+_VALLEY_MIN_LAT = 46.0
 
 
 def _load_valley_geojson(region_key: str, valley_name: str) -> list[dict] | None:
@@ -566,7 +571,14 @@ def _load_valley_geojson(region_key: str, valley_name: str) -> list[dict] | None
             # 2) Alias-Lookup
             elif osm_lower in aliases:
                 matches.append(f)
+        # Nicht-alpine Features filtern (z.B. südfranzösisches Rhônetal)
         if matches:
-            return matches
+            filtered = []
+            for f in matches:
+                geom = shape(f["geometry"])
+                bounds = geom.bounds  # (minx, miny, maxx, maxy)
+                if bounds[3] >= _VALLEY_MIN_LAT:  # nördlichster Punkt ≥ Schwelle
+                    filtered.append(f)
+            return filtered or None
 
     return None
