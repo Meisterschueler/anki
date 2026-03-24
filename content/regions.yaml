@@ -1,18 +1,18 @@
 uebersicht:
-  name: "Übersicht"
+  name: "1 Übersicht"
   bbox: [4.0, 43.0, 18.0, 49.5]  # [west, south, east, north]
   basemap_rotation: false
   kartentypen: [haupttaeler, einzugsgebiete, grossgliederung]
 
 ostalpen:
-  name: "Ostalpen"
+  name: "2 Ostalpen"
   bbox: [9.05, 45.2, 16.82, 48.62]
   basemap_rotation: true
   einteilung: "ave84"
   kartentypen: [taeler, seen, gebirgsgruppen, gipfel, paesse]
 
 westalpen:
-  name: "Westalpen"
+  name: "3 Westalpen"
   bbox: [4.5, 42.8, 9.9, 47.7]
   basemap_rotation: true
   einteilung: "boulaz_hoehne"

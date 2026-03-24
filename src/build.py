@@ -116,7 +116,6 @@ CARD_CSS = """\
   font-size: 22px;
   font-weight: bold;
   margin: 8px 0;
-  color: #1a5c1a;
 }
 .detail {
   font-size: 16px;

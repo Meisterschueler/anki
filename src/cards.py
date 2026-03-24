@@ -270,6 +270,8 @@ def draw_question_marks(
             "?",
             fill=color,
             font=font,
+            stroke_width=max(1, font_size // 14),
+            stroke_fill=(255, 255, 255, 200),
         )
 
 

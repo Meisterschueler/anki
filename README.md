@@ -6,20 +6,20 @@ Mit diesem Projekt wird automatisch ein Deck für die Lernsoftware "Anki" generi
 
 ## Aufbau des Decks
 
-Das Deck ist mehrstufig aufgebaut:
+Das Deck ist mehrstufig aufgebaut (numerische Präfixe erzwingen die Sortierreihenfolge in Anki):
 
 - **Alpen** (Hauptdeck)
-  - **Übersicht** — Karten zur Gliederung des gesamten Alpenraums (eigene Basemap für den gesamten Alpenraum). Inhalte:
+  - **1 Übersicht** — Karten zur Gliederung des gesamten Alpenraums (eigene Basemap für den gesamten Alpenraum). Inhalte:
     - Haupttäler (vereinfachte, großräumige Täler, z.B. "Inntal" statt "Oberinntal"/"Unterinntal")
     - Einzugsgebiete der großen Flusssysteme
     - Großgliederung (Ostalpen: Nördliche/Zentrale/Südliche/Westliche; Westalpen: Östliche/Südwestliche)
-  - **Ostalpen** (Subdeck nur für die Ostalpen)
+  - **2 Ostalpen** (Subdeck nur für die Ostalpen)
     - Täler (feingranular, z.B. "Oberinntal", "Unterinntal")
     - Seen
     - Gebirgsgruppen (nach AVE84 — Alpenvereinseinteilung der Ostalpen, 1984)
     - Gipfel
     - Pässe
-  - **Westalpen** (Subdeck für die Westalpen)
+  - **3 Westalpen** (Subdeck für die Westalpen)
     - Täler (feingranular)
     - Seen
     - Gebirgsgruppen (nach der Einteilung von Boulaz/Höhne, Quelle: [Wikipedia Alpenkarte](https://de.wikipedia.org/wiki/Alpen#/media/Datei:Alpenkarte.svg))
@@ -105,7 +105,7 @@ Dieser Layer ist mit dem Button "Einteilung" ein- und ausblendbar.
 
 ### Gebirgsgruppen
 
-Eine Gebirgsgruppe wird durch ein Polygon definiert. Auf der Vorderseite wird das Polygon nicht direkt angezeigt, damit der Lernende die Form nicht wiedererkennt. Stattdessen wird gefragt: "Welche Gebirgsgruppe ist das?" und das Polygon wird durch **rote, nicht-transparente Fragezeichen** ersetzt.
+Eine Gebirgsgruppe wird durch ein Polygon definiert. Auf der Vorderseite wird das Polygon nicht direkt angezeigt, damit der Lernende die Form nicht wiedererkennt. Stattdessen wird gefragt: "Welche Gebirgsgruppe ist das?" und das Polygon wird durch **rote Fragezeichen mit dünnem weißen Rand** ersetzt.
 
 **Fragezeichen-Platzierungs-Algorithmus:**
 

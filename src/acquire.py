@@ -350,12 +350,11 @@ def _relation_to_polygon(element: dict) -> dict | None:
 
 
 def _merge_polygons(geom_a: dict, geom_b: dict) -> dict:
-    """Zwei Polygon/MultiPolygon-Geometrien zu einem MultiPolygon zusammenführen."""
-    def _rings(g: dict) -> list:
-        if g["type"] == "Polygon":
-            return [g["coordinates"]]
-        return g["coordinates"]  # MultiPolygon
-    return {"type": "MultiPolygon", "coordinates": _rings(geom_a) + _rings(geom_b)}
+    """Zwei Polygon/MultiPolygon-Geometrien zusammenführen (mit unary_union)."""
+    from shapely.geometry import shape as shapely_shape, mapping
+    from shapely.ops import unary_union
+    merged = unary_union([shapely_shape(geom_a), shapely_shape(geom_b)])
+    return mapping(merged)
 
 
 def overpass_to_ave84_geojson(
