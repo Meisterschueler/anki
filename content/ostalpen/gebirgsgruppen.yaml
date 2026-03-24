@@ -34,7 +34,7 @@
 
 - name: "Wettersteingebirge und Mieminger Kette"
   nr: "4"
-  osm_relation_ids: [2131103, 2131102]
+  osm_relation_id: 2114091
   grossgliederung: "N"
 
 - name: "Karwendel"
@@ -342,7 +342,7 @@
 
 - name: "Karnischer Hauptkamm"
   nr: "57a"
-  osm_relation_id: 2515873
+  osm_relation_id: 2170777
   grossgliederung: "S"
 
 - name: "Südliche Karnische Alpen"

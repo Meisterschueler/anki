@@ -454,7 +454,7 @@ def _draw_cities(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
     all_cities.extend(data.get("zusaetzlich", []))
 
     try:
-        font = ImageFont.truetype("arial.ttf", 36)
+        font = ImageFont.truetype("arial.ttf", 30)
     except OSError:
         font = ImageFont.load_default()
 
@@ -501,13 +501,15 @@ def _abbreviate(name: str) -> str:
 
     Regeln:
       - Klammerinhalt wird extrahiert und wie normale Wörter behandelt
+      - Bindestriche trennen Wörter
       - "und" → "u" (klein)
-      - Andere Wörter → erster Buchstabe (groß)
+      - Andere Wörter → erster Buchstabe (Case wird beibehalten)
 
     Beispiele:
       "Wettersteingebirge und Mieminger Kette" → "WuMK"
       "Brandenberger Alpen (Rofangebirge)"     → "BAR"
       "Rottenmanner und Wölzer Tauern"         → "RuWT"
+      "Randgebirge östlich der Mur"            → "RödM"
       "Nördliche Ostalpen"                     → "NO"
     """
     import re as _re
@@ -524,11 +526,16 @@ def _abbreviate(name: str) -> str:
         if word.lower() == "und":
             abbr.append("u")
         else:
-            abbr.append(word[0].upper())
+            abbr.append(word[0])
     return "".join(abbr)
 
 
-EINTEILUNG_GAP_PX = 3  # Breite der transparenten Trennlinie
+EINTEILUNG_GAP_PX = 2  # Halbe Lückenbreite (jedes Polygon wird um diesen Betrag geschrumpft)
+
+
+def _geo_ring_to_pixel_coords(ring, bbox: BBox, w: int, h: int) -> list[tuple[float, float]]:
+    """Konvertiert einen GeoJSON-Ring in Pixelkoordinaten."""
+    return [geo_to_pixel(lon, lat, bbox, w, h) for lon, lat in ring]
 
 
 def _draw_einteilung_polygons(
@@ -538,47 +545,41 @@ def _draw_einteilung_polygons(
     """Gebirgsgruppen halbtransparent nach Großgliederung einfärben.
 
     Zeichnet:
-    1. Gefüllte Polygone nach Großgliederung
-    2. Transparente Trennlinien zwischen benachbarten Polygonen
-    3. Abkürzungen im Schwerpunkt jedes Polygons
+    1. Gefüllte Polygone, jeweils um EINTEILUNG_GAP_PX Pixel geschrumpft
+       (Option D: buffer(-n) im Pixelraum → überall gleichmäßige Lücke)
+    2. Abkürzungen im Schwerpunkt jedes Polygons (weiß mit schwarzem Rand)
     """
-    from shapely.geometry import shape as shapely_shape
+    from shapely.geometry import shape as shapely_shape, Polygon as ShapelyPolygon, MultiPolygon
 
     geojson = load_geojson(DATA_DIR / "gebirgsgruppen" / f"{einteilung}.geojson")
     if not geojson:
         return
 
-    # 1) Polygone füllen
+    # 1) Polygone füllen — jeweils im Pixelraum geschrumpft
     for feature in geojson["features"]:
         props = feature["properties"]
         gg = props.get("grossgliederung", "")
         color = COLOR_EINTEILUNG.get(gg, (150, 150, 150, 80))
-        _draw_polygon_geom(draw, feature["geometry"], bbox, w, h, fill=color, outline=None)
 
-    # 2) Transparente Trennlinien — Alpha auf 0 setzen entlang der Kanten
-    if EINTEILUNG_GAP_PX > 0:
-        gap_mask = Image.new("L", (w, h), 0)  # schwarz = behalten
-        gap_draw = ImageDraw.Draw(gap_mask)
-        for feature in geojson["features"]:
-            geom = feature["geometry"]
-            _draw_polygon_outline(
-                gap_draw, geom, bbox, w, h,
-                line_color=255,
-                line_width=EINTEILUNG_GAP_PX,
-            )
-        # Wo gap_mask weiß ist → Alpha auf 0 setzen
-        alpha = img.split()[3]
-        import numpy as np
-        alpha_arr = np.array(alpha)
-        mask_arr = np.array(gap_mask)
-        alpha_arr[mask_arr > 128] = 0
-        img.putalpha(Image.fromarray(alpha_arr))
-        # draw ist jetzt ungültig, neuen erzeugen
-        draw = ImageDraw.Draw(img)
+        geom = feature["geometry"]
+        shp = shapely_shape(geom)
 
-    # 3) Abkürzungen als transparente Labels im Polygon-Schwerpunkt
+        # In Pixelkoordinaten konvertieren
+        pixel_polys = _shapely_to_pixel(shp, bbox, w, h)
+        if pixel_polys is None:
+            continue
+
+        # Schrumpfen
+        shrunk = pixel_polys.buffer(-EINTEILUNG_GAP_PX)
+        if shrunk.is_empty:
+            continue
+
+        # Zeichnen
+        _draw_shapely_polygon(draw, shrunk, fill=color, outline=None)
+
+    # 2) Abkürzungen als Labels im Polygon-Schwerpunkt
     try:
-        label_font = ImageFont.truetype("arial.ttf", 28)
+        label_font = ImageFont.truetype("arial.ttf", 32)
     except OSError:
         label_font = ImageFont.load_default()
 
@@ -587,42 +588,62 @@ def _draw_einteilung_polygons(
         abbr = _abbreviate(name)
         geom = feature["geometry"]
         shp = shapely_shape(geom)
-        # representative_point garantiert einen Punkt innerhalb des Polygons
-        pt = shp.representative_point()
+        pt = shp.centroid
+        if not shp.contains(pt):
+            pt = shp.representative_point()
         px, py = geo_to_pixel(pt.x, pt.y, bbox, w, h)
 
-        # Textgröße ermitteln
         text_bb = draw.textbbox((0, 0), abbr, font=label_font)
         tw = text_bb[2] - text_bb[0]
         th = text_bb[3] - text_bb[1]
 
-        # Halbtransparenter dunkler Text mit weißem Stroke
+        # Weiße Schrift mit schwarzem Rand
         draw.text(
             (px - tw / 2, py - th / 2),
             abbr,
-            fill=(0, 0, 0, 140),
+            fill=(255, 255, 255, 200),
             font=label_font,
             stroke_width=2,
-            stroke_fill=(255, 255, 255, 100),
+            stroke_fill=(0, 0, 0, 160),
         )
 
 
-def _draw_polygon_outline(
-    draw: ImageDraw.Draw, geom: dict, bbox: BBox, w: int, h: int,
-    line_color: int, line_width: int,
-) -> None:
-    """Polygon-Umrisse als Linien zeichnen (für Masken)."""
-    def _draw_ring(ring):
-        px = geo_coords_to_pixels(ring, bbox, w, h)
-        if len(px) >= 3:
-            # Ring schließen
-            closed = list(px) + [px[0]]
-            draw.line(closed, fill=line_color, width=line_width)
+def _shapely_to_pixel(
+    shp, bbox: BBox, w: int, h: int,
+):
+    """Konvertiert eine Shapely-Geometrie (Polygon/MultiPolygon) in Pixelkoordinaten."""
+    from shapely.geometry import Polygon as ShapelyPolygon, MultiPolygon
 
-    if geom["type"] == "Polygon":
-        for ring in geom["coordinates"]:
-            _draw_ring(ring)
-    elif geom["type"] == "MultiPolygon":
-        for polygon in geom["coordinates"]:
-            for ring in polygon:
-                _draw_ring(ring)
+    def _convert_ring(ring_coords):
+        return [geo_to_pixel(x, y, bbox, w, h) for x, y in ring_coords]
+
+    if shp.geom_type == "Polygon":
+        ext = _convert_ring(shp.exterior.coords)
+        holes = [_convert_ring(h.coords) for h in shp.interiors]
+        return ShapelyPolygon(ext, holes)
+    elif shp.geom_type == "MultiPolygon":
+        parts = []
+        for poly in shp.geoms:
+            ext = _convert_ring(poly.exterior.coords)
+            holes = [_convert_ring(h.coords) for h in poly.interiors]
+            parts.append(ShapelyPolygon(ext, holes))
+        return MultiPolygon(parts)
+    return None
+
+
+def _draw_shapely_polygon(
+    draw: ImageDraw.Draw, shp, fill, outline,
+) -> None:
+    """Zeichnet eine Shapely-Geometrie (Polygon/MultiPolygon) direkt aus Pixelkoordinaten."""
+    if shp.is_empty:
+        return
+
+    if shp.geom_type == "Polygon":
+        coords = list(shp.exterior.coords)
+        if len(coords) >= 3:
+            draw.polygon(coords, fill=fill, outline=outline)
+    elif shp.geom_type == "MultiPolygon":
+        for poly in shp.geoms:
+            coords = list(poly.exterior.coords)
+            if len(coords) >= 3:
+                draw.polygon(coords, fill=fill, outline=outline)

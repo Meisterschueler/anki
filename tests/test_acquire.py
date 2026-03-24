@@ -180,12 +180,13 @@ class TestLoadGebirgsgruppen:
         ids = [rid for g in gruppen for rid in g["osm_relation_ids"]]
         assert len(ids) == len(set(ids)), "Doppelte OSM-Relations-IDs"
 
-    def test_multi_relation_group_exists(self):
-        """Mindestens eine Gruppe hat mehrere Relationen (Nr. 4)."""
+    def test_single_relation_per_group(self):
+        """Jede Gruppe hat genau eine OSM-Relation (Überrelation statt Einzel-IDs)."""
         gruppen = load_gebirgsgruppen_yaml("ostalpen")
-        multi = [g for g in gruppen if len(g["osm_relation_ids"]) > 1]
-        assert len(multi) >= 1
-        assert any("Wettersteingebirge" in g["name"] for g in multi)
+        for g in gruppen:
+            assert len(g["osm_relation_ids"]) == 1, (
+                f"{g['name']} hat {len(g['osm_relation_ids'])} Relationen"
+            )
 
     def test_unique_names(self):
         gruppen = load_gebirgsgruppen_yaml("ostalpen")

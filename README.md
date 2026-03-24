@@ -34,7 +34,7 @@ Allen Karten ist der prinzipielle Aufbau gemeinsam: Vorder- und/oder Rückseite 
 
 - Projektion: **EPSG:4326** (Plate Carrée / Equirectangular)
 - Aspekt-Korrektur: **cos(mid_lat)** — korrigiert das Seitenverhältnis, damit 1° Länge und 1° Breite im Bild proportional korrekt dargestellt werden (ohne Korrektur wäre die Karte bei 47° N um ~47% zu breit)
-- Bildformat: **WebP** (konfigurierbar über `IMG_EXT` in `src/regions.py`)
+- Bildformat: **AVIF** (konfigurierbar über `IMG_EXT` in `src/regions.py`)
 - Alle Layer eines Subdecks haben identische Abmessungen
 - Maximale Abmessungen: Die längste Seite ist max. **3840 px**, die kürzeste max. **2160 px** (hartes Maximum). Bei den Ostalpen ist die X-Achse die längere, bei den Westalpen die Y-Achse.
 - Zielgeräte: Desktop und Mobil
@@ -77,7 +77,7 @@ Zeigt **Städte** und **Ländergrenzen**. Dieser Layer ist mit dem Button "Konte
 
 ### Einteilungs-Layer
 
-Zeigt die Einteilung des jeweiligen Alpenraums. Alle Einteilungs-Layer sind grundsätzlich **halbtransparent**. Benachbarte Polygone werden durch eine schmale transparente Trennlinie voneinander abgegrenzt. In jedem Polygon wird eine automatisch generierte **Abkürzung** des Namens angezeigt (halbtransparent, im Schwerpunkt des Polygons).
+Zeigt die Einteilung des jeweiligen Alpenraums. Alle Einteilungs-Layer sind grundsätzlich **halbtransparent**. Benachbarte Polygone werden durch eine gleichmäßige Lücke voneinander abgegrenzt (jedes Polygon wird im Pixelraum um einen festen Betrag geschrumpft). In jedem Polygon wird eine automatisch generierte **Abkürzung** des Namens angezeigt (weiße Schrift mit schwarzem Rand, im Schwerpunkt des Polygons).
 
 - **1 Übersicht**: Großgliederung — Nördliche/Zentrale/Südliche/Westliche Ostalpen und Östliche/Südwestliche Westalpen, aggregiert aus den AVE84- und Boulaz/Höhne-Daten
 - **2 Ostalpen**: Gebirgsgruppen nach AVE84 (Alpenvereinseinteilung 1984), farblich nach Großgliederung:
