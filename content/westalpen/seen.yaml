@@ -1,0 +1,23 @@
+# Westalpen Seen
+# Koordinaten sind der Mittelpunkt des Sees.
+# Diese Liste wird nach und nach erweitert.
+
+- name: "Genfersee"
+  lat: 46.4500
+  lon: 6.5200
+
+- name: "Lago Maggiore"
+  lat: 45.9500
+  lon: 8.6333
+
+- name: "Vierwaldstättersee"
+  lat: 47.0167
+  lon: 8.4167
+
+- name: "Thunersee"
+  lat: 46.6833
+  lon: 7.7167
+
+- name: "Comer See"
+  lat: 46.0167
+  lon: 9.2667

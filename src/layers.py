@@ -164,7 +164,11 @@ def compute_hillshade(
     elev = np.where(np.isnan(elevation), 0.0, elevation)
 
     # Gradienten in Metern
+    # np.gradient axis=0 geht von oben nach unten im Array, das entspricht
+    # S-Richtung (abnehmender Breitengrad). Für die Hillshade-Formel brauchen
+    # wir dy positiv nach Norden → Vorzeichen umkehren.
     dy, dx = np.gradient(elev, cellsize_y, cellsize_x)
+    dy = -dy  # Array-Y zeigt nach Süden, geographisch nach Norden invertieren
 
     # Winkel in Radians
     az_rad = math.radians(360.0 - azimuth + 90.0)
@@ -197,18 +201,25 @@ def load_geojson(path: Path) -> dict | None:
 
 # ============================================================
 # Basemap
-# Hypsometrische Farbpalette (Höhenstufen, nach Originalpalette aus 02_generate_basemap.py)
-# Basiert auf LinearSegmentedColormap mit MAX_HILLSHADE_ELEVATION = 4200 m
+# Hypsometrische Farbpalette — XCSoar "Mountainous" (Ramp 1)
+# Quelle: XCSoar/src/Terrain/TerrainRenderer.cpp (GPL-2.0-or-later)
+# 13 Stützstellen, lineare Interpolation.  Bewährt in der Segelflug-
+# Navigation: mintgrün (Täler) → gelb → braun → lavendel/blau (Gipfel).
 # Jeder Eintrag: (max_höhe_m, (R, G, B))
 HYPSOMETRIC_PALETTE = [
-    (0,    (143, 179, 120)),   # tiefes Grün (Tiefland)
-    (630,  (171, 199, 133)),   # Vorland, helles Grün
-    (1260, (204, 199, 140)),   # Hügelland, Gelbgrün
-    (1890, (209, 184, 128)),   # Voralpen, warmgelb-braun
-    (2520, (189, 153, 112)),   # Waldgrenze/Fels, braun
-    (3150, (166, 133, 107)),   # Hochfels, dunkelbraun
-    (3700, (199, 191, 186)),   # Grat/Firn, Graubraun
-    (4200, (242, 242, 247)),   # Eis/Schnee, fast Weiß
+    (0,    (0x70, 0xc0, 0xa7)),  # Mintgrün (Tiefland)
+    (500,  (0xca, 0xe7, 0xb9)),  # helles Grün
+    (1000, (0xf4, 0xea, 0xaf)),  # Gelb
+    (1500, (0xdc, 0xb2, 0x82)),  # Warmbraun
+    (2000, (0xca, 0x8e, 0x72)),  # Braun
+    (2500, (0xde, 0xc8, 0xbd)),  # helles Graubraun
+    (3000, (0xe3, 0xe4, 0xe9)),  # Hellgrau
+    (3500, (0xdb, 0xd9, 0xef)),  # Lavendel
+    (4000, (0xce, 0xcd, 0xf5)),  # helles Blaulila
+    (4500, (0xc2, 0xc1, 0xfa)),  # Blaulila
+    (5000, (0xb7, 0xb9, 0xff)),  # kühl Blaulila (Hochgipfel)
+    (6000, (0xb7, 0xb9, 0xff)),  # Plateau
+    (7000, (0xb7, 0xb9, 0xff)),  # Plateau
 ]
 
 
@@ -476,15 +487,22 @@ def render_einteilung(region: Region) -> Image.Image | None:
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    if region.einteilung == "ave84":
-        _draw_ave84(draw, bbox, w, h)
+    if region.einteilung:
+        _draw_einteilung_polygons(draw, bbox, w, h, region.einteilung)
 
     return img
 
 
-def _draw_ave84(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
-    """AVE84-Gebirgsgruppen halbtransparent nach Großgliederung einfärben."""
-    geojson = load_geojson(DATA_DIR / "gebirgsgruppen" / "ave84.geojson")
+def _draw_einteilung_polygons(
+    draw: ImageDraw.Draw, bbox: BBox, w: int, h: int, einteilung: str,
+) -> None:
+    """Gebirgsgruppen halbtransparent nach Großgliederung einfärben.
+
+    Funktioniert für alle Einteilungssysteme (ave84, boulaz_hoehne, …),
+    solange das GeoJSON-Feature-Property 'grossgliederung' vorhanden ist
+    und in COLOR_EINTEILUNG eine passende Farbe definiert ist.
+    """
+    geojson = load_geojson(DATA_DIR / "gebirgsgruppen" / f"{einteilung}.geojson")
     if not geojson:
         return
 

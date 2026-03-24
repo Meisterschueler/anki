@@ -1,0 +1,21 @@
+# Westalpen Täler (feingranular)
+# Geometrien kommen aus dem OSM-Extrakt, verknüpft über den Namen.
+# Diese Liste wird nach und nach erweitert.
+
+- name: "Rhonetal"
+  geometrie_quelle: "osm"
+
+- name: "Aostatal"
+  geometrie_quelle: "osm"
+
+- name: "Tarentaise"
+  geometrie_quelle: "osm"
+
+- name: "Mauriennetal"
+  geometrie_quelle: "osm"
+
+- name: "Haslital"
+  geometrie_quelle: "osm"
+
+- name: "Leventina"
+  geometrie_quelle: "osm"

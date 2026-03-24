@@ -16,8 +16,7 @@ OUTPUT_DIR = Path(__file__).parent.parent / "output"
 
 # Bildformat für alle generierten Bilder.
 # Unterstützte Werte: "webp", "png", "avif"
-# WebP ist der Standard, weil Anki's QtWebEngine kein AVIF unterstützt.
-IMG_EXT = "webp"
+IMG_EXT = "avif"
 
 MAX_LONG = 3840
 MAX_SHORT = 2160

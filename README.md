@@ -19,7 +19,7 @@ Das Deck ist mehrstufig aufgebaut:
     - Gebirgsgruppen (nach AVE84 — Alpenvereinseinteilung der Ostalpen, 1984)
     - Gipfel
     - Pässe
-  - **Westalpen** (Subdeck für die Westalpen) — *zurückgestellt*
+  - **Westalpen** (Subdeck für die Westalpen)
     - Täler (feingranular)
     - Seen
     - Gebirgsgruppen (nach der Einteilung von Boulaz/Höhne, Quelle: [Wikipedia Alpenkarte](https://de.wikipedia.org/wiki/Alpen#/media/Datei:Alpenkarte.svg))
@@ -61,7 +61,7 @@ Jede Karte hat drei Standardlayer, die übereinander dargestellt werden:
 
 Die stumme Karte zeigt das Relief (Hillshade), sowie sichtbare Flüsse, Seen und Meere. Sie wird mit Lichteinfall aus **315°** gerendert.
 
-Die **Farbcodierung** ist hypsometrisch (Höhe → Farbe), basierend auf einer 8-stufigen Palette von Grün (Tiefland, 0 m) über Gelbbraun (Mittelgebirge) und Dunkelbraun (Hochgebirge, ~3000 m) bis fast Weiß (Eis/Schnee, 4200 m). Die Höhenstufen und Farben sind in `HYPSOMETRIC_PALETTE` in `src/layers.py` definiert.
+Die **Farbcodierung** ist hypsometrisch (Höhe → Farbe), basierend auf der XCSoar-Palette "Mountainous" (13 Stützstellen): Mintgrün (Tiefland, 0 m) → Gelb (1000 m) → Warmbraun (1500 m) → Hellgrau (3000 m) → Lavendel/Blaulila (5000 m+). Die Palette ist in der Segelflug-Navigation bewährt und in `HYPSOMETRIC_PALETTE` in `src/layers.py` definiert.
 
 Für die Subdecks "Ostalpen" und "Westalpen" wird eine zusätzliche **rotierte** Version mit Lichteinfall aus **135°** gerendert. Beide Versionen haben in ihrer oberen rechten Ecke einen Nordpfeil. Mit Klick auf den Nordpfeil wird die jeweils andere Beleuchtungsvariante gezeigt. Auch dieser Zustand wird in der Session gespeichert.
 

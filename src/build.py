@@ -601,13 +601,16 @@ def build_paesse_notes(
 def build_gebirgsgruppen_notes(
     region: Region, model: genanki.Model,
 ) -> list[genanki.Note]:
-    """Erzeugt Notes für Gebirgsgruppen (AVE84)."""
-    ave84_path = DATA_DIR / "gebirgsgruppen" / "ave84.geojson"
-    if not ave84_path.exists():
-        logger.warning("AVE84-GeoJSON nicht vorhanden: %s", ave84_path)
+    """Erzeugt Notes für Gebirgsgruppen."""
+    if not region.einteilung:
+        logger.warning("Keine Einteilung für %s — Gebirgsgruppen übersprungen", region.key)
+        return []
+    geojson_path = DATA_DIR / "gebirgsgruppen" / f"{region.einteilung}.geojson"
+    if not geojson_path.exists():
+        logger.warning("Gebirgsgruppen-GeoJSON nicht vorhanden: %s", geojson_path)
         return []
     import json
-    with open(ave84_path, encoding="utf-8") as f:
+    with open(geojson_path, encoding="utf-8") as f:
         geojson = json.load(f)
     layers = _layer_fields(region)
 

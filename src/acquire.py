@@ -3,14 +3,14 @@
 Downloads:
 - SRTM 90m DEM-Tiles von CGIAR-CSI
 - OSM-Features (Flüsse, Seen, Grenzen, Täler) via Overpass API
-- AVE84 Gebirgsgruppen-Polygone via Overpass API
+- Gebirgsgruppen-Polygone via Overpass API (je Region)
 - HydroBASINS Level 08 Europe von hydrosheds.org
 
 Usage:
-    python -m src.acquire           # alles herunterladen
-    python -m src.acquire --dem     # nur DEM
-    python -m src.acquire --osm     # nur OSM
-    python -m src.acquire --ave84   # nur AVE84
+    python -m src.acquire                   # alles herunterladen
+    python -m src.acquire --dem             # nur DEM
+    python -m src.acquire --osm             # nur OSM
+    python -m src.acquire --gebirgsgruppen  # nur Gebirgsgruppen
 """
 
 import argparse
@@ -24,7 +24,7 @@ from pathlib import Path
 import yaml
 import requests
 
-from src.regions import CONTENT_DIR, DATA_DIR, BBox, get_alpen_bbox
+from src.regions import CONTENT_DIR, DATA_DIR, BBox, get_alpen_bbox, load_regions
 
 logger = logging.getLogger(__name__)
 
@@ -415,21 +415,34 @@ def overpass_to_ave84_geojson(
     return {"type": "FeatureCollection", "features": features}
 
 
-def acquire_ave84() -> None:
-    """Lädt AVE84-Gebirgsgruppen-Polygone via Overpass API."""
-    ave84_dir = DATA_DIR / "gebirgsgruppen"
-    ave84_dir.mkdir(parents=True, exist_ok=True)
-    ave84_path = ave84_dir / "ave84.geojson"
+def acquire_gebirgsgruppen(region_key: str) -> None:
+    """Lädt Gebirgsgruppen-Polygone für eine Region via Overpass API.
 
-    if ave84_path.exists():
-        logger.info("AVE84-Daten vorhanden: %s", ave84_path)
+    Das Ausgabe-GeoJSON wird nach dem Einteilungs-System der Region benannt
+    (z.B. ave84.geojson, boulaz_hoehne.geojson).
+    """
+    regions = load_regions()
+    region = regions.get(region_key)
+    if not region or not region.einteilung:
         return
 
-    gruppen = load_gebirgsgruppen_yaml()
+    out_dir = DATA_DIR / "gebirgsgruppen"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / f"{region.einteilung}.geojson"
+
+    if out_path.exists():
+        logger.info("Gebirgsgruppen-Daten vorhanden: %s", out_path)
+        return
+
+    gruppen = load_gebirgsgruppen_yaml(region_key)
     relation_ids = [rid for g in gruppen for rid in g["osm_relation_ids"]]
+    if not relation_ids:
+        logger.warning("Keine OSM-Relations für %s", region_key)
+        return
+
     logger.info(
-        "Lade %d AVE84-Gebirgsgruppen (%d Relationen) via Overpass ...",
-        len(gruppen), len(relation_ids),
+        "Lade %d Gebirgsgruppen für %s (%d Relationen) via Overpass ...",
+        len(gruppen), region_key, len(relation_ids),
     )
 
     query = _build_ave84_query(relation_ids)
@@ -445,13 +458,20 @@ def acquire_ave84() -> None:
                 ids = g["osm_relation_ids"]
                 logger.warning("Kein Polygon erhalten: %s (OSM %s)", g["name"], ids)
 
-    with open(ave84_path, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8") as f:
         json.dump(geojson, f, ensure_ascii=False)
 
     logger.info(
-        "AVE84: %d/%d Gebirgsgruppen → %s",
-        n_features, n_expected, ave84_path,
+        "%s: %d/%d Gebirgsgruppen → %s",
+        region_key, n_features, n_expected, out_path,
     )
+
+
+def acquire_all_gebirgsgruppen() -> None:
+    """Lädt Gebirgsgruppen-Polygone für alle Regionen mit Einteilung."""
+    for key, region in load_regions().items():
+        if region.einteilung:
+            acquire_gebirgsgruppen(key)
 
 
 # ---------------------------------------------------------------------------
@@ -495,13 +515,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Quelldaten herunterladen.")
     parser.add_argument("--dem", action="store_true", help="Nur DEM herunterladen")
     parser.add_argument("--osm", action="store_true", help="Nur OSM herunterladen")
-    parser.add_argument("--ave84", action="store_true", help="Nur AVE84 herunterladen")
+    parser.add_argument("--gebirgsgruppen", action="store_true", help="Nur Gebirgsgruppen herunterladen")
     parser.add_argument("--check", action="store_true", help="Nur prüfen was fehlt")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
-    run_all = not (args.dem or args.osm or args.ave84 or args.check)
+    run_all = not (args.dem or args.osm or args.gebirgsgruppen or args.check)
 
     if args.check:
         acquire_hydrobasins()
@@ -513,8 +533,8 @@ def main() -> None:
     if args.osm or run_all:
         acquire_osm()
 
-    if args.ave84 or run_all:
-        acquire_ave84()
+    if args.gebirgsgruppen or run_all:
+        acquire_all_gebirgsgruppen()
 
     # Immer prüfen ob manuelle Daten da sind
     acquire_hydrobasins()

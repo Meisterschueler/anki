@@ -11,9 +11,9 @@ ostalpen:
   einteilung: "ave84"
   kartentypen: [taeler, seen, gebirgsgruppen, gipfel, paesse]
 
-# westalpen:                     # zurückgestellt
-#   name: "Westalpen"
-#   bbox: [4.5, 42.8, 9.9, 47.7]
-#   basemap_rotation: true
-#   einteilung: "boulaz_hoehne"
-#   kartentypen: [taeler, seen, gebirgsgruppen, gipfel, paesse]
+westalpen:
+  name: "Westalpen"
+  bbox: [4.5, 42.8, 9.9, 47.7]
+  basemap_rotation: true
+  einteilung: "boulaz_hoehne"
+  kartentypen: [taeler, seen, gebirgsgruppen, gipfel, paesse]

@@ -42,39 +42,41 @@ class TestStaedte:
 
 class TestGipfel:
     def test_gipfel_have_required_fields(self, content_dir: Path):
-        path = content_dir / "ostalpen" / "gipfel.yaml"
-        if not path.exists():
-            pytest.skip("gipfel.yaml existiert noch nicht")
-        gipfel = load_yaml(path)
-        for g in gipfel:
-            assert "name" in g
-            assert "lat" in g
-            assert "lon" in g
-            assert "hoehe" in g
-            assert "gebirgsgruppe" in g
-            assert g["hoehe"] > 0
+        for subdir in ("ostalpen", "westalpen"):
+            path = content_dir / subdir / "gipfel.yaml"
+            if not path.exists():
+                continue
+            gipfel = load_yaml(path)
+            for g in gipfel:
+                assert "name" in g
+                assert "lat" in g
+                assert "lon" in g
+                assert "hoehe" in g
+                assert "gebirgsgruppe" in g
+                assert g["hoehe"] > 0
 
 
 class TestPaesse:
     def test_paesse_have_required_fields(self, content_dir: Path):
-        path = content_dir / "ostalpen" / "paesse.yaml"
-        if not path.exists():
-            pytest.skip("paesse.yaml existiert noch nicht")
-        paesse = load_yaml(path)
-        for p in paesse:
-            assert "name" in p
-            assert "lat" in p
-            assert "lon" in p
-            assert "hoehe" in p
-            assert "azimut" in p
-            assert "taeler" in p
-            assert len(p["taeler"]) == 2, f"Pass '{p['name']}' hat nicht genau 2 Täler"
-            assert 0 <= p["azimut"] < 360
+        for subdir in ("ostalpen", "westalpen"):
+            path = content_dir / subdir / "paesse.yaml"
+            if not path.exists():
+                continue
+            paesse = load_yaml(path)
+            for p in paesse:
+                assert "name" in p
+                assert "lat" in p
+                assert "lon" in p
+                assert "hoehe" in p
+                assert "azimut" in p
+                assert "taeler" in p
+                assert len(p["taeler"]) == 2, f"Pass '{p['name']}' hat nicht genau 2 Täler"
+                assert 0 <= p["azimut"] < 360
 
 
 class TestTaeler:
     def test_taeler_have_required_fields(self, content_dir: Path):
-        for subdir in ("uebersicht", "ostalpen"):
+        for subdir in ("uebersicht", "ostalpen", "westalpen"):
             yaml_name = "haupttaeler.yaml" if subdir == "uebersicht" else "taeler.yaml"
             path = content_dir / subdir / yaml_name
             if not path.exists():

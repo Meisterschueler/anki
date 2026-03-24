@@ -1,0 +1,39 @@
+# Westalpen Pässe
+# azimut: Richtung der Übergangsachse in Grad (0=Nord, 90=Ost, etc.)
+# taeler: die beiden verbundenen Täler/Regionen
+# Diese Liste wird nach und nach erweitert.
+
+- name: "Großer St. Bernhard"
+  lat: 45.8686
+  lon: 7.1706
+  hoehe: 2469
+  azimut: 170
+  taeler: ["Rhonetal", "Aostatal"]
+
+- name: "Simplonpass"
+  lat: 46.2500
+  lon: 8.0333
+  hoehe: 2005
+  azimut: 135
+  taeler: ["Rhonetal", "Valle d'Ossola"]
+
+- name: "Col de l'Iseran"
+  lat: 45.4169
+  lon: 7.0306
+  hoehe: 2764
+  azimut: 90
+  taeler: ["Tarentaise", "Mauriennetal"]
+
+- name: "Gotthardpass"
+  lat: 46.5558
+  lon: 8.5614
+  hoehe: 2106
+  azimut: 170
+  taeler: ["Reusstal", "Leventina"]
+
+- name: "Grimselpass"
+  lat: 46.5719
+  lon: 8.3353
+  hoehe: 2165
+  azimut: 90
+  taeler: ["Haslital", "Rhonetal"]

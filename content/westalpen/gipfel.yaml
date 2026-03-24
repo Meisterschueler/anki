@@ -1,0 +1,32 @@
+# Westalpen Gipfel
+# Diese Liste wird nach und nach erweitert.
+
+- name: "Mont Blanc"
+  lat: 45.8326
+  lon: 6.8652
+  hoehe: 4808
+  gebirgsgruppe: "Mont-Blanc-Gruppe"
+
+- name: "Dufourspitze (Monte Rosa)"
+  lat: 45.9369
+  lon: 7.8667
+  hoehe: 4634
+  gebirgsgruppe: "Walliser Alpen"
+
+- name: "Matterhorn"
+  lat: 45.9764
+  lon: 7.6586
+  hoehe: 4478
+  gebirgsgruppe: "Walliser Alpen"
+
+- name: "Jungfrau"
+  lat: 46.5372
+  lon: 7.9622
+  hoehe: 4158
+  gebirgsgruppe: "Berner Alpen"
+
+- name: "Gran Paradiso"
+  lat: 45.5181
+  lon: 7.2661
+  hoehe: 4061
+  gebirgsgruppe: "Paradiso-Gruppe"

@@ -180,11 +180,14 @@ def _render_gebirgsgruppen(
     region: Region, out_dir: Path, prefix: str,
 ) -> None:
     """Rendert Gebirgsgruppen-Overlays (Fragezeichen VS, Polygon RS)."""
-    ave84_path = DATA_DIR / "gebirgsgruppen" / "ave84.geojson"
-    if not ave84_path.exists():
-        logger.warning("AVE84-GeoJSON nicht vorhanden: %s", ave84_path)
+    if not region.einteilung:
+        logger.warning("Keine Einteilung für %s — Gebirgsgruppen übersprungen", region.key)
         return
-    with open(ave84_path, encoding="utf-8") as f:
+    geojson_path = DATA_DIR / "gebirgsgruppen" / f"{region.einteilung}.geojson"
+    if not geojson_path.exists():
+        logger.warning("Gebirgsgruppen-GeoJSON nicht vorhanden: %s", geojson_path)
+        return
+    with open(geojson_path, encoding="utf-8") as f:
         geojson = json.load(f)
 
     for feature in geojson["features"]:
