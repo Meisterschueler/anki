@@ -59,10 +59,73 @@ def _load_yaml(path: Path) -> list | dict:
         return yaml.safe_load(f)
 
 
+def _ensure_grossgliederung_geojson() -> None:
+    """Erzeugt data/gebirgsgruppen/grossgliederung.geojson aus AVE84 + Westalpen.
+
+    Aggregiert die Gebirgsgruppen-Polygone nach Großgliederung (N/Z/S/W/O/SW)
+    zu je einem zusammengeführten Feature.
+    """
+    from shapely.geometry import shape as shapely_shape, mapping
+    from shapely.ops import unary_union
+
+    out_path = DATA_DIR / "gebirgsgruppen" / "grossgliederung.geojson"
+    if out_path.exists():
+        return
+
+    SOURCES = {
+        # Großgliederungs-Code → (GeoJSON-Datei, Filter-Key, Filter-Wert, Label)
+        "N": ("ave84.geojson", "grossgliederung", "N", "Nördliche Ostalpen"),
+        "Z": ("ave84.geojson", "grossgliederung", "Z", "Zentrale Ostalpen"),
+        "S": ("ave84.geojson", "grossgliederung", "S", "Südliche Ostalpen"),
+        "W": ("ave84.geojson", "grossgliederung", "W", "Westliche Ostalpen"),
+        "O": ("boulaz_hoehne.geojson", "grossgliederung", "O", "Östliche Westalpen"),
+        "SW": ("boulaz_hoehne.geojson", "grossgliederung", "SW", "Südwestliche Westalpen"),
+    }
+
+    base = DATA_DIR / "gebirgsgruppen"
+    cache: dict[str, list] = {}
+    features = []
+
+    for code, (filename, key, value, name) in SOURCES.items():
+        if filename not in cache:
+            path = base / filename
+            if not path.exists():
+                logger.warning("Datei nicht gefunden: %s", path)
+                continue
+            with open(path, encoding="utf-8") as f:
+                cache[filename] = json.load(f)["features"]
+
+        polys = [
+            shapely_shape(feat["geometry"])
+            for feat in cache[filename]
+            if feat["properties"].get(key) == value
+        ]
+        if not polys:
+            logger.warning("Keine Polygone für %s (%s=%s)", name, key, value)
+            continue
+
+        merged = unary_union(polys)
+        features.append({
+            "type": "Feature",
+            "properties": {"name": name, "grossgliederung": code},
+            "geometry": mapping(merged),
+        })
+
+    geojson = {"type": "FeatureCollection", "features": features}
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(geojson, f, ensure_ascii=False)
+    logger.info("Erzeugt: %s (%d Features)", out_path, len(features))
+
+
 def render_region(region: Region) -> None:
     """Alle Layer für eine Region rendern und speichern."""
     out_dir = OUTPUT_DIR / "images" / region.key
     prefix = region.key
+
+    # Grossgliederung-GeoJSON erzeugen (falls nötig)
+    if region.einteilung == "grossgliederung":
+        _ensure_grossgliederung_geojson()
 
     # === Standardlayer ===
 

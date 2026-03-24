@@ -77,15 +77,15 @@ Zeigt **Städte** und **Ländergrenzen**. Dieser Layer ist mit dem Button "Konte
 
 ### Einteilungs-Layer
 
-Zeigt die Einteilung des jeweiligen Alpenraums. Alle Einteilungs-Layer sind grundsätzlich **halbtransparent**.
+Zeigt die Einteilung des jeweiligen Alpenraums. Alle Einteilungs-Layer sind grundsätzlich **halbtransparent**. Benachbarte Polygone werden durch eine schmale transparente Trennlinie voneinander abgegrenzt. In jedem Polygon wird eine automatisch generierte **Abkürzung** des Namens angezeigt (halbtransparent, im Schwerpunkt des Polygons).
 
-- **Übersicht**: Großgliederung — Nördliche/Zentrale/Südliche/Westliche Ostalpen und Nördliche/Südliche Westalpen
-- **Ostalpen**: Gebirgsgruppen nach AVE84 (Alpenvereinseinteilung 1984), farblich nach Großgliederung:
+- **1 Übersicht**: Großgliederung — Nördliche/Zentrale/Südliche/Westliche Ostalpen und Östliche/Südwestliche Westalpen, aggregiert aus den AVE84- und Boulaz/Höhne-Daten
+- **2 Ostalpen**: Gebirgsgruppen nach AVE84 (Alpenvereinseinteilung 1984), farblich nach Großgliederung:
   - Nördliche Ostalpen: **türkis**
   - Zentrale Ostalpen: **orange**
   - Südliche Ostalpen: **grün**
   - Westliche Ostalpen: **violett**
-- **Westalpen**: Gebirgsgruppen nach Boulaz/Höhne, farblich nach Großgliederung:
+- **3 Westalpen**: Gebirgsgruppen nach Boulaz/Höhne, farblich nach Großgliederung:
   - Östliche Westalpen: **blau**
   - Südwestliche Westalpen: **rosa**
 

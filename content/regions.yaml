@@ -2,6 +2,7 @@ uebersicht:
   name: "1 Übersicht"
   bbox: [4.0, 43.0, 18.0, 49.5]  # [west, south, east, north]
   basemap_rotation: false
+  einteilung: "grossgliederung"
   kartentypen: [haupttaeler, einzugsgebiete, grossgliederung]
 
 ostalpen:
