@@ -13,9 +13,6 @@
 - name: "Rhônetal"
   geometrie_quelle: "osm"
 
-- name: "Potal"
-  geometrie_quelle: "osm"
-
 - name: "Ennstal"
   geometrie_quelle: "osm"
 

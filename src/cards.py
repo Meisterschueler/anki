@@ -37,6 +37,9 @@ logger = logging.getLogger(__name__)
 COLOR_MARKER = (204, 0, 0, 255)       # #cc0000, wie altes Projekt
 COLOR_MARKER_FILL = (204, 0, 0, 0)    # transparent (nur Outline)
 COLOR_POLY = (204, 0, 0, 140)         # rotes Polygon (halbtransparent)
+COLOR_RIVER_OVERLAY = (30, 100, 200, 255)  # blau für Flusslinie im Overlay
+RIVER_OVERLAY_WIDTH = 5                # Flusslinie im Einzugsgebiet-Overlay
+EINZUG_OUTLINE_WIDTH = 3               # Umriss Einzugsgebiet
 RING_RADIUS = 18                       # äußerer Radius des Rings
 RING_WIDTH = 4                         # Strichstärke Ring
 VALLEY_LINE_WIDTH = 6                  # dicke gestrichelte Linie
@@ -45,6 +48,8 @@ VALLEY_GAP_LEN = 12                    # Lücken
 ARROW_LENGTH = 60                      # Doppelpfeil Gesamtlänge
 ARROW_HEAD = 14                        # Pfeilspitzenlänge
 ARROW_WIDTH = 4                        # Schaftbreite
+SYMBOL_SIZE = 10                       # Halbgröße der Punkt-Symbole
+COLOR_LAKE = (30, 100, 200, 255)       # blau für See-Symbol
 
 
 # ==============================================================
@@ -63,6 +68,45 @@ def draw_ring(
         [cx - radius, cy - radius, cx + radius, cy + radius],
         outline=color,
         width=width,
+    )
+
+
+# ==============================================================
+# Punkt-Symbole (Recall-Rückseite)
+# ==============================================================
+
+def _draw_lake_symbol(
+    draw: ImageDraw.Draw, cx: float, cy: float,
+    size: int = SYMBOL_SIZE, color: tuple = COLOR_LAKE,
+) -> None:
+    """Zeichnet ein See-Symbol (gefüllter Kreis, blau) im Ring-Zentrum."""
+    draw.ellipse(
+        [cx - size, cy - size, cx + size, cy + size],
+        fill=color,
+    )
+
+
+def _draw_mountain_symbol(
+    draw: ImageDraw.Draw, cx: float, cy: float,
+    size: int = SYMBOL_SIZE, color: tuple = COLOR_MARKER,
+) -> None:
+    """Zeichnet ein Berg-Symbol (gefülltes Dreieck) im Ring-Zentrum."""
+    # Gleichseitiges Dreieck, Spitze oben
+    top = (cx, cy - size)
+    left = (cx - size, cy + size * 0.7)
+    right = (cx + size, cy + size * 0.7)
+    draw.polygon([top, left, right], fill=color)
+
+
+def _draw_pass_symbol(
+    draw: ImageDraw.Draw, cx: float, cy: float,
+    size: int = SYMBOL_SIZE, color: tuple = COLOR_MARKER,
+) -> None:
+    """Zeichnet ein Pass-Symbol (V-Form / Sattel) im Ring-Zentrum."""
+    draw.line(
+        [(cx - size, cy - size * 0.6), (cx, cy + size * 0.3),
+         (cx + size, cy - size * 0.6)],
+        fill=color, width=3,
     )
 
 
@@ -310,7 +354,7 @@ def render_tal_overlay(
 def render_punkt_overlay(
     region: Region, lat: float, lon: float,
 ) -> Image.Image:
-    """Punkt-Overlay: roter Ring (für Seen, Gipfel, Pässe Vorderseite)."""
+    """Punkt-Overlay: roter Ring (für Gebirgsgruppen-Fragezeichen etc.)."""
     w, h = region.image_size()
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
@@ -319,15 +363,42 @@ def render_punkt_overlay(
     return img
 
 
-def render_pass_back_overlay(
-    region: Region, lat: float, lon: float, azimut: float,
+def render_see_back_overlay(
+    region: Region, lat: float, lon: float,
 ) -> Image.Image:
-    """Pass-Rückseite: Ring + Doppelpfeil."""
+    """See-Rückseite: Ring + Seesymbol."""
     w, h = region.image_size()
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     cx, cy = geo_to_pixel(lon, lat, region.bbox, w, h)
     draw_ring(draw, cx, cy)
+    _draw_lake_symbol(draw, cx, cy)
+    return img
+
+
+def render_gipfel_back_overlay(
+    region: Region, lat: float, lon: float,
+) -> Image.Image:
+    """Gipfel-Rückseite: Ring + Bergsymbol."""
+    w, h = region.image_size()
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    cx, cy = geo_to_pixel(lon, lat, region.bbox, w, h)
+    draw_ring(draw, cx, cy)
+    _draw_mountain_symbol(draw, cx, cy)
+    return img
+
+
+def render_pass_back_overlay(
+    region: Region, lat: float, lon: float, azimut: float,
+) -> Image.Image:
+    """Pass-Rückseite: Ring + Passsymbol + Doppelpfeil."""
+    w, h = region.image_size()
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    cx, cy = geo_to_pixel(lon, lat, region.bbox, w, h)
+    draw_ring(draw, cx, cy)
+    _draw_pass_symbol(draw, cx, cy)
     draw_double_arrow(draw, cx, cy, azimut)
     return img
 
@@ -406,7 +477,7 @@ def _draw_polygon_outline(
 def render_polygon_overlay(
     region: Region, polygon_geojson: dict,
 ) -> Image.Image | None:
-    """Polygon-Overlay für Einzugsgebiete / Großgliederung (nur Rückseite)."""
+    """Polygon-Overlay für Großgliederung (nur Rückseite)."""
     w, h = region.image_size()
     bbox = region.bbox
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -418,16 +489,63 @@ def render_polygon_overlay(
     return img
 
 
+def render_einzugsgebiet_overlay(
+    region: Region, catchment_geojson: dict,
+    river_features: list[dict] | None = None,
+) -> Image.Image | None:
+    """Einzugsgebiet-Overlay: rote Outline + blaue Flusslinie (nur RS)."""
+    w, h = region.image_size()
+    bbox = region.bbox
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    # 1) Einzugsgebiet-Umriss (rote durchgehende Linie, nicht gefüllt)
+    geom = catchment_geojson.get("geometry", catchment_geojson)
+    _draw_polygon_outline(draw, geom, bbox, w, h, COLOR_MARKER, EINZUG_OUTLINE_WIDTH)
+
+    # 2) Flusslinie (fette blaue Linie)
+    if river_features:
+        for feat in river_features:
+            river_geom = feat.get("geometry", feat)
+            _draw_linestring_geom(
+                draw, river_geom, bbox, w, h,
+                COLOR_RIVER_OVERLAY, RIVER_OVERLAY_WIDTH,
+            )
+
+    return img
+
+
 # ==============================================================
 # Hilfsfunktionen
 # ==============================================================
+
+# Zusätzliche OSM-Namen für Täler, die per Wort-Grenze-Matching nicht
+# gefunden werden (Komposita, Akzentvarianten, Teilstrecken).
+_VALLEY_ALIASES: dict[str, list[str]] = {
+    "inntal": ["oberinntal", "unterinntal"],
+    "rheintal": ["alpenrheintal"],
+    "rhônetal": ["rhonetal", "vallée du rhône"],
+    "mur-mürztal": [
+        "murtal", "oberes murtal", "oberstes murtal", "mittleres murtal",
+        "mürztal", "oberes mürztal",
+    ],
+}
+
 
 def _load_valley_geojson(region_key: str, valley_name: str) -> list[dict] | None:
     """Sucht Features mit passendem Namen im Tal-GeoJSON.
 
     Sucht in: data/osm/alpen_valleys.geojson
     Fallback regionsspezifisch: data/osm/<region_key>_valleys.geojson
+
+    Matching-Regeln:
+    1. Exaktes Match (case-insensitive)
+    2. Wort-Grenze-Suffix: " Etschtal", " - Etschtal", "-Etschtal"
+    3. Alias-Dict: Komposita wie "Oberinntal" für "Inntal"
     """
+    search_lower = valley_name.lower()
+    aliases = {a for a in _VALLEY_ALIASES.get(search_lower, [])}
+
     for candidate in [
         DATA_DIR / "osm" / "alpen_valleys.geojson",
         DATA_DIR / "osm" / f"{region_key}_valleys.geojson",
@@ -435,10 +553,19 @@ def _load_valley_geojson(region_key: str, valley_name: str) -> list[dict] | None
         geojson = load_geojson(candidate)
         if not geojson:
             continue
-        matches = [
-            f for f in geojson["features"]
-            if valley_name.lower() in f.get("properties", {}).get("name", "").lower()
-        ]
+        matches = []
+        for f in geojson["features"]:
+            osm_name = f.get("properties", {}).get("name", "")
+            osm_lower = osm_name.lower()
+            # 1) Exakt oder Wort-Grenze-Suffix
+            if (osm_lower == search_lower
+                    or osm_lower.endswith(f" {search_lower}")
+                    or osm_lower.endswith(f"-{search_lower}")
+                    or osm_lower.endswith(f"- {search_lower}")):
+                matches.append(f)
+            # 2) Alias-Lookup
+            elif osm_lower in aliases:
+                matches.append(f)
         if matches:
             return matches
 

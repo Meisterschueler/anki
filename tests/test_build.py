@@ -163,24 +163,24 @@ class TestTaelerNotes:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_taeler_notes(region, model)
-        assert len(notes) == 10  # 10 Haupttäler
+        assert len(notes) == 9  # 9 Haupttäler
         names = [n.fields[0] for n in notes]
         assert "Inntal" in names
 
     def test_question_field(self):
         region = _make_region()
-        model = _make_model_simple(
+        model = _make_model_back_only(
             "Tal", "ostalpen", True, True,
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_taeler_notes(region, model)
-        assert notes[0].fields[3] == "Welches Tal ist das?"
+        assert notes[0].fields[3].startswith("Wo liegt das ")
 
 
 class TestSeenNotes:
     def test_count(self):
         region = _make_region()
-        model = _make_model_simple(
+        model = _make_model_back_only(
             "See", "ostalpen", True, True,
             "{{Question}}", '<div>{{Name}}</div>',
         )
@@ -193,7 +193,7 @@ class TestSeenNotes:
 class TestGipfelNotes:
     def test_count_and_extra(self):
         region = _make_region()
-        model = _make_model_simple(
+        model = _make_model_back_only(
             "Gipfel", "ostalpen", True, True,
             "{{Question}}", '<div>{{Name}}</div><div>{{Extra}}</div>',
         )
@@ -208,19 +208,18 @@ class TestGipfelNotes:
 class TestPaesseNotes:
     def test_count_and_fields(self):
         region = _make_region()
-        model = _make_model_two_overlays(
+        model = _make_model_back_only(
             "Pass", "ostalpen", True, True,
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_paesse_notes(region, model)
         assert len(notes) == 8
         brenner = [n for n in notes if n.fields[0] == "Brennerpass"][0]
-        # OverlayFront, OverlayBack
-        assert "front" in brenner.fields[1]
-        assert "back" in brenner.fields[2]
+        # Overlay (single file, back only)
+        assert "pass_brennerpass" in brenner.fields[1]
         # Extra: Höhe + Täler
-        assert "1370" in brenner.fields[3]
-        assert "Wipptal" in brenner.fields[3]
+        assert "1370" in brenner.fields[2]
+        assert "Wipptal" in brenner.fields[2]
 
 
 class TestEinzugsgebieteNotes:

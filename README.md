@@ -30,6 +30,12 @@ Das Deck ist mehrstufig aufgebaut (numerische Präfixe erzwingen die Sortierreih
 
 Allen Karten ist der prinzipielle Aufbau gemeinsam: Vorder- und/oder Rückseite haben eine stumme Karte der Alpen (oder einen Ausschnitt) und ggf. weitere Layer, die über Buttons vom Benutzer ein- und ausgeblendet werden können. Der Zustand der Buttons wird in der Session gespeichert.
 
+Die meisten Kartentypen folgen dem **Recall-Prinzip** (Name → Karte): Die Vorderseite zeigt die Frage mit dem Namen ("Wo liegt der Brennerpass?") auf einer stummen Basemap ohne Markierung. Die Rückseite zeigt die Antwort mit einer Markierung auf der Karte (Ring, Linie, Polygon). Eine Ausnahme bilden die **Gebirgsgruppen**, die dem Recognition-Prinzip folgen (Karte → Name): Fragezeichen markieren die Position, der Lernende muss den Namen erraten.
+
+#### Blindflug-Button
+
+Auf der Vorderseite gibt es zusätzlich den Button **"Blindflug"**. Wenn aktiviert, wird die Basemap auf der Vorderseite ausgeblendet — es bleibt nur der Frage-Text. Die Rückseite zeigt weiterhin die volle Karte. Dies ermöglicht fortgeschrittenen Lernenden, die Position rein aus dem Gedächtnis zu konstruieren.
+
 ### Projektion und Bildformat
 
 - Projektion: **EPSG:4326** (Plate Carrée / Equirectangular)
@@ -95,13 +101,13 @@ Dieser Layer ist mit dem Button "Einteilung" ein- und ausblendbar.
 
 ### Täler
 
-- **Vorderseite**: "Welches Tal ist das?" — Eine **rote, dicke, gestrichelte Linie** markiert den Talverlauf.
-- **Rückseite**: Name des Tals. Karte bleibt identisch.
+- **Vorderseite**: "Wo liegt das [Talname]?" — Stumme Karte ohne Markierung.
+- **Rückseite**: Name des Tals. Eine **rote, dicke, gestrichelte Linie** markiert den Talverlauf.
 
 ### Seen
 
-- **Vorderseite**: "Welcher See ist das?" — Der Mittelpunkt des Sees wird mit einem **roten Ring** markiert.
-- **Rückseite**: Name des Sees. Karte bleibt identisch.
+- **Vorderseite**: "Wo liegt der [Seename]?" — Stumme Karte ohne Markierung.
+- **Rückseite**: Name des Sees. Ein **roter Ring** mit einem **blauen Punkt** (Seesymbol) markiert die Position.
 
 ### Gebirgsgruppen
 
@@ -120,18 +126,18 @@ Eine Gebirgsgruppe wird durch ein Polygon definiert. Auf der Vorderseite wird da
 
 ### Gipfel
 
-- **Vorderseite**: "Welcher Gipfel ist das?" — Der Gipfel wird mit einem **roten Ring** markiert.
-- **Rückseite**: Name des Gipfels, Höhe und Gebirgsgruppe. Karte bleibt identisch.
+- **Vorderseite**: "Wo liegt der [Gipfelname]? In welcher Gebirgsgruppe liegt er?" — Stumme Karte ohne Markierung.
+- **Rückseite**: Name des Gipfels, Höhe und Gebirgsgruppe. Ein **roter Ring** mit einem **roten Dreieck** (Bergsymbol) markiert die Position.
 
 ### Pässe
 
-- **Vorderseite**: "Welcher Pass ist das?" — Der Pass wird mit einem **roten Ring** markiert.
-- **Rückseite**: Name des Passes, Höhe und verbundene Täler. Zusätzlich zum Ring wird ein **roter Doppelpfeil** entlang der Übergangsachse angezeigt (senkrecht zum Kamm, zeigt in Richtung der beiden verbundenen Täler).
+- **Vorderseite**: "Wo liegt der [Passname]? Welche Täler verbindet er?" — Stumme Karte ohne Markierung.
+- **Rückseite**: Name des Passes, Höhe und verbundene Täler. Ein **roter Ring** mit einem **roten V** (Passsymbol) und ein **roter Doppelpfeil** entlang der Übergangsachse markieren die Position.
 
 ### Einzugsgebiete
 
-- **Vorderseite**: "Wo ist der [Flussname] und wie ist sein Einzugsgebiet?" — Karte ohne Markierung.
-- **Rückseite**: Flussname und ein **rotes Polygon**, das das Einzugsgebiet zeigt.
+- **Vorderseite**: "Wo ist der [Flussname] und wie ist sein Einzugsgebiet?" — Stumme Karte ohne Markierung.
+- **Rückseite**: Flussname. Der **Umriss des Einzugsgebiets** (rote Linie) und der **Flussverlauf** (blaue Linie) markieren das Gebiet.
 
 ### Großgliederung
 

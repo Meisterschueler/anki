@@ -26,9 +26,12 @@ from PIL import Image
 from src.cards import (
     render_tal_overlay,
     render_punkt_overlay,
+    render_see_back_overlay,
+    render_gipfel_back_overlay,
     render_pass_back_overlay,
     render_gebirgsgruppe_front,
     render_gebirgsgruppe_back,
+    render_einzugsgebiet_overlay,
     render_polygon_overlay,
 )
 from src.layers import render_basemap, render_einteilung, render_kontext
@@ -159,9 +162,9 @@ def render_region(region: Region) -> None:
         if kartentyp in ("haupttaeler", "taeler"):
             _render_taeler(region, out_dir, prefix, kartentyp)
         elif kartentyp == "seen":
-            _render_punkt_gruppe(region, out_dir, prefix, "seen", "see")
+            _render_seen(region, out_dir, prefix)
         elif kartentyp == "gipfel":
-            _render_punkt_gruppe(region, out_dir, prefix, "gipfel", "gipfel")
+            _render_gipfel(region, out_dir, prefix)
         elif kartentyp == "paesse":
             _render_paesse(region, out_dir, prefix)
         elif kartentyp == "einzugsgebiete":
@@ -197,26 +200,42 @@ def _render_taeler(
             logger.warning("Kein Overlay für Tal '%s'", name)
 
 
-def _render_punkt_gruppe(
+def _render_seen(
     region: Region, out_dir: Path, prefix: str,
-    yaml_name: str, file_prefix: str,
 ) -> None:
-    """Rendert Punkt-Overlays (roter Ring) für Seen oder Gipfel."""
-    path = CONTENT_DIR / region.key / f"{yaml_name}.yaml"
+    """Rendert See-Overlays (Ring + Seesymbol, nur Rückseite)."""
+    path = CONTENT_DIR / region.key / "seen.yaml"
     items = _load_yaml(path)
 
     for item in items:
         name = item["name"]
-        fname = f"{prefix}_{file_prefix}_{_safe_filename(name)}.{IMG_EXT}"
+        fname = f"{prefix}_see_{_safe_filename(name)}.{IMG_EXT}"
         target = out_dir / fname
         if target.exists():
             continue
-        img = render_punkt_overlay(region, item["lat"], item["lon"])
+        img = render_see_back_overlay(region, item["lat"], item["lon"])
+        save_image(img, target)
+
+
+def _render_gipfel(
+    region: Region, out_dir: Path, prefix: str,
+) -> None:
+    """Rendert Gipfel-Overlays (Ring + Bergsymbol, nur Rückseite)."""
+    path = CONTENT_DIR / region.key / "gipfel.yaml"
+    items = _load_yaml(path)
+
+    for item in items:
+        name = item["name"]
+        fname = f"{prefix}_gipfel_{_safe_filename(name)}.{IMG_EXT}"
+        target = out_dir / fname
+        if target.exists():
+            continue
+        img = render_gipfel_back_overlay(region, item["lat"], item["lon"])
         save_image(img, target)
 
 
 def _render_paesse(region: Region, out_dir: Path, prefix: str) -> None:
-    """Rendert Pass-Overlays (Ring + Doppelpfeil)."""
+    """Rendert Pass-Overlays (Ring + Passsymbol + Doppelpfeil, nur Rückseite)."""
     path = CONTENT_DIR / region.key / "paesse.yaml"
     items = _load_yaml(path)
 
@@ -224,19 +243,12 @@ def _render_paesse(region: Region, out_dir: Path, prefix: str) -> None:
         name = item["name"]
         safe = _safe_filename(name)
 
-        # Vorderseite: nur Ring
-        front = out_dir / f"{prefix}_pass_{safe}_front.{IMG_EXT}"
-        if not front.exists():
-            img = render_punkt_overlay(region, item["lat"], item["lon"])
-            save_image(img, front)
-
-        # Rückseite: Ring + Doppelpfeil
-        back = out_dir / f"{prefix}_pass_{safe}_back.{IMG_EXT}"
-        if not back.exists():
+        target = out_dir / f"{prefix}_pass_{safe}.{IMG_EXT}"
+        if not target.exists():
             img = render_pass_back_overlay(
                 region, item["lat"], item["lon"], item["azimut"],
             )
-            save_image(img, back)
+            save_image(img, target)
 
 
 def _render_gebirgsgruppen(
@@ -328,11 +340,45 @@ def _render_einzugsgebiete(
         merged = unary_union(basins.geometry)
         geojson_geom = mapping(merged)
 
-        img = render_polygon_overlay(region, geojson_geom)
+        # Flusslinie aus OSM-Daten laden
+        river_features = _find_river_features(name)
+
+        img = render_einzugsgebiet_overlay(region, geojson_geom, river_features)
         if img:
             save_image(img, target)
         else:
             logger.warning("Kein Overlay für Einzugsgebiet '%s'", name)
+
+
+# Mapping: Einzugsgebiet-Name → OSM-Name(n) im Fluss-GeoJSON
+_RIVER_OSM_NAMES: dict[str, list[str]] = {
+    "Rhein": ["Rhein"],
+    "Donau": ["Donau"],
+    "Rhône": ["Le Rhône"],
+    "Po": ["Po", "Fiume Po"],
+    "Etsch": ["Etsch", "Adige", "Etsch - Adige", "Adige - Etsch", "Fiume Adige"],
+}
+
+
+def _find_river_features(einzugsgebiet_name: str) -> list[dict]:
+    """Findet OSM-Fluss-Features passend zum Einzugsgebiet-Namen."""
+    from src.layers import load_geojson
+
+    geojson = load_geojson(DATA_DIR / "osm" / "alpen_rivers.geojson")
+    if not geojson:
+        return []
+
+    osm_names = _RIVER_OSM_NAMES.get(einzugsgebiet_name, [einzugsgebiet_name])
+    matches = []
+    for feat in geojson["features"]:
+        name = feat.get("properties", {}).get("name", "")
+        if name in osm_names:
+            matches.append(feat)
+
+    if not matches:
+        logger.warning("Keine OSM-Flusslinie für '%s' (gesucht: %s)", einzugsgebiet_name, osm_names)
+
+    return matches
 
 
 def _render_grossgliederung(

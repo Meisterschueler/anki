@@ -136,14 +136,16 @@ LAYER_JS = """\
     var target = btn.dataset.target;
     var key = 'layer_' + target;
     var layers = q('.layer-' + target);
+    var invert = btn.dataset.invert === 'true';
 
     // Zustand aus Session laden
     var stored = sessionStorage.getItem(key);
     var visible = stored === null ? (btn.dataset.default === 'on') : stored === '1';
 
     function apply() {
+      var show = invert ? !visible : visible;
       layers.forEach(function(el) {
-        el.classList.toggle('hidden', !visible);
+        el.classList.toggle('hidden', !show);
       });
       btn.classList.toggle('active', visible);
     }
@@ -217,11 +219,12 @@ def _map_html(
     parts = ['<div class="map-container">']
 
     # Basemap Normal (aus Notiz-Feld)
-    parts.append('<div class="basemap-normal">{{Basemap}}</div>')
+    bf = " layer-blindflug" if side == "front" else ""
+    parts.append(f'<div class="basemap-normal{bf}">{{{{Basemap}}}}</div>')
 
     # Basemap Rotiert (aus Notiz-Feld, initial versteckt per CSS)
     if has_rotation:
-        parts.append('<div class="basemap-rotated">{{BasemapRot}}</div>')
+        parts.append(f'<div class="basemap-rotated{bf}">{{{{BasemapRot}}}}</div>')
 
     # Overlay-Wrapper (wird per CSS gedreht)
     parts.append('<div class="overlay-wrap">')
@@ -279,6 +282,11 @@ def _map_html(
     if has_einteilung:
         buttons.append(
             '<button class="toggle-btn" data-target="einteilung" data-default="off">Einteilung</button>'
+        )
+    if side == "front":
+        buttons.append(
+            '<button class="toggle-btn" data-target="blindflug" data-default="off" '
+            'data-invert="true">Blindflug</button>'
         )
     buttons.append('</div>')
     parts.extend(buttons)
@@ -502,7 +510,7 @@ def build_taeler_notes(
                 name,
                 overlay_file,
                 "",
-                "Welches Tal ist das?",
+                f"Wo liegt das {name}?",
             ] + layers,
             guid=genanki.guid_for(f"tal_{region.key}_{name}"),
             tags=[region.key, "taeler"],
@@ -527,7 +535,7 @@ def build_seen_notes(
                 name,
                 overlay_file,
                 "",
-                "Welcher See ist das?",
+                f"Wo liegt der {name}?",
             ] + layers,
             guid=genanki.guid_for(f"see_{region.key}_{name}"),
             tags=[region.key, "seen"],
@@ -557,7 +565,7 @@ def build_gipfel_notes(
                 name,
                 overlay_file,
                 extra,
-                "Welcher Gipfel ist das?",
+                f"Wo liegt der {name}? In welcher Gebirgsgruppe liegt er?",
             ] + layers,
             guid=genanki.guid_for(f"gipfel_{region.key}_{name}"),
             tags=[region.key, "gipfel"],
@@ -577,8 +585,7 @@ def build_paesse_notes(
         name = item["name"]
         hoehe = item["hoehe"]
         taeler = item.get("taeler", [])
-        overlay_front = _img_tag(f"{region.key}_pass_{_safe_filename(name)}_front.{IMG_EXT}")
-        overlay_back = _img_tag(f"{region.key}_pass_{_safe_filename(name)}_back.{IMG_EXT}")
+        overlay_file = _img_tag(f"{region.key}_pass_{_safe_filename(name)}.{IMG_EXT}")
         extra = f"{hoehe} m"
         if taeler:
             extra += f" · {' ↔ '.join(taeler)}"
@@ -586,10 +593,9 @@ def build_paesse_notes(
             model=model,
             fields=[
                 name,
-                overlay_front,
-                overlay_back,
+                overlay_file,
                 extra,
-                "Welcher Pass ist das?",
+                f"Wo liegt der {name}? Welche Täler verbindet er?",
             ] + layers,
             guid=genanki.guid_for(f"pass_{region.key}_{name}"),
             tags=[region.key, "paesse"],
@@ -745,7 +751,7 @@ def build_deck() -> Path:
             logger.info("Baue %s/%s …", region_key, kartentyp)
 
             if kartentyp in ("haupttaeler", "taeler"):
-                model = _make_model_simple(
+                model = _make_model_back_only(
                     "Tal", region_key, has_rot, has_eint,
                     "{{Question}}",
                     '<div class="answer">{{Name}}</div>',
@@ -753,7 +759,7 @@ def build_deck() -> Path:
                 notes = build_taeler_notes(region, model)
 
             elif kartentyp == "seen":
-                model = _make_model_simple(
+                model = _make_model_back_only(
                     "See", region_key, has_rot, has_eint,
                     "{{Question}}",
                     '<div class="answer">{{Name}}</div>',
@@ -761,7 +767,7 @@ def build_deck() -> Path:
                 notes = build_seen_notes(region, model)
 
             elif kartentyp == "gipfel":
-                model = _make_model_simple(
+                model = _make_model_back_only(
                     "Gipfel", region_key, has_rot, has_eint,
                     "{{Question}}",
                     '<div class="answer">{{Name}}</div>'
@@ -770,7 +776,7 @@ def build_deck() -> Path:
                 notes = build_gipfel_notes(region, model)
 
             elif kartentyp == "paesse":
-                model = _make_model_two_overlays(
+                model = _make_model_back_only(
                     "Pass", region_key, has_rot, has_eint,
                     "{{Question}}",
                     '<div class="answer">{{Name}}</div>'

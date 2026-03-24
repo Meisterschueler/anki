@@ -183,9 +183,9 @@ class TestBuildDeck:
             assert has_collection, f"Keine collection-Datei in .apkg: {names}"
 
     def test_note_count(self, deck_path):
-        """Erwartete Gesamtzahl Notes: 21 (Übersicht) + 45 (Ostalpen) + 21 (Westalpen) = 87.
+        """Erwartete Gesamtzahl Notes: 20 (Übersicht) + 45 (Ostalpen) + 21 (Westalpen) = 86.
 
-        Übersicht: 10 Haupttäler + 5 Einzugsgebiete + 6 Großgliederung = 21
+        Übersicht: 9 Haupttäler + 5 Einzugsgebiete + 6 Großgliederung = 20
         Ostalpen: 17 Täler + 10 Seen + 10 Gipfel + 8 Pässe = 45
         Westalpen: 6 Täler + 5 Seen + 5 Gipfel + 5 Pässe = 21
         (Gebirgsgruppen übersprungen ohne GeoJSON)
@@ -197,7 +197,7 @@ class TestBuildDeck:
             build_taeler_notes, build_seen_notes,
             build_gipfel_notes, build_paesse_notes,
             build_einzugsgebiete_notes, build_grossgliederung_notes,
-            _make_model_simple, _make_model_two_overlays, _make_model_back_only,
+            _make_model_back_only,
         )
         regions = load_regions()
         total = 0
@@ -205,16 +205,16 @@ class TestBuildDeck:
         for region in regions.values():
             for kt in region.kartentypen:
                 if kt in ("haupttaeler", "taeler"):
-                    m = _make_model_simple("T", region.key, False, False, "", "")
+                    m = _make_model_back_only("T", region.key, False, False, "", "")
                     total += len(build_taeler_notes(region, m))
                 elif kt == "seen":
-                    m = _make_model_simple("S", region.key, False, False, "", "")
+                    m = _make_model_back_only("S", region.key, False, False, "", "")
                     total += len(build_seen_notes(region, m))
                 elif kt == "gipfel":
-                    m = _make_model_simple("G", region.key, False, False, "", "")
+                    m = _make_model_back_only("G", region.key, False, False, "", "")
                     total += len(build_gipfel_notes(region, m))
                 elif kt == "paesse":
-                    m = _make_model_two_overlays("P", region.key, False, False, "", "")
+                    m = _make_model_back_only("P", region.key, False, False, "", "")
                     total += len(build_paesse_notes(region, m))
                 elif kt == "einzugsgebiete":
                     m = _make_model_back_only("E", region.key, False, False, "", "")
@@ -223,7 +223,7 @@ class TestBuildDeck:
                     m = _make_model_back_only("GL", region.key, False, False, "", "")
                     total += len(build_grossgliederung_notes(region, m))
 
-        assert total == 87, f"Erwartete 87 Notes, bekam {total}"
+        assert total == 86, f"Erwartete 86 Notes, bekam {total}"
 
 
 # ==============================================================
