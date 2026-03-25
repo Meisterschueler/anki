@@ -1,31 +1,37 @@
 # Westalpen Gipfel
+# geschlecht: m/f/n (der/die/das)
 # Diese Liste wird nach und nach erweitert.
 
 - name: "Mont Blanc"
+  geschlecht: "m"
   lat: 45.8326
   lon: 6.8652
   hoehe: 4808
   gebirgsgruppe: "Mont-Blanc-Gruppe"
 
 - name: "Dufourspitze (Monte Rosa)"
+  geschlecht: "f"
   lat: 45.9369
   lon: 7.8667
   hoehe: 4634
   gebirgsgruppe: "Walliser Alpen"
 
 - name: "Matterhorn"
+  geschlecht: "n"
   lat: 45.9764
   lon: 7.6586
   hoehe: 4478
   gebirgsgruppe: "Walliser Alpen"
 
 - name: "Jungfrau"
+  geschlecht: "f"
   lat: 46.5372
   lon: 7.9622
   hoehe: 4158
   gebirgsgruppe: "Berner Alpen"
 
 - name: "Gran Paradiso"
+  geschlecht: "m"
   lat: 45.5181
   lon: 7.2661
   hoehe: 4061

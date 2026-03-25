@@ -107,7 +107,7 @@ def _draw_pass_symbol(
     draw.line(
         [(cx - size, cy - size * 0.6), (cx, cy + size * 0.3),
          (cx + size, cy - size * 0.6)],
-        fill=color, width=3,
+        fill=color, width=max(1, size // 3),
     )
 
 
@@ -284,21 +284,34 @@ def compute_question_marks(
     return marks
 
 
+def _load_font(size: int) -> ImageFont.FreeTypeFont:
+    """Lädt Arial Bold in der gewünschten Größe."""
+    try:
+        return ImageFont.truetype("arialbd.ttf", size)
+    except OSError:
+        try:
+            return ImageFont.truetype("Arial Bold.ttf", size)
+        except OSError:
+            return ImageFont.load_default()
+
+
 def draw_question_marks(
     draw: ImageDraw.Draw,
     marks_px: list[tuple[float, float, float]],
     color: tuple = COLOR_MARKER,
+    fill_ratio: float = 0.85,
 ) -> None:
     """Zeichnet Fragezeichen an berechneten Positionen (Pixelkoordinaten)."""
     for cx, cy, radius in marks_px:
-        font_size = max(12, int(radius * 1.6))
-        try:
-            font = ImageFont.truetype("arialbd.ttf", font_size)
-        except OSError:
-            try:
-                font = ImageFont.truetype("Arial Bold.ttf", font_size)
-            except OSError:
-                font = ImageFont.load_default()
+        target_h = 2 * radius * fill_ratio
+        # Erste Schätzung, dann anhand tatsächlicher Glyphenhöhe korrigieren
+        font_size = max(12, int(target_h))
+        font = _load_font(font_size)
+        bb = draw.textbbox((0, 0), "?", font=font)
+        actual_h = bb[3] - bb[1]
+        if actual_h > 0 and font_size > 12:
+            font_size = max(12, int(font_size * target_h / actual_h))
+            font = _load_font(font_size)
 
         text_bb = draw.textbbox((0, 0), "?", font=font)
         tw = text_bb[2] - text_bb[0]
@@ -321,6 +334,9 @@ def render_tal_overlay(
     region: Region, tal_name: str,
 ) -> Image.Image | None:
     """Tal-Overlay: rote gestrichelte Linie (Vorder- und Rückseite identisch)."""
+    from shapely.geometry import shape as shapely_shape, mapping
+    from shapely.ops import linemerge
+
     w, h = region.image_size()
     bbox = region.bbox
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -332,15 +348,29 @@ def render_tal_overlay(
         logger.warning("Keine Geometrie für Tal '%s' in Region '%s'", tal_name, region.key)
         return None
 
+    # Alle Linien sammeln und zusammenfügen (OSM-Daten sind oft fragmentiert)
+    all_lines = []
     for feature in geojson:
-        geom = feature["geometry"]
-        if geom["type"] == "LineString":
-            px = geo_coords_to_pixels(geom["coordinates"], bbox, w, h)
-            draw_dashed_line(draw, px)
-        elif geom["type"] == "MultiLineString":
-            for line in geom["coordinates"]:
-                px = geo_coords_to_pixels(line, bbox, w, h)
-                draw_dashed_line(draw, px)
+        geom = shapely_shape(feature["geometry"])
+        if geom.geom_type == "LineString":
+            all_lines.append(geom)
+        elif geom.geom_type == "MultiLineString":
+            all_lines.extend(geom.geoms)
+
+    if not all_lines:
+        return None
+
+    merged = linemerge(all_lines)
+
+    # Ergebnis kann LineString oder MultiLineString sein
+    if merged.geom_type == "LineString":
+        lines = [merged]
+    else:
+        lines = list(merged.geoms)
+
+    for line in lines:
+        px = geo_coords_to_pixels(list(line.coords), bbox, w, h)
+        draw_dashed_line(draw, px)
 
     return img
 
@@ -433,7 +463,6 @@ def render_gebirgsgruppe_front(
         marks_px = []
         for cx, cy, r in marks:
             px_x, px_y = geo_to_pixel(cx, cy, bbox, w, h)
-            # Radius in Grad → Pixel (ungefähr, nehme X-Richtung)
             r_px = r / bbox.width_deg * w
             marks_px.append((px_x, px_y, r_px))
 
@@ -530,11 +559,19 @@ _VALLEY_ALIASES: dict[str, list[str]] = {
         "oberes murtal", "oberstes murtal", "mittleres murtal",
     ],
     "mürztal": ["oberes mürztal"],
+    "mauriennetal": ["vallée de la maurienne"],
+    "gailtal": ["tiroler gailtal", "unteres gailtal", "oberes gailtal"],
+    "engadin": ["engiadina"],
+    "aostatal": ["valle d'aosta"],
+    "pustertal": ["hochpustertal - alta pusteria", "pustertal - val pusteria"],
+    "vinschgau": ["vinschgau - val venosta"],
 }
 
-# Features, deren nördlichster Punkt unter diesem Breitengrad liegt,
-# werden gefiltert (z.B. südfranzösisches Rhônetal).
-_VALLEY_MIN_LAT = 46.0
+# Explizit ausgeschlossene OSM-Features (z.B. südfranzösisches Rhônetal).
+# Matching: exakter Name (case-insensitive) + max_lat < Schwelle.
+_VALLEY_EXCLUDES: list[tuple[str, float]] = [
+    ("vallée du rhône", 46.0),  # südfranzösisches Rhônetal (max_lat 45.73)
+]
 
 
 def _load_valley_geojson(region_key: str, valley_name: str) -> list[dict] | None:
@@ -562,22 +599,34 @@ def _load_valley_geojson(region_key: str, valley_name: str) -> list[dict] | None
         for f in geojson["features"]:
             osm_name = f.get("properties", {}).get("name", "")
             osm_lower = osm_name.lower()
-            # 1) Exakt oder Wort-Grenze-Suffix
-            if (osm_lower == search_lower
-                    or osm_lower.endswith(f" {search_lower}")
+            # 1) Exakt
+            if osm_lower == search_lower:
+                matches.append(f)
+            # 2) Suffix: " eisacktal", "-eisacktal", "- eisacktal"
+            elif (osm_lower.endswith(f" {search_lower}")
                     or osm_lower.endswith(f"-{search_lower}")
                     or osm_lower.endswith(f"- {search_lower}")):
                 matches.append(f)
-            # 2) Alias-Lookup
+            # 3) Prefix: "eisacktal - ...", "eisacktal/..."
+            elif (osm_lower.startswith(f"{search_lower} ")
+                    or osm_lower.startswith(f"{search_lower}/")):
+                matches.append(f)
+            # 4) Alias-Lookup
             elif osm_lower in aliases:
                 matches.append(f)
-        # Nicht-alpine Features filtern (z.B. südfranzösisches Rhônetal)
+        # Gezielt ausgeschlossene Features filtern
         if matches:
             filtered = []
             for f in matches:
-                geom = shape(f["geometry"])
-                bounds = geom.bounds  # (minx, miny, maxx, maxy)
-                if bounds[3] >= _VALLEY_MIN_LAT:  # nördlichster Punkt ≥ Schwelle
+                osm_lower = f.get("properties", {}).get("name", "").lower()
+                excluded = False
+                for excl_name, excl_max_lat in _VALLEY_EXCLUDES:
+                    if osm_lower == excl_name:
+                        geom = shape(f["geometry"])
+                        if geom.bounds[3] < excl_max_lat:
+                            excluded = True
+                            break
+                if not excluded:
                     filtered.append(f)
             return filtered or None
 

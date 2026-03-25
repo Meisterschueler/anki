@@ -1,54 +1,76 @@
 # Ostalpen Täler (feingranular)
 # Geometrien kommen aus dem OSM-Extrakt, verknüpft über den Namen.
+# geschlecht: m/f/n (der/die/das) — Default n für -tal
 # Diese Liste wird nach und nach erweitert.
 
 - name: "Oberinntal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Unterinntal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Wipptal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Zillertal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Stubaital"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Ötztal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Salzachtal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Ennstal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Drautal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Eisacktal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Pustertal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Etschtal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Murtal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Mürztal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Gailtal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Lesachtal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Lechtal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Vinschgau"
+  geschlecht: "m"
   geometrie_quelle: "osm"

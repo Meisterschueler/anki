@@ -1,0 +1,24 @@
+# Einzugsgebiete der Westalpen-Flüsse
+# Geometrie: HydroBASINS Level 08 (river-crossing + upstream)
+# Flusslinie: OSM Relations
+# geschlecht: m/f (der/die)
+
+- name: "Isère"
+  geschlecht: "f"
+  osm_river: "L'Isère"
+
+- name: "Arc"
+  geschlecht: "m"
+  osm_river: "L'Arc"
+
+- name: "Durance"
+  geschlecht: "f"
+  osm_river: "La Durance"
+
+- name: "Adda"
+  geschlecht: "f"
+  osm_river: "Adda"
+
+- name: "Ticino"
+  geschlecht: "m"
+  osm_river: "Ticino"

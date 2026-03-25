@@ -43,7 +43,7 @@ COLOR_EINTEILUNG = {
     "SW": (220, 70, 130, 100),    # rosa — Südwestliche Westalpen
 }
 
-RIVER_WIDTH_PX = 2
+RIVER_WIDTH_PX = 1
 BORDER_WIDTH_PX = 1
 CITY_DOT_RADIUS = 5
 NORTH_ARROW_SIZE = 60
@@ -110,10 +110,11 @@ def load_dem(region: Region) -> tuple[np.ndarray, float, float]:
 
     logger.info("Lade %d SRTM-Tile(s) für %s", len(datasets), region.key)
 
-    # Ziel-Auflösung: 2× Bildgröße (guter Kompromiss Qualität/Speicher)
+    # Ziel-Auflösung: 4× Bildgröße (hohe Qualität, scharfes Relief,
+    # gutes Antialiasing für Gewässer beim LANCZOS-Downscale)
     w_img, h_img = region.image_size()
-    target_res_x = bbox.width_deg / (w_img * 2)
-    target_res_y = bbox.height_deg / (h_img * 2)
+    target_res_x = bbox.width_deg / (w_img * 4)
+    target_res_y = bbox.height_deg / (h_img * 4)
 
     mosaic, mosaic_transform = merge(
         datasets,
@@ -267,9 +268,10 @@ def render_basemap(region: Region, azimuth: float = 315.0) -> Image.Image:
     w, h = region.image_size()
     bbox = region.bbox
 
-    # 1. DEM laden
+    # 1. DEM laden (2× Bildgröße)
     elevation, cx, cy = load_dem(region)
     sea_mask = np.isnan(elevation)
+    dem_h, dem_w = elevation.shape
 
     # 2. Hillshade berechnen
     hs = compute_hillshade(elevation, cx, cy, azimuth=azimuth)
@@ -292,16 +294,19 @@ def render_basemap(region: Region, azimuth: float = 315.0) -> Image.Image:
     rgba = np.concatenate([combined, alpha[..., np.newaxis]], axis=-1)
 
     img = Image.fromarray(rgba, "RGBA")
-    img = img.resize((w, h), Image.Resampling.LANCZOS)
 
-    # 5. Gewässer zeichnen
+    # 5. Gewässer + Nordpfeil auf dem hochaufgelösten Bild zeichnen
+    #    (profitieren vom LANCZOS-Downscale → effektives Antialiasing)
+    scale = dem_w / w  # Skalierungsfaktor DEM → final
     draw = ImageDraw.Draw(img)
-    _draw_lakes(draw, bbox, w, h)
-    _draw_rivers(draw, bbox, w, h)
+    _draw_rivers(draw, bbox, dem_w, dem_h, scale)
+    _draw_lakes(draw, bbox, dem_w, dem_h)
 
-    # 6. Nordpfeil (nur bei Regionen mit Rotation)
     if region.basemap_rotation:
-        _draw_north_arrow(draw, w)
+        _draw_north_arrow(draw, dem_w, scale)
+
+    # 6. LANCZOS-Downscale auf finale Bildgröße
+    img = img.resize((w, h), Image.Resampling.LANCZOS)
 
     return img
 
@@ -310,13 +315,17 @@ def render_basemap(region: Region, azimuth: float = 315.0) -> Image.Image:
 # Gewässer auf Basemap
 # ============================================================
 
-def _draw_rivers(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
+def _draw_rivers(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int, scale: float = 1.0) -> None:
     geojson = load_geojson(DATA_DIR / "osm" / "alpen_rivers.geojson")
     if not geojson:
         return
+    width = max(1, round(RIVER_WIDTH_PX * scale))
     for feature in geojson["features"]:
+        name = feature.get("properties", {}).get("name", "")
+        if not name:
+            continue
         geom = feature["geometry"]
-        _draw_linestring_geom(draw, geom, bbox, w, h, COLOR_RIVER, RIVER_WIDTH_PX)
+        _draw_linestring_geom(draw, geom, bbox, w, h, COLOR_RIVER, width)
 
 
 def _draw_lakes(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
@@ -391,10 +400,10 @@ def _draw_polygon_geom(
 # Nordpfeil
 # ============================================================
 
-def _draw_north_arrow(draw: ImageDraw.Draw, img_width: int) -> None:
+def _draw_north_arrow(draw: ImageDraw.Draw, img_width: int, scale: float = 1.0) -> None:
     """Nordpfeil in die obere rechte Ecke zeichnen."""
-    margin = 30
-    size = NORTH_ARROW_SIZE
+    margin = round(30 * scale)
+    size = round(NORTH_ARROW_SIZE * scale)
     cx = img_width - margin - size // 2
     cy = margin + size // 2
 
@@ -406,7 +415,7 @@ def _draw_north_arrow(draw: ImageDraw.Draw, img_width: int) -> None:
 
     # "N" unter dem Pfeil
     try:
-        font = ImageFont.truetype("arial.ttf", size // 3)
+        font = ImageFont.truetype("arial.ttf", max(10, size // 3))
     except OSError:
         font = ImageFont.load_default()
     text_bb = draw.textbbox((0, 0), "N", font=font)

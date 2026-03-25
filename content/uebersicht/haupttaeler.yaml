@@ -1,29 +1,47 @@
 - name: "Inntal"
+  geschlecht: "n"
   geometrie_quelle: "osm"  # Feature-Name in OSM-Extrakt
 
 - name: "Rheintal"
-  geometrie_quelle: "osm"
-
-- name: "Etschtal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Drautal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Rhônetal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Ennstal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Salzachtal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Murtal"
-  geometrie_quelle: "osm"
-
-- name: "Mürztal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
 
 - name: "Wipptal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Gailtal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Mauriennetal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Tarentaise"
+  geschlecht: "f"
+  geometrie_quelle: "osm"
+
+- name: "Engadin"
+  geschlecht: "n"
   geometrie_quelle: "osm"

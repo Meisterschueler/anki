@@ -1,0 +1,40 @@
+# Einzugsgebiete der Ostalpen-Flüsse
+# Geometrie: HydroBASINS Level 08 (river-crossing + upstream)
+# Flusslinie: OSM Relations
+# geschlecht: m/f (der/die)
+
+- name: "Inn"
+  geschlecht: "m"
+  osm_river: "Inn"
+
+- name: "Salzach"
+  geschlecht: "f"
+  osm_river: "Salzach"
+
+- name: "Lech"
+  geschlecht: "m"
+  osm_river: "Lech"
+
+- name: "Isar"
+  geschlecht: "f"
+  osm_river: "Isar"
+
+- name: "Iller"
+  geschlecht: "f"
+  osm_river: "Iller"
+
+- name: "Enns"
+  geschlecht: "f"
+  osm_river: "Enns"
+
+- name: "Mur"
+  geschlecht: "f"
+  osm_river: "Mur"
+
+- name: "Drau"
+  geschlecht: "f"
+  osm_river: "Drava"
+
+- name: "Etsch"
+  geschlecht: "f"
+  osm_river: "Adige"

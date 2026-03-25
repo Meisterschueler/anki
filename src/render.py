@@ -304,12 +304,16 @@ def _render_gebirgsgruppen(
 def _render_einzugsgebiete(
     region: Region, out_dir: Path, prefix: str,
 ) -> None:
-    """Rendert Einzugsgebiets-Polygone aus HydroBASINS Level 08."""
+    """Rendert Einzugsgebiets-Polygone aus HydroBASINS Level 08.
+
+    Übersicht: Haupteinzugsgebiete via MAIN_BAS-ID.
+    Subdecks: Sub-Einzugsgebiete via River-Crossing + Upstream-Traversierung.
+    """
     import geopandas as gpd
-    from shapely.geometry import box, mapping
+    from shapely.geometry import box, mapping, shape as shapely_shape
     from shapely.ops import unary_union
 
-    # MAIN_BAS-IDs der 5 alpinen Haupteinzugsgebiete
+    # MAIN_BAS-IDs der 5 alpinen Haupteinzugsgebiete (nur für Übersicht)
     RIVER_MAIN_BAS = {
         "Rhein":  2080023010,
         "Donau":  2080008490,
@@ -331,8 +335,20 @@ def _render_einzugsgebiete(
                    region.bbox.east + 2, region.bbox.north + 2)
     shp = shp[shp.intersects(alps_box)]
 
-    path = CONTENT_DIR / "uebersicht" / "einzugsgebiete.yaml"
-    items = _load_yaml(path)
+    # YAML laden (regionsspezifisch)
+    yaml_path = CONTENT_DIR / region.key / "einzugsgebiete.yaml"
+    if not yaml_path.exists():
+        logger.warning("Keine einzugsgebiete.yaml für %s", region.key)
+        return
+    items = _load_yaml(yaml_path)
+
+    # Flussdaten für River-Crossing laden (nur einmal)
+    from src.layers import load_geojson
+    rivers_gj = load_geojson(DATA_DIR / "osm" / "alpen_rivers.geojson")
+
+    # Region-BBox als Clip-Polygon (für Sub-Einzugsgebiete)
+    region_box = box(region.bbox.west, region.bbox.south,
+                     region.bbox.east, region.bbox.north)
 
     for item in items:
         name = item["name"]
@@ -342,21 +358,29 @@ def _render_einzugsgebiete(
         if target.exists():
             continue
 
+        # Methode 1: MAIN_BAS-Lookup (Übersicht / Hauptflüsse)
         main_bas_id = RIVER_MAIN_BAS.get(name)
-        if main_bas_id is None:
-            logger.warning("Kein MAIN_BAS-Mapping für '%s'", name)
-            continue
+        if main_bas_id is not None:
+            basins = shp[shp["MAIN_BAS"] == main_bas_id]
+            if basins.empty:
+                logger.warning("Keine HydroBASINS-Polygone für '%s'", name)
+                continue
+            merged = unary_union(basins.geometry)
+        else:
+            # Methode 2: River-Crossing + Upstream (Subdecks)
+            osm_river = item.get("osm_river", name)
+            merged = _resolve_catchment_by_river(
+                shp, rivers_gj, osm_river, region_box,
+            )
+            if merged is None:
+                logger.warning("Kein Einzugsgebiet für '%s' (Fluss: %s)", name, osm_river)
+                continue
 
-        basins = shp[shp["MAIN_BAS"] == main_bas_id]
-        if basins.empty:
-            logger.warning("Keine HydroBASINS-Polygone für '%s' (MAIN_BAS=%d)", name, main_bas_id)
-            continue
-
-        merged = unary_union(basins.geometry)
         geojson_geom = mapping(merged)
 
         # Flusslinie aus OSM-Daten laden
-        river_features = _find_river_features(name)
+        osm_river = item.get("osm_river", name)
+        river_features = _find_river_features(name, osm_river)
 
         img = render_einzugsgebiet_overlay(region, geojson_geom, river_features)
         if img:
@@ -365,17 +389,133 @@ def _render_einzugsgebiete(
             logger.warning("Kein Overlay für Einzugsgebiet '%s'", name)
 
 
+def _resolve_catchment_by_river(
+    shp, rivers_gj: dict | None, osm_river_name: str, clip_box,
+):
+    """Ermittelt Einzugsgebiet via River-Crossing + Upstream-Traversierung.
+
+    1. OSM-Flusslinie finden
+    2. Buffer um Flusslinie → gekreuzte HydroBASINS finden
+    3. Upstream-Traversierung über NEXT_DOWN
+    4. Clip auf Region-BBox
+    """
+    from shapely.geometry import shape as shapely_shape
+    from shapely.ops import unary_union
+
+    if not rivers_gj:
+        return None
+
+    # Flusslinie finden
+    feats = [f for f in rivers_gj["features"]
+             if f.get("properties", {}).get("name") == osm_river_name]
+    if not feats:
+        logger.warning("OSM-Fluss '%s' nicht gefunden", osm_river_name)
+        return None
+
+    lines = [shapely_shape(f["geometry"]) for f in feats]
+    river_geom = unary_union(lines)
+
+    # Buffer ≈ 1km um Flusslinie
+    river_buf = river_geom.buffer(0.01)
+
+    # Gekreuzte Basins
+    crossed = shp[shp.intersects(river_buf)]
+    if crossed.empty:
+        return None
+
+    # Spine-Algorithmus: NEXT_DOWN-Kette durch ALLE Basins verfolgen
+    # (nicht nur gekreuzte), um Lücken bei engen Tälern zu überbrücken.
+    crossed_ids = set(crossed["HYBAS_ID"])
+    crossed_map = {row["HYBAS_ID"]: row for _, row in crossed.iterrows()}
+
+    # NEXT_DOWN- und UP_AREA-Lookup für ALLE Basins im Shapefile
+    all_nextdown = dict(zip(shp["HYBAS_ID"], shp["NEXT_DOWN"]))
+    all_up_area = dict(zip(shp["HYBAS_ID"], shp["UP_AREA"]))
+
+    # Best-Spine: gekreuztes Basin finden, dessen NEXT_DOWN-Kette die
+    # meisten anderen gekreuzten Basins durchläuft.
+    # Spine stoppt wenn UP_AREA sprunghaft ansteigt (Eintritt in größeres
+    # Flusssystem, z.B. Mur → Drau, Durance → Rhône). Schwelle: 2× des
+    # bisherigen Maximums, erst aktiv nach ≥2 gekreuzten Basins auf der Spine.
+    best_spine = None
+    best_count = 0
+    for candidate in crossed_ids:
+        sp = []
+        cur = candidate
+        vis = set()
+        max_crossed_up = 0.0
+        n_crossed = 0
+        for _ in range(500):
+            if cur in vis or cur == 0:
+                break
+            up = all_up_area.get(cur, 0)
+            if n_crossed >= 2 and up > max_crossed_up * 2:
+                break
+            sp.append(cur)
+            vis.add(cur)
+            if cur in crossed_ids:
+                n_crossed += 1
+                max_crossed_up = max(max_crossed_up, up)
+            cur = all_nextdown.get(cur, 0)
+        count = sum(1 for s in sp if s in crossed_ids)
+        if count > best_count:
+            best_count = count
+            best_spine = sp
+    spine = best_spine or [next(iter(crossed_ids))]
+
+    # Letzte gekreuzte Basin-Position auf der Spine finden
+    last_crossed_idx = -1
+    for i, sid in enumerate(spine):
+        if sid in crossed_ids:
+            last_crossed_idx = i
+
+    # Spine-Basins vom Anfang bis zum letzten gekreuzten behalten
+    if last_crossed_idx >= 0:
+        chain_ids = set(spine[:last_crossed_idx + 1])
+    else:
+        chain_ids = set(spine[:1])
+
+    # Gekreuzte Basins einschließen, die in die Kette münden (Zuflüsse)
+    changed = True
+    while changed:
+        changed = False
+        for cid, row in crossed_map.items():
+            if cid not in chain_ids and row["NEXT_DOWN"] in chain_ids:
+                chain_ids.add(cid)
+                changed = True
+
+    # Upstream-Traversierung ab ALLEN Ketten-Basins
+    all_ids = set(chain_ids)
+    frontier = set(chain_ids)
+    for _ in range(20):
+        upstream = shp[shp["NEXT_DOWN"].isin(frontier) & ~shp["HYBAS_ID"].isin(all_ids)]
+        if upstream.empty:
+            break
+        new_ids = set(upstream["HYBAS_ID"])
+        all_ids.update(new_ids)
+        frontier = new_ids
+
+    # Alle Basins zusammenführen und auf Region-BBox clippen
+    total = shp[shp["HYBAS_ID"].isin(all_ids)]
+    merged = unary_union(total.geometry)
+    clipped = merged.intersection(clip_box)
+
+    if clipped.is_empty:
+        return None
+    return clipped
+
+
 # Mapping: Einzugsgebiet-Name → OSM-Name(n) im Fluss-GeoJSON
 _RIVER_OSM_NAMES: dict[str, list[str]] = {
     "Rhein": ["Rhein"],
-    "Donau": ["Donau"],
+    "Donau": ["Donau", "Danube"],
     "Rhône": ["Le Rhône"],
     "Po": ["Po", "Fiume Po"],
     "Etsch": ["Etsch", "Adige", "Etsch - Adige", "Adige - Etsch", "Fiume Adige"],
 }
 
 
-def _find_river_features(einzugsgebiet_name: str) -> list[dict]:
+def _find_river_features(einzugsgebiet_name: str, osm_river: str | None = None) -> list[dict]:
     """Findet OSM-Fluss-Features passend zum Einzugsgebiet-Namen."""
     from src.layers import load_geojson
 
@@ -383,7 +523,13 @@ def _find_river_features(einzugsgebiet_name: str) -> list[dict]:
     if not geojson:
         return []
 
-    osm_names = _RIVER_OSM_NAMES.get(einzugsgebiet_name, [einzugsgebiet_name])
+    # 1. Erst _RIVER_OSM_NAMES probieren (Übersicht-Kompatibilität)
+    osm_names = _RIVER_OSM_NAMES.get(einzugsgebiet_name)
+    if osm_names is None and osm_river:
+        osm_names = [osm_river]
+    if osm_names is None:
+        osm_names = [einzugsgebiet_name]
+
     matches = []
     for feat in geojson["features"]:
         name = feat.get("properties", {}).get("name", "")
@@ -417,8 +563,8 @@ def _render_grossgliederung(
 
     # Westalpen: Name → SOIUSA SR-Feld
     WESTALPEN_SR = {
-        "Nördliche Westalpen": "Alpi Nord-occidentali",
-        "Südliche Westalpen": "Alpi Sud-occidentali",
+        "Östliche Westalpen": "Alpi Nord-occidentali",
+        "Südwestliche Westalpen": "Alpi Sud-occidentali",
     }
 
     # Daten laden

@@ -152,7 +152,7 @@ class TestTaelerNotes:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_taeler_notes(region, model)
-        assert len(notes) == 17  # 17 Täler in ostalpen/taeler.yaml
+        assert len(notes) == 18  # 18 Täler in ostalpen/taeler.yaml
         names = [n.fields[0] for n in notes]
         assert "Oberinntal" in names
 
@@ -163,7 +163,7 @@ class TestTaelerNotes:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_taeler_notes(region, model)
-        assert len(notes) == 10  # 10 Haupttäler
+        assert len(notes) == 12  # 12 Haupttäler
         names = [n.fields[0] for n in notes]
         assert "Inntal" in names
 
@@ -241,7 +241,7 @@ class TestEinzugsgebieteNotes:
         )
         notes = build_einzugsgebiete_notes(region, model)
         rhein = [n for n in notes if n.fields[0] == "Rhein"][0]
-        assert "Wo ist der Rhein" in rhein.fields[3]
+        assert "Wo fließt der Rhein" in rhein.fields[3]
 
 
 class TestGrossgliederungNotes:

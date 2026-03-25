@@ -15,12 +15,14 @@ Das Deck ist mehrstufig aufgebaut (numerische Präfixe erzwingen die Sortierreih
     - Großgliederung (Ostalpen: Nördliche/Zentrale/Südliche/Westliche; Westalpen: Östliche/Südwestliche)
   - **2 Ostalpen** (Subdeck nur für die Ostalpen)
     - Täler (feingranular, z.B. "Oberinntal", "Unterinntal")
+    - Einzugsgebiete der regionalen Flusssysteme (Inn, Salzach, Lech, ...)
     - Seen
     - Gebirgsgruppen (nach AVE84 — Alpenvereinseinteilung der Ostalpen, 1984)
     - Gipfel
     - Pässe
   - **3 Westalpen** (Subdeck für die Westalpen)
     - Täler (feingranular)
+    - Einzugsgebiete der regionalen Flusssysteme (Isère, Durance, Adda, ...)
     - Seen
     - Gebirgsgruppen (nach der Einteilung von Boulaz/Höhne, Quelle: [Wikipedia Alpenkarte](https://de.wikipedia.org/wiki/Alpen#/media/Datei:Alpenkarte.svg))
     - Gipfel
@@ -101,12 +103,12 @@ Dieser Layer ist mit dem Button "Einteilung" ein- und ausblendbar.
 
 ### Täler
 
-- **Vorderseite**: "Wo liegt das [Talname]?" — Stumme Karte ohne Markierung.
+- **Vorderseite**: "Wo liegt [Artikel] [Talname]?" (z.B. "Wo liegt das Inntal?", "Wo liegt der Vinschgau?") — Stumme Karte ohne Markierung. Der Artikel richtet sich nach dem grammatischen Geschlecht (`geschlecht` in YAML).
 - **Rückseite**: Name des Tals. Eine **rote, dicke, gestrichelte Linie** markiert den Talverlauf.
 
 ### Seen
 
-- **Vorderseite**: "Wo liegt der [Seename]?" — Stumme Karte ohne Markierung.
+- **Vorderseite**: "Wo liegt [Artikel] [Seename]?" (z.B. "Wo liegt der Bodensee?") — Stumme Karte ohne Markierung.
 - **Rückseite**: Name des Sees. Ein **roter Ring** mit einem **blauen Punkt** (Seesymbol) markiert die Position.
 
 ### Gebirgsgruppen
@@ -126,17 +128,17 @@ Eine Gebirgsgruppe wird durch ein Polygon definiert. Auf der Vorderseite wird da
 
 ### Gipfel
 
-- **Vorderseite**: "Wo liegt der [Gipfelname]? In welcher Gebirgsgruppe liegt er?" — Stumme Karte ohne Markierung.
+- **Vorderseite**: "Wo liegt [Artikel] [Gipfelname]? In welcher Gebirgsgruppe liegt [Pronomen]?" (z.B. "Wo liegt die Zugspitze? In welcher Gebirgsgruppe liegt sie?") — Stumme Karte ohne Markierung. Artikel und Pronomen richten sich nach dem grammatischen Geschlecht (`geschlecht` in YAML).
 - **Rückseite**: Name des Gipfels, Höhe und Gebirgsgruppe. Ein **roter Ring** mit einem **roten Dreieck** (Bergsymbol) markiert die Position. Zusätzlich wird der **Umriss der zugehörigen Gebirgsgruppe** als roter Polygon-Umriss eingezeichnet (falls in den Daten vorhanden).
 
 ### Pässe
 
-- **Vorderseite**: "Wo liegt der [Passname]? Welche Täler verbindet er?" — Stumme Karte ohne Markierung.
+- **Vorderseite**: "Wo liegt [Artikel] [Passname]? Welche Täler verbindet [Pronomen]?" (z.B. "Wo liegt das Timmelsjoch? Welche Täler verbindet es?") — Stumme Karte ohne Markierung.
 - **Rückseite**: Name des Passes, Höhe und verbundene Täler. Ein **roter Ring** mit einem **roten V** (Passsymbol) und ein **roter Doppelpfeil** entlang der Übergangsachse markieren die Position.
 
 ### Einzugsgebiete
 
-- **Vorderseite**: "Wo ist der [Flussname] und wie ist sein Einzugsgebiet?" — Stumme Karte ohne Markierung.
+- **Vorderseite**: "Wo fließt [Artikel] [Flussname] und wie sieht [Possessiv] Einzugsgebiet aus?" (z.B. "Wo fließt die Salzach und wie sieht ihr Einzugsgebiet aus?") — Stumme Karte ohne Markierung. Artikel und Possessivpronomen richten sich nach dem grammatischen Geschlecht (`geschlecht` in YAML).
 - **Rückseite**: Flussname. Der **Umriss des Einzugsgebiets** (rote Linie) und der **Flussverlauf** (blaue Linie) markieren das Gebiet.
 
 ### Großgliederung

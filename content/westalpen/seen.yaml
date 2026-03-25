@@ -1,23 +1,29 @@
 # Westalpen Seen
 # Koordinaten sind der Mittelpunkt des Sees.
+# geschlecht: m/f/n (der/die/das) — Seen sind immer m
 # Diese Liste wird nach und nach erweitert.
 
 - name: "Genfersee"
+  geschlecht: "m"
   lat: 46.4500
   lon: 6.5200
 
 - name: "Lago Maggiore"
+  geschlecht: "m"
   lat: 45.9500
   lon: 8.6333
 
 - name: "Vierwaldstättersee"
+  geschlecht: "m"
   lat: 47.0167
   lon: 8.4167
 
 - name: "Thunersee"
+  geschlecht: "m"
   lat: 46.6833
   lon: 7.7167
 
 - name: "Comer See"
+  geschlecht: "m"
   lat: 46.0167
   lon: 9.2667

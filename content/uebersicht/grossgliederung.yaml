@@ -13,7 +13,7 @@ ostalpen:
     farbe: "violett"
 
 westalpen:
-  - name: "Nördliche Westalpen"
+  - name: "Östliche Westalpen"
     farbe: "blau"
-  - name: "Südliche Westalpen"
-    farbe: "gelb"
+  - name: "Südwestliche Westalpen"
+    farbe: "rosa"

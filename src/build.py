@@ -77,8 +77,8 @@ CARD_CSS = """\
   pointer-events: auto;
   cursor: pointer;
 }
-.overlay.hidden {
-  display: none;
+.hidden {
+  display: none !important;
 }
 .controls {
   position: absolute;
@@ -171,7 +171,7 @@ LAYER_JS = """\
 
     function apply() {
       if (bmNormal) bmNormal.style.display = isRotated ? 'none' : '';
-      if (bmRotated) bmRotated.style.display = isRotated ? '' : 'none';
+      if (bmRotated) bmRotated.style.display = isRotated ? 'block' : 'none';
       if (overlayWrap) overlayWrap.classList.toggle('rotated', isRotated);
     }
     apply();
@@ -319,6 +319,7 @@ def _make_model_simple(
     front_html = (
         '<div class="card">\n'
         f'<div class="question">{question_field}</div>\n'
+        '<hr>\n'
         + _map_html(has_rotation, front_overlay if overlay_on_front else None,
                     has_einteilung=has_einteilung, side="front")
         + "\n" + LAYER_JS
@@ -328,6 +329,7 @@ def _make_model_simple(
     back_html = (
         '<div class="card">\n'
         f'{answer_fields_html}\n'
+        '<hr>\n'
         + _map_html(has_rotation, back_overlay,
                     has_einteilung=has_einteilung, side="back")
         + "\n" + LAYER_JS
@@ -373,6 +375,7 @@ def _make_model_two_overlays(
     front_html = (
         '<div class="card">\n'
         f'<div class="question">{question_field}</div>\n'
+        '<hr>\n'
         + _map_html(has_rotation, "{{OverlayFront}}",
                     has_einteilung=has_einteilung, side="front")
         + "\n" + LAYER_JS
@@ -382,6 +385,7 @@ def _make_model_two_overlays(
     back_html = (
         '<div class="card">\n'
         f'{answer_fields_html}\n'
+        '<hr>\n'
         + _map_html(has_rotation, None,
                     overlay_back_field="{{OverlayBack}}",
                     has_einteilung=has_einteilung, side="back")
@@ -426,6 +430,7 @@ def _make_model_back_only(
     front_html = (
         '<div class="card">\n'
         f'<div class="question">{question_field}</div>\n'
+        '<hr>\n'
         + _map_html(has_rotation,
                     has_einteilung=has_einteilung, side="front")
         + "\n" + LAYER_JS
@@ -435,6 +440,7 @@ def _make_model_back_only(
     back_html = (
         '<div class="card">\n'
         f'{answer_fields_html}\n'
+        '<hr>\n'
         + _map_html(has_rotation, None,
                     overlay_back_field="{{Overlay}}",
                     has_einteilung=has_einteilung, side="back")
@@ -490,6 +496,12 @@ def _layer_fields(region: Region) -> list[str]:
     return [basemap, basemap_rot, kontext, einteilung]
 
 
+# Artikel und Pronomen nach Geschlecht
+_ARTIKEL = {"m": "der", "f": "die", "n": "das"}
+_PRONOMEN = {"m": "er", "f": "sie", "n": "es"}
+_POSSESSIV = {"m": "sein", "f": "ihr", "n": "sein"}
+
+
 def build_taeler_notes(
     region: Region, model: genanki.Model,
 ) -> list[genanki.Note]:
@@ -503,6 +515,7 @@ def build_taeler_notes(
     notes = []
     for item in items:
         name = item["name"]
+        art = _ARTIKEL.get(item.get("geschlecht", "n"), "das")
         overlay_file = _img_tag(f"{region.key}_tal_{_safe_filename(name)}.{IMG_EXT}")
         notes.append(genanki.Note(
             model=model,
@@ -510,7 +523,7 @@ def build_taeler_notes(
                 name,
                 overlay_file,
                 "",
-                f"Wo liegt das {name}?",
+                f"Wo liegt {art} {name}?",
             ] + layers,
             guid=genanki.guid_for(f"tal_{region.key}_{name}"),
             tags=[region.key, "taeler"],
@@ -528,6 +541,7 @@ def build_seen_notes(
     notes = []
     for item in items:
         name = item["name"]
+        art = _ARTIKEL.get(item.get("geschlecht", "m"), "der")
         overlay_file = _img_tag(f"{region.key}_see_{_safe_filename(name)}.{IMG_EXT}")
         notes.append(genanki.Note(
             model=model,
@@ -535,7 +549,7 @@ def build_seen_notes(
                 name,
                 overlay_file,
                 "",
-                f"Wo liegt der {name}?",
+                f"Wo liegt {art} {name}?",
             ] + layers,
             guid=genanki.guid_for(f"see_{region.key}_{name}"),
             tags=[region.key, "seen"],
@@ -559,13 +573,16 @@ def build_gipfel_notes(
         extra = f"{hoehe} m"
         if gg:
             extra += f" · {gg}"
+        g = item.get("geschlecht", "m")
+        art = _ARTIKEL.get(g, "der")
+        pron = _PRONOMEN.get(g, "er")
         notes.append(genanki.Note(
             model=model,
             fields=[
                 name,
                 overlay_file,
                 extra,
-                f"Wo liegt der {name}? In welcher Gebirgsgruppe liegt er?",
+                f"Wo liegt {art} {name}? In welcher Gebirgsgruppe liegt {pron}?",
             ] + layers,
             guid=genanki.guid_for(f"gipfel_{region.key}_{name}"),
             tags=[region.key, "gipfel"],
@@ -589,13 +606,16 @@ def build_paesse_notes(
         extra = f"{hoehe} m"
         if taeler:
             extra += f" · {' ↔ '.join(taeler)}"
+        g = item.get("geschlecht", "m")
+        art = _ARTIKEL.get(g, "der")
+        pron = _PRONOMEN.get(g, "er")
         notes.append(genanki.Note(
             model=model,
             fields=[
                 name,
                 overlay_file,
                 extra,
-                f"Wo liegt der {name}? Welche Täler verbindet er?",
+                f"Wo liegt {art} {name}? Welche T\u00e4ler verbindet {pron}?",
             ] + layers,
             guid=genanki.guid_for(f"pass_{region.key}_{name}"),
             tags=[region.key, "paesse"],
@@ -643,7 +663,9 @@ def build_gebirgsgruppen_notes(
 def build_einzugsgebiete_notes(
     region: Region, model: genanki.Model,
 ) -> list[genanki.Note]:
-    path = CONTENT_DIR / "uebersicht" / "einzugsgebiete.yaml"
+    path = CONTENT_DIR / region.key / "einzugsgebiete.yaml"
+    if not path.exists():
+        return []
     items = _load_yaml(path)
     layers = _layer_fields(region)
 
@@ -651,15 +673,18 @@ def build_einzugsgebiete_notes(
     for item in items:
         name = item["name"]
         overlay_file = _img_tag(f"{region.key}_einzugsgebiet_{_safe_filename(name)}.{IMG_EXT}")
+        g = item.get("geschlecht", "m")
+        art = _ARTIKEL.get(g, "der")
+        poss = _POSSESSIV.get(g, "sein")
         notes.append(genanki.Note(
             model=model,
             fields=[
                 name,
                 overlay_file,
                 "",
-                f"Wo ist der {name} und wie ist sein Einzugsgebiet?",
+                f"Wo flie\u00dft {art} {name} und wie sieht {poss} Einzugsgebiet aus?",
             ] + layers,
-            guid=genanki.guid_for(f"einzugsgebiet_{name}"),
+            guid=genanki.guid_for(f"einzugsgebiet_{region.key}_{name}"),
             tags=[region.key, "einzugsgebiete"],
         ))
     return notes

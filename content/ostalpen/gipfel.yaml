@@ -1,49 +1,58 @@
 # Ostalpen Gipfel
+# geschlecht: m/f/n (der/die/das)
 # Diese Liste wird nach und nach erweitert.
 
 - name: "Großglockner"
+  geschlecht: "m"
   lat: 47.0742
   lon: 12.6947
   hoehe: 3798
   gebirgsgruppe: "Glocknergruppe"
 
 - name: "Wildspitze"
+  geschlecht: "f"
   lat: 46.8853
   lon: 10.8672
   hoehe: 3768
   gebirgsgruppe: "Ötztaler Alpen"
 
 - name: "Großvenediger"
+  geschlecht: "m"
   lat: 47.1092
   lon: 12.3464
   hoehe: 3657
   gebirgsgruppe: "Venedigergruppe"
 
 - name: "Zugspitze"
+  geschlecht: "f"
   lat: 47.4211
   lon: 10.9853
   hoehe: 2962
   gebirgsgruppe: "Wettersteingebirge"
 
 - name: "Ortler"
+  geschlecht: "m"
   lat: 46.5075
   lon: 10.5428
   hoehe: 3905
   gebirgsgruppe: "Ortler-Alpen"
 
 - name: "Piz Bernina"
+  geschlecht: "m"
   lat: 46.3942
   lon: 9.9083
   hoehe: 4049
   gebirgsgruppe: "Bernina-Alpen"
 
 - name: "Marmolada"
+  geschlecht: "f"
   lat: 46.4347
   lon: 11.8608
   hoehe: 3343
   gebirgsgruppe: "Dolomiten"
 
 - name: "Triglav"
+  geschlecht: "m"
   lat: 46.3786
   lon: 13.8364
   hoehe: 2864

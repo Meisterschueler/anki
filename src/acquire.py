@@ -112,9 +112,8 @@ def acquire_dem() -> None:
 
 OVERPASS_QUERIES = {
     "rivers": """
-[out:json][timeout:300][bbox:{bbox}];
+[out:json][timeout:600][bbox:{bbox}];
 (
-  way["waterway"="river"];
   relation["waterway"="river"];
 );
 out geom;
@@ -151,7 +150,7 @@ def query_overpass(query: str) -> dict:
     response = requests.post(
         OVERPASS_URL,
         data={"data": query},
-        timeout=360,
+        timeout=660,
     )
     response.raise_for_status()
     return response.json()

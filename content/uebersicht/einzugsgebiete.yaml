@@ -1,14 +1,19 @@
 - name: "Rhein"
+  geschlecht: "m"
   geometrie_quelle: "hydrobasins"
 
 - name: "Donau"
+  geschlecht: "f"
   geometrie_quelle: "hydrobasins"
 
 - name: "Rhône"
+  geschlecht: "f"
   geometrie_quelle: "hydrobasins"
 
 - name: "Po"
+  geschlecht: "m"
   geometrie_quelle: "hydrobasins"
 
 - name: "Etsch"
+  geschlecht: "f"
   geometrie_quelle: "hydrobasins"
