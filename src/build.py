@@ -264,15 +264,19 @@ def _map_html(
             f'</div>'
         )
 
-    # Nordpfeil-Klickbereich
+    # Nordpfeil-Klickbereich (außerhalb overlay-wrap, damit er bei Rotation
+    # an Ort und Stelle bleibt)
     if has_rotation:
-        parts.append(
+        north_arrow_div = (
             '<div class="overlay clickable basemap-toggle" '
-            'style="width:80px;height:80px;top:10px;right:10px;left:auto;">'
+            'style="width:120px;height:120px;top:0;right:0;left:auto;">'
             '</div>'
         )
 
     parts.append('</div>')  # overlay-wrap
+
+    if has_rotation:
+        parts.append(north_arrow_div)
 
     # Buttons (absolut positioniert auf der Karte, außerhalb overlay-wrap)
     buttons = ['<div class="controls">']

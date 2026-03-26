@@ -2,7 +2,7 @@
 
 Rendert die Standardlayer als PIL Images (RGBA).
 
-- Basemap: Hillshade (aus SRTM DEM) + Meer + Flüsse + Seen + Nordpfeil
+- Basemap: Hillshade (aus Copernicus GLO-30 DEM) + Meer + Flüsse + Seen + Nordpfeil
 - Kontext: Ländergrenzen + Städte (transparentes Overlay)
 - Einteilung: Gebirgsgruppen-Polygone (halbtransparentes Overlay)
 """
@@ -12,6 +12,7 @@ import logging
 import math
 from pathlib import Path
 
+import aggdraw
 import numpy as np
 import yaml
 from PIL import Image, ImageDraw, ImageFont
@@ -44,9 +45,9 @@ COLOR_EINTEILUNG = {
 }
 
 RIVER_WIDTH_PX = 1
-BORDER_WIDTH_PX = 1
+BORDER_WIDTH_PX = 2
 CITY_DOT_RADIUS = 5
-NORTH_ARROW_SIZE = 60
+NORTH_ARROW_SIZE = 100
 
 
 # ============================================================
@@ -74,7 +75,13 @@ def geo_coords_to_pixels(
 # ============================================================
 
 def load_dem(region: Region) -> tuple[np.ndarray, float, float]:
-    """SRTM-Tiles für eine Region laden und zusammenführen.
+    """Copernicus-GLO-30-Tiles für eine Region laden und zusammenführen.
+
+    Zwei-Schritt-Verfahren, um Naht-Artefakte an Tile-Grenzen zu vermeiden:
+    1. Merge auf 2× Zielauflösung mit Bilinear-Resampling,
+       danach lineare Interpolation über ±3 px entlang jeder Tile-Naht
+       (GLO-30-Tiles haben inkonsistente Höhenwerte an ihren Grenzen)
+    2. Bicubic-Resize auf finale Bildgröße
 
     Returns:
         (elevation, cellsize_x_m, cellsize_y_m)
@@ -82,14 +89,15 @@ def load_dem(region: Region) -> tuple[np.ndarray, float, float]:
         cellsize_x_m, cellsize_y_m: ungefähre Pixelgröße in Metern.
     """
     import rasterio
+    from rasterio.enums import Resampling
     from rasterio.merge import merge
 
     dem_dir = DATA_DIR / "dem"
-    tile_paths = sorted(dem_dir.glob("srtm_*.tif"))
+    tile_paths = sorted(dem_dir.glob("Copernicus_DSM_*.tif"))
 
     if not tile_paths:
         raise FileNotFoundError(
-            f"Keine SRTM-Tiles in {dem_dir}. "
+            f"Keine GLO-30-Tiles in {dem_dir}. "
             "Bitte zuerst 'python -m src.acquire --dem' ausführen."
         )
 
@@ -105,28 +113,84 @@ def load_dem(region: Region) -> tuple[np.ndarray, float, float]:
 
     if not datasets:
         raise FileNotFoundError(
-            f"Keine SRTM-Tiles überlappen Region {region.key} ({bbox})."
+            f"Keine GLO-30-Tiles überlappen Region {region.key} ({bbox})."
         )
 
-    logger.info("Lade %d SRTM-Tile(s) für %s", len(datasets), region.key)
+    logger.info("Lade %d GLO-30-Tile(s) für %s", len(datasets), region.key)
 
-    # Ziel-Auflösung: 4× Bildgröße (hohe Qualität, scharfes Relief,
-    # gutes Antialiasing für Gewässer beim LANCZOS-Downscale)
+    # Schritt 1: Merge auf 2× Zielauflösung mit Bilinear-Resampling.
+    # Bilinear interpoliert zwischen Nachbarpixeln und glättet so die
+    # 1-Pixel-Nähte an GLO-30-Tile-Grenzen besser als Average oder Cubic.
     w_img, h_img = region.image_size()
-    target_res_x = bbox.width_deg / (w_img * 4)
-    target_res_y = bbox.height_deg / (h_img * 4)
+    intermediate_res_x = bbox.width_deg / (w_img * 2)
+    intermediate_res_y = bbox.height_deg / (h_img * 2)
 
     mosaic, mosaic_transform = merge(
         datasets,
         bounds=(bbox.west, bbox.south, bbox.east, bbox.north),
-        res=(target_res_x, target_res_y),
+        res=(intermediate_res_x, intermediate_res_y),
+        resampling=Resampling.bilinear,
     )
 
     for ds in datasets:
         ds.close()
 
-    elevation = mosaic[0].astype(np.float32)
-    elevation[elevation < -1000] = np.nan  # SRTM nodata (−32768) → NaN
+    intermediate = mosaic[0].astype(np.float32)
+    intermediate[intermediate < -1000] = np.nan  # GLO-30 nodata → NaN
+    # Meer: GLO-30 hat für Ozeanflächen keine explizite Nodata, sondern
+    # Höhe ≈ 0.  Im Alpenkontext ist jedes Land > 0 m, daher sicher.
+    intermediate[intermediate <= 0] = np.nan
+
+    # Schritt 1b: Tile-Nähte glätten.
+    # GLO-30-Tiles grenzen an ganzzahligen Grad-Grenzen nahtlos aneinander,
+    # haben aber dort inkonsistente Höhenwerte (verschiedene Orbits/Runs).
+    # Lineare Interpolation über ±BLEND Pixel entlang jeder Naht.
+    int_h, int_w = intermediate.shape
+    BLEND = 3  # Pixel auf jeder Seite der Naht
+
+    seam_lats = [lat for lat in range(
+        math.ceil(bbox.south), math.floor(bbox.north) + 1
+    ) if bbox.south < lat < bbox.north]
+    seam_lons = [lon for lon in range(
+        math.ceil(bbox.west), math.floor(bbox.east) + 1
+    ) if bbox.west < lon < bbox.east]
+
+    for seam_lat in seam_lats:
+        row = int(round((bbox.north - seam_lat) / bbox.height_deg * int_h))
+        if BLEND < row < int_h - BLEND:
+            top = intermediate[row - BLEND]
+            bot = intermediate[row + BLEND]
+            valid = ~np.isnan(top) & ~np.isnan(bot)
+            for i in range(-BLEND + 1, BLEND):
+                alpha = (i + BLEND) / (2 * BLEND)
+                r = row + i
+                intermediate[r, valid] = top[valid] * (1 - alpha) + bot[valid] * alpha
+
+    for seam_lon in seam_lons:
+        col = int(round((seam_lon - bbox.west) / bbox.width_deg * int_w))
+        if BLEND < col < int_w - BLEND:
+            left = intermediate[:, col - BLEND]
+            right = intermediate[:, col + BLEND]
+            valid = ~np.isnan(left) & ~np.isnan(right)
+            for i in range(-BLEND + 1, BLEND):
+                alpha = (i + BLEND) / (2 * BLEND)
+                c = col + i
+                intermediate[valid, c] = left[valid] * (1 - alpha) + right[valid] * alpha
+
+    # Schritt 2: Bicubic-Resize auf finale Bildgröße
+    logger.info("DEM Zwischenstufe: %d×%d → Ziel: %d×%d", int_w, int_h, w_img, h_img)
+
+    sea_mask_int = np.isnan(intermediate)
+    int_clean = np.where(sea_mask_int, 0.0, intermediate)
+    pil_int = Image.fromarray(int_clean, mode="F")
+    pil_resized = pil_int.resize((w_img, h_img), Image.Resampling.BICUBIC)
+    elevation = np.array(pil_resized, dtype=np.float32)
+
+    # Meer-Maske resizen (Nearest-Neighbour, damit Küsten scharf bleiben)
+    sea_pil = Image.fromarray(sea_mask_int.astype(np.uint8) * 255, mode="L")
+    sea_resized = sea_pil.resize((w_img, h_img), Image.Resampling.NEAREST)
+    sea_mask = np.array(sea_resized) > 128
+    elevation[sea_mask] = np.nan
 
     # Pixelgröße in Metern (Näherung am Breitengrad-Mittelpunkt)
     center_lat = (bbox.north + bbox.south) / 2
@@ -149,7 +213,8 @@ def compute_hillshade(
     cellsize_x: float = 1.0,
     cellsize_y: float = 1.0,
     azimuth: float = 315.0,
-    altitude: float = 45.0,
+    altitude: float = 30.0,
+    vert_exag: float = 2.0,
 ) -> np.ndarray:
     """Hillshade aus Höhenraster berechnen.
 
@@ -158,11 +223,14 @@ def compute_hillshade(
         cellsize_x, cellsize_y: Pixelgröße in Metern
         azimuth: Lichtrichtung in Grad (0=N, 90=O, 315=NW)
         altitude: Lichthöhe über Horizont in Grad
+        vert_exag: Vertikale Überhöhung (> 1 betont Relief)
 
     Returns:
         2D uint8 Array (0–255) mit Hillshade.
     """
     elev = np.where(np.isnan(elevation), 0.0, elevation)
+    if vert_exag != 1.0:
+        elev = elev * vert_exag
 
     # Gradienten in Metern
     # np.gradient axis=0 geht von oben nach unten im Array, das entspricht
@@ -176,7 +244,7 @@ def compute_hillshade(
     alt_rad = math.radians(altitude)
 
     slope = np.arctan(np.sqrt(dx**2 + dy**2))
-    aspect = np.arctan2(-dy, dx)
+    aspect = np.arctan2(-dy, -dx)
 
     hs = (
         np.cos(alt_rad) * np.cos(slope)
@@ -268,10 +336,9 @@ def render_basemap(region: Region, azimuth: float = 315.0) -> Image.Image:
     w, h = region.image_size()
     bbox = region.bbox
 
-    # 1. DEM laden (2× Bildgröße)
+    # 1. DEM laden (1× Bildgröße)
     elevation, cx, cy = load_dem(region)
     sea_mask = np.isnan(elevation)
-    dem_h, dem_w = elevation.shape
 
     # 2. Hillshade berechnen
     hs = compute_hillshade(elevation, cx, cy, azimuth=azimuth)
@@ -280,10 +347,8 @@ def render_basemap(region: Region, azimuth: float = 315.0) -> Image.Image:
     hyp_rgb = _elevation_to_color(elevation)
 
     # 4. Hillshade mit Farben kombinieren (Multiply-Blending)
-    # Hillshade (0-255) als Faktor normalisiert, leicht aufgehellt
     hs_factor = hs.astype(np.float32) / 255.0
-    # Aufhellen: 0.4 + 0.6 * hillshade → Bereich 0.4–1.0
-    hs_factor = 0.4 + 0.6 * hs_factor
+    hs_factor = 0.2 + 0.8 * hs_factor
     combined = hyp_rgb.astype(np.float32) * hs_factor[..., np.newaxis]
     combined = np.clip(combined, 0, 255).astype(np.uint8)
 
@@ -295,18 +360,12 @@ def render_basemap(region: Region, azimuth: float = 315.0) -> Image.Image:
 
     img = Image.fromarray(rgba, "RGBA")
 
-    # 5. Gewässer + Nordpfeil auf dem hochaufgelösten Bild zeichnen
-    #    (profitieren vom LANCZOS-Downscale → effektives Antialiasing)
-    scale = dem_w / w  # Skalierungsfaktor DEM → final
-    draw = ImageDraw.Draw(img)
-    _draw_rivers(draw, bbox, dem_w, dem_h, scale)
-    _draw_lakes(draw, bbox, dem_w, dem_h)
-
-    if region.basemap_rotation:
-        _draw_north_arrow(draw, dem_w, scale)
-
-    # 6. LANCZOS-Downscale auf finale Bildgröße
-    img = img.resize((w, h), Image.Resampling.LANCZOS)
+    # 5. Gewässer direkt auf finaler Bildgröße zeichnen
+    #    (aggdraw liefert natives Anti-Aliasing)
+    ctx = aggdraw.Draw(img)
+    _draw_rivers(ctx, bbox, w, h)
+    _draw_lakes(ctx, bbox, w, h)
+    ctx.flush()
 
     return img
 
@@ -315,58 +374,94 @@ def render_basemap(region: Region, azimuth: float = 315.0) -> Image.Image:
 # Gewässer auf Basemap
 # ============================================================
 
-def _draw_rivers(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int, scale: float = 1.0) -> None:
+def _draw_rivers(ctx: aggdraw.Draw, bbox: BBox, w: int, h: int) -> None:
     geojson = load_geojson(DATA_DIR / "osm" / "alpen_rivers.geojson")
     if not geojson:
         return
-    width = max(1, round(RIVER_WIDTH_PX * scale))
+    pen = aggdraw.Pen(COLOR_RIVER[:3], width=RIVER_WIDTH_PX)
     for feature in geojson["features"]:
         name = feature.get("properties", {}).get("name", "")
         if not name:
             continue
         geom = feature["geometry"]
-        _draw_linestring_geom(draw, geom, bbox, w, h, COLOR_RIVER, width)
+        _draw_linestring_geom(ctx, geom, bbox, w, h, pen)
 
 
-def _draw_lakes(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
+def _draw_lakes(ctx: aggdraw.Draw, bbox: BBox, w: int, h: int) -> None:
     from shapely.geometry import shape as shapely_shape, mapping
     from shapely.ops import linemerge, polygonize
 
     geojson = load_geojson(DATA_DIR / "osm" / "alpen_lakes.geojson")
     if not geojson:
         return
+    brush = aggdraw.Brush(COLOR_WATER[:3])
     for feature in geojson["features"]:
         geom = feature["geometry"]
         gtype = geom["type"]
         if gtype in ("Polygon", "MultiPolygon"):
-            _draw_polygon_geom(draw, geom, bbox, w, h, COLOR_WATER, COLOR_WATER)
+            _draw_polygon_geom(ctx, geom, bbox, w, h, brush)
         elif gtype in ("LineString", "MultiLineString"):
-            # Linien zu geschlossenen Ringen zusammenfügen, dann als
-            # Polygone füllen.  Große Seen (Bodensee, Ammersee, …)
-            # bestehen aus vielen offenen Segmenten, die nur zusammen-
-            # gefügt einen geschlossenen Umriss ergeben.
             shp = shapely_shape(geom)
             if gtype == "MultiLineString":
                 merged = linemerge(shp)
             else:
-                merged = shp  # LineString direkt verwenden
+                merged = shp
             for poly in polygonize(merged):
                 poly_geojson = mapping(poly)
-                _draw_polygon_geom(
-                    draw, poly_geojson, bbox, w, h,
-                    COLOR_WATER, COLOR_WATER,
-                )
+                _draw_polygon_geom(ctx, poly_geojson, bbox, w, h, brush)
 
 
 # ============================================================
-# Generische Geometrie-Zeichner
+# Generische Geometrie-Zeichner (aggdraw — anti-aliased)
 # ============================================================
 
 def _draw_linestring_geom(
+    ctx: aggdraw.Draw, geom: dict, bbox: BBox, w: int, h: int,
+    pen: aggdraw.Pen,
+) -> None:
+    """LineString oder MultiLineString zeichnen (aggdraw, anti-aliased)."""
+    if geom["type"] == "LineString":
+        px = geo_coords_to_pixels(geom["coordinates"], bbox, w, h)
+        if len(px) >= 2:
+            flat = [c for pt in px for c in pt]
+            ctx.line(flat, pen)
+    elif geom["type"] == "MultiLineString":
+        for line in geom["coordinates"]:
+            px = geo_coords_to_pixels(line, bbox, w, h)
+            if len(px) >= 2:
+                flat = [c for pt in px for c in pt]
+                ctx.line(flat, pen)
+
+
+def _draw_polygon_geom(
+    ctx: aggdraw.Draw, geom: dict, bbox: BBox, w: int, h: int,
+    brush: aggdraw.Brush,
+) -> None:
+    """Polygon oder MultiPolygon zeichnen (aggdraw, anti-aliased)."""
+    if geom["type"] == "Polygon":
+        for ring in geom["coordinates"]:
+            px = geo_coords_to_pixels(ring, bbox, w, h)
+            if len(px) >= 3:
+                flat = [c for pt in px for c in pt]
+                ctx.polygon(flat, brush)
+    elif geom["type"] == "MultiPolygon":
+        for polygon in geom["coordinates"]:
+            for ring in polygon:
+                px = geo_coords_to_pixels(ring, bbox, w, h)
+                if len(px) >= 3:
+                    flat = [c for pt in px for c in pt]
+                    ctx.polygon(flat, brush)
+
+
+# ============================================================
+# Pillow-basierte Geometrie-Zeichner (für Karten-Overlays in cards.py)
+# ============================================================
+
+def draw_linestring_pil(
     draw: ImageDraw.Draw, geom: dict, bbox: BBox, w: int, h: int,
     color: tuple, width: int,
 ) -> None:
-    """LineString oder MultiLineString zeichnen."""
+    """LineString oder MultiLineString zeichnen (Pillow)."""
     if geom["type"] == "LineString":
         px = geo_coords_to_pixels(geom["coordinates"], bbox, w, h)
         if len(px) >= 2:
@@ -378,11 +473,11 @@ def _draw_linestring_geom(
                 draw.line(px, fill=color, width=width)
 
 
-def _draw_polygon_geom(
+def draw_polygon_pil(
     draw: ImageDraw.Draw, geom: dict, bbox: BBox, w: int, h: int,
     fill: tuple | None, outline: tuple | None,
 ) -> None:
-    """Polygon oder MultiPolygon zeichnen."""
+    """Polygon oder MultiPolygon zeichnen (Pillow)."""
     if geom["type"] == "Polygon":
         for ring in geom["coordinates"]:
             px = geo_coords_to_pixels(ring, bbox, w, h)
@@ -400,32 +495,71 @@ def _draw_polygon_geom(
 # Nordpfeil
 # ============================================================
 
-def _draw_north_arrow(draw: ImageDraw.Draw, img_width: int, scale: float = 1.0) -> None:
-    """Nordpfeil in die obere rechte Ecke zeichnen."""
-    margin = round(30 * scale)
-    size = round(NORTH_ARROW_SIZE * scale)
-    cx = img_width - margin - size // 2
+def draw_north_arrow(img: Image.Image, rotated: bool = False) -> None:
+    """Nordpfeil in die obere rechte Ecke zeichnen (aggdraw + Pillow).
+
+    Args:
+        rotated: True für Süd-oben-Karte — Pfeil zeigt nach unten.
+    """
+    margin = 30
+    size = NORTH_ARROW_SIZE
+    cx = img.width - margin - size // 2
     cy = margin + size // 2
 
-    # Pfeil-Dreieck (Spitze nach oben)
-    tip = (cx, cy - size // 2)
-    left = (cx - size // 4, cy + size // 4)
-    right = (cx + size // 4, cy + size // 4)
-    draw.polygon([tip, left, (cx, cy), right], fill=(0, 0, 0, 200))
+    ctx = aggdraw.Draw(img)
+    brush = aggdraw.Brush((0, 0, 0), opacity=200)
 
-    # "N" unter dem Pfeil
-    try:
-        font = ImageFont.truetype("arial.ttf", max(10, size // 3))
-    except OSError:
-        font = ImageFont.load_default()
-    text_bb = draw.textbbox((0, 0), "N", font=font)
-    tw = text_bb[2] - text_bb[0]
-    draw.text(
-        (cx - tw // 2, cy + size // 4 + 4),
-        "N",
-        fill=(0, 0, 0, 200),
-        font=font,
-    )
+    if rotated:
+        # Pfeil-Dreieck (Spitze nach unten = Norden auf Süd-oben-Karte)
+        tip_x, tip_y = cx, cy + size // 2
+        left_x, left_y = cx - size // 4, cy - size // 4
+        right_x, right_y = cx + size // 4, cy - size // 4
+        ctx.polygon(
+            [tip_x, tip_y, right_x, right_y, cx, cy, left_x, left_y],
+            brush,
+        )
+        ctx.flush()
+
+        # "N" über dem Pfeil
+        draw = ImageDraw.Draw(img)
+        try:
+            font = ImageFont.truetype("arial.ttf", max(10, size // 3))
+        except OSError:
+            font = ImageFont.load_default()
+        text_bb = draw.textbbox((0, 0), "N", font=font)
+        tw = text_bb[2] - text_bb[0]
+        th = text_bb[3] - text_bb[1]
+        draw.text(
+            (cx - tw // 2, cy - size // 4 - th - 4),
+            "N",
+            fill=(0, 0, 0, 200),
+            font=font,
+        )
+    else:
+        # Pfeil-Dreieck (Spitze nach oben = Norden auf Normalansicht)
+        tip_x, tip_y = cx, cy - size // 2
+        left_x, left_y = cx - size // 4, cy + size // 4
+        right_x, right_y = cx + size // 4, cy + size // 4
+        ctx.polygon(
+            [tip_x, tip_y, left_x, left_y, cx, cy, right_x, right_y],
+            brush,
+        )
+        ctx.flush()
+
+        # "N" unter dem Pfeil
+        draw = ImageDraw.Draw(img)
+        try:
+            font = ImageFont.truetype("arial.ttf", max(10, size // 3))
+        except OSError:
+            font = ImageFont.load_default()
+        text_bb = draw.textbbox((0, 0), "N", font=font)
+        tw = text_bb[2] - text_bb[0]
+        draw.text(
+            (cx - tw // 2, cy + size // 4 + 4),
+            "N",
+            fill=(0, 0, 0, 200),
+            font=font,
+        )
 
 
 # ============================================================
@@ -437,21 +571,27 @@ def render_kontext(region: Region) -> Image.Image:
     w, h = region.image_size()
     bbox = region.bbox
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
 
-    _draw_borders(draw, bbox, w, h)
+    # Grenzen mit aggdraw (anti-aliased)
+    ctx = aggdraw.Draw(img)
+    _draw_borders(ctx, bbox, w, h)
+    ctx.flush()
+
+    # Städte mit Pillow (Font-Support)
+    draw = ImageDraw.Draw(img)
     _draw_cities(draw, bbox, w, h)
 
     return img
 
 
-def _draw_borders(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
+def _draw_borders(ctx: aggdraw.Draw, bbox: BBox, w: int, h: int) -> None:
     geojson = load_geojson(DATA_DIR / "osm" / "alpen_borders.geojson")
     if not geojson:
         return
+    pen = aggdraw.Pen(COLOR_BORDER[:3], width=BORDER_WIDTH_PX, opacity=COLOR_BORDER[3])
     for feature in geojson["features"]:
         geom = feature["geometry"]
-        _draw_linestring_geom(draw, geom, bbox, w, h, COLOR_BORDER, BORDER_WIDTH_PX)
+        _draw_linestring_geom(ctx, geom, bbox, w, h, pen)
 
 
 def _draw_cities(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
@@ -463,7 +603,7 @@ def _draw_cities(draw: ImageDraw.Draw, bbox: BBox, w: int, h: int) -> None:
     all_cities.extend(data.get("zusaetzlich", []))
 
     try:
-        font = ImageFont.truetype("arial.ttf", 30)
+        font = ImageFont.truetype("arial.ttf", 22)
     except OSError:
         font = ImageFont.load_default()
 

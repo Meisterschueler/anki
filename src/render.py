@@ -34,7 +34,7 @@ from src.cards import (
     render_einzugsgebiet_overlay,
     render_polygon_overlay,
 )
-from src.layers import render_basemap, render_einteilung, render_kontext
+from src.layers import draw_north_arrow, render_basemap, render_einteilung, render_kontext
 from src.regions import CONTENT_DIR, DATA_DIR, IMG_EXT, OUTPUT_DIR, Region, load_regions
 
 logger = logging.getLogger(__name__)
@@ -135,6 +135,8 @@ def render_region(region: Region) -> None:
     # Basemap (315° — Beleuchtung von NW, Karte Nord-oben)
     logger.info("Rendere Basemap %s …", region.key)
     basemap = render_basemap(region, azimuth=315.0)
+    if region.basemap_rotation:
+        draw_north_arrow(basemap)
     save_image(basemap, out_dir / f"{prefix}_basemap.{IMG_EXT}")
 
     # Rotierte Basemap (135° Beleuchtung, dann 180° drehen → Süd-oben,
@@ -143,6 +145,7 @@ def render_region(region: Region) -> None:
         logger.info("Rendere Basemap (rotiert) %s …", region.key)
         basemap_rot = render_basemap(region, azimuth=135.0)
         basemap_rot = basemap_rot.rotate(180)
+        draw_north_arrow(basemap_rot, rotated=True)
         save_image(basemap_rot, out_dir / f"{prefix}_basemap_rot.{IMG_EXT}")
 
     # Kontext-Layer

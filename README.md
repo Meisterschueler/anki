@@ -50,7 +50,7 @@ Auf der Vorderseite gibt es zusätzlich den Button **"Blindflug"**. Wenn aktivie
 
 ### Datenquellen
 
-- **DEM**: SRTM 90m (3 arc-second)
+- **DEM**: Copernicus GLO-30 (1 arc-second, ~30 m)
 - **Flüsse, Seen, Ländergrenzen**: OpenStreetMap
 - **Täler**: OpenStreetMap (manuell kuratierte Liste)
 - **Gebirgsgruppen Ostalpen**: AVE84 (Alpenvereinseinteilung 1984)
@@ -67,11 +67,11 @@ Jede Karte hat drei Standardlayer, die übereinander dargestellt werden:
 
 ### Stumme Karte
 
-Die stumme Karte zeigt das Relief (Hillshade), sowie sichtbare Flüsse, Seen und Meere. Sie wird mit Lichteinfall aus **315°** gerendert.
+Die stumme Karte zeigt das Relief (Hillshade), sowie sichtbare Flüsse, Seen und Meere. Sie wird mit Lichteinfall aus **315°** (Nordwest), einer Lichthöhe von **30°** und einer vertikalen Überhöhung von **2×** gerendert. Die Kombination aus flachem Lichtwinkel und Überhöhung erzeugt ein plastisches, knackiges Relief.
 
 Die **Farbcodierung** ist hypsometrisch (Höhe → Farbe), basierend auf der XCSoar-Palette "Mountainous" (13 Stützstellen): Mintgrün (Tiefland, 0 m) → Gelb (1000 m) → Warmbraun (1500 m) → Hellgrau (3000 m) → Lavendel/Blaulila (5000 m+). Die Palette ist in der Segelflug-Navigation bewährt und in `HYPSOMETRIC_PALETTE` in `src/layers.py` definiert.
 
-Für die Subdecks "Ostalpen" und "Westalpen" wird eine zusätzliche **rotierte** Version mit Lichteinfall aus **135°** gerendert. Beide Versionen haben in ihrer oberen rechten Ecke einen Nordpfeil. Mit Klick auf den Nordpfeil wird die jeweils andere Beleuchtungsvariante gezeigt. Auch dieser Zustand wird in der Session gespeichert.
+Für die Subdecks "Ostalpen" und "Westalpen" wird eine zusätzliche **rotierte** Version mit Lichteinfall aus **135°** gerendert. Beide Versionen haben in ihrer oberen rechten Ecke einen Nordpfeil — auf der Normalansicht zeigt er nach oben, auf der rotierten Ansicht (Süd oben) nach unten. Mit Klick auf den Nordpfeil wird die jeweils andere Beleuchtungsvariante gezeigt. Auch dieser Zustand wird in der Session gespeichert.
 
 **Technische Umsetzung (Option C):** Zwei vorgerenderte Basemaps pro Region — 315° (Nord-oben) und 135° + 180°-Drehung (Süd-oben). Per Klick wird die sichtbare Basemap gewechselt und alle Overlays per CSS `transform: rotate(180deg)` gedreht. So bleibt die Hillshade-Beleuchtung in beiden Orientierungen physikalisch korrekt (Licht immer von links oben).
 

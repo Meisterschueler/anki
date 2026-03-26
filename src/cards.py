@@ -24,8 +24,8 @@ from src.layers import (
     geo_to_pixel,
     geo_coords_to_pixels,
     load_geojson,
-    _draw_polygon_geom,
-    _draw_linestring_geom,
+    draw_polygon_pil,
+    draw_linestring_pil,
 )
 from src.regions import BBox, Region, CONTENT_DIR, DATA_DIR
 
@@ -314,10 +314,12 @@ def draw_question_marks(
             font = _load_font(font_size)
 
         text_bb = draw.textbbox((0, 0), "?", font=font)
-        tw = text_bb[2] - text_bb[0]
-        th = text_bb[3] - text_bb[1]
+        # Zentrierung anhand der tatsächlichen Glyphen-BBox, nicht nur der Höhe.
+        # textbbox gibt (x0, y0, x1, y1) relativ zum Ankerpunkt zurück;
+        # der Mittelpunkt der Glyphe ist ((x0+x1)/2, (y0+y1)/2).
         draw.text(
-            (cx - tw / 2, cy - th / 2),
+            (cx - (text_bb[0] + text_bb[2]) / 2,
+             cy - (text_bb[1] + text_bb[3]) / 2),
             "?",
             fill=color,
             font=font,
@@ -514,7 +516,7 @@ def render_polygon_overlay(
     draw = ImageDraw.Draw(img)
 
     geom = polygon_geojson.get("geometry", polygon_geojson)
-    _draw_polygon_geom(draw, geom, bbox, w, h, fill=COLOR_POLY, outline=COLOR_MARKER)
+    draw_polygon_pil(draw, geom, bbox, w, h, fill=COLOR_POLY, outline=COLOR_MARKER)
 
     return img
 
@@ -537,7 +539,7 @@ def render_einzugsgebiet_overlay(
     if river_features:
         for feat in river_features:
             river_geom = feat.get("geometry", feat)
-            _draw_linestring_geom(
+            draw_linestring_pil(
                 draw, river_geom, bbox, w, h,
                 COLOR_RIVER_OVERLAY, RIVER_OVERLAY_WIDTH,
             )
@@ -563,6 +565,7 @@ _VALLEY_ALIASES: dict[str, list[str]] = {
     "gailtal": ["tiroler gailtal", "unteres gailtal", "oberes gailtal"],
     "engadin": ["engiadina"],
     "aostatal": ["valle d'aosta"],
+    "susatal": ["val di susa"],
     "pustertal": ["hochpustertal - alta pusteria", "pustertal - val pusteria"],
     "vinschgau": ["vinschgau - val venosta"],
 }

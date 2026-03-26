@@ -27,6 +27,10 @@
   geschlecht: "n"
   geometrie_quelle: "osm"
 
+- name: "Kaunertal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
 - name: "Salzachtal"
   geschlecht: "n"
   geometrie_quelle: "osm"
@@ -73,4 +77,56 @@
 
 - name: "Vinschgau"
   geschlecht: "m"
+  geometrie_quelle: "osm"
+
+- name: "Mölltal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Lavanttal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Gurktal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Sarntal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Gadertal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Defereggental"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Pitztal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Paznaun"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Montafon"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Klostertal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Oberengadin"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Gasteinertal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Glemmtal"
+  geschlecht: "n"
   geometrie_quelle: "osm"
