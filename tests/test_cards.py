@@ -9,7 +9,6 @@ from shapely.geometry import Polygon as ShapelyPolygon
 from src.regions import BBox, Region
 from src.cards import (
     draw_ring,
-    draw_dashed_line,
     draw_double_arrow,
     compute_question_marks,
     draw_question_marks,
@@ -61,36 +60,6 @@ class TestDrawRing:
         alpha = np.array(img)[:, :, 3]
         # Zentrum soll transparent sein
         assert alpha[100, 100] == 0
-
-
-# ==============================================================
-# Gestrichelte Linie
-# ==============================================================
-
-class TestDashedLine:
-    def test_draws_pixels(self):
-        img = Image.new("RGBA", (400, 100), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(img)
-        points = [(10, 50), (390, 50)]
-        draw_dashed_line(draw, points)
-        alpha = np.array(img)[:, :, 3]
-        assert alpha.sum() > 0
-
-    def test_has_gaps(self):
-        """Gestrichelte Linie muss Lücken haben."""
-        img = Image.new("RGBA", (800, 20), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(img)
-        draw_dashed_line(draw, [(0, 10), (800, 10)], width=2, dash=30, gap=20)
-        alpha = np.array(img)[:, :, 3]
-        row = alpha[10, :]
-        # Es muss sowohl gefüllte als auch leere Bereiche geben
-        assert np.any(row > 0), "Keine Striche"
-        assert np.any(row == 0), "Keine Lücken"
-
-    def test_single_point_no_crash(self):
-        img = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(img)
-        draw_dashed_line(draw, [(50, 50)])  # Kein Fehler
 
 
 # ==============================================================

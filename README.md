@@ -104,7 +104,7 @@ Dieser Layer ist mit dem Button "Einteilung" ein- und ausblendbar.
 ### Täler
 
 - **Vorderseite**: "Wo liegt [Artikel] [Talname]?" (z.B. "Wo liegt das Inntal?", "Wo liegt der Vinschgau?") — Stumme Karte ohne Markierung. Der Artikel richtet sich nach dem grammatischen Geschlecht (`geschlecht` in YAML).
-- **Rückseite**: Name des Tals. Eine **rote, dicke, gestrichelte Linie** markiert den Talverlauf.
+- **Rückseite**: Name des Tals. Eine **rote Umrisslinie** (gebufferter Korridor entlang des Talverlaufs) markiert das Tal. Täler ohne OSM-Valley-Feature (z.B. Veltlintal, Vorderrheintal) nutzen die Flusslinie als Geometrie-Fallback.
 
 ### Seen
 

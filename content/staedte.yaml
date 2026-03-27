@@ -1,24 +1,54 @@
 basis:
-  - name: "Wien"
-    lat: 48.2082
-    lon: 16.3738
-  - name: "München"
-    lat: 48.1351
-    lon: 11.5820
+  - name: "Avignon"
+    lat: 43.9493
+    lon: 4.8055
+  - name: "Bern"
+    lat: 46.9480
+    lon: 7.4474
+  - name: "Genf"
+    lat: 46.2044
+    lon: 6.1432
+  - name: "Genua"
+    lat: 44.4056
+    lon: 8.9463
+  - name: "Grenoble"
+    lat: 45.1885
+    lon: 5.7245
+  - name: "Innsbruck"
+    lat: 47.2692
+    lon: 11.4041
+  - name: "Laibach"
+    lat: 46.0569
+    lon: 14.5058
   - name: "Lyon"
     lat: 45.7640
     lon: 4.8357
   - name: "Marseille"
     lat: 43.2965
     lon: 5.3698
-  - name: "Laibach"
-    lat: 46.0569
-    lon: 14.5058
-  - name: "Innsbruck"
-    lat: 47.2692
-    lon: 11.4041
+  - name: "München"
+    lat: 48.1351
+    lon: 11.5820
+  - name: "Nizza"
+    lat: 43.7102
+    lon: 7.2620
+  - name: "Turin"
+    lat: 45.0703
+    lon: 7.6869
+  - name: "Valence"
+    lat: 44.9334
+    lon: 4.8924
+  - name: "Wien"
+    lat: 48.2082
+    lon: 16.3738
+  - name: "Zürich"
+    lat: 47.3769
+    lon: 8.5417
 
 zusaetzlich:
+  - name: "Annecy"
+    lat: 45.8992
+    lon: 6.1294
   - name: "Aosta"
     lat: 45.7372
     lon: 7.3209
@@ -28,9 +58,93 @@ zusaetzlich:
   - name: "Bozen"
     lat: 46.4983
     lon: 11.3548
-  - name: "Meran"
-    lat: 46.6713
-    lon: 11.1593
+  - name: "Bregenz"
+    lat: 47.5031
+    lon: 9.7471
   - name: "Briançon"
     lat: 44.8958
     lon: 6.6364
+  - name: "Chambéry"
+    lat: 45.5646
+    lon: 5.9178
+  - name: "Como"
+    lat: 45.8081
+    lon: 9.0852
+  - name: "Gap"
+    lat: 44.5594
+    lon: 6.0786
+  - name: "Garmisch-Partenkirchen"
+    lat: 47.4921
+    lon: 11.0958
+  - name: "Graz"
+    lat: 47.0707
+    lon: 15.4395
+  - name: "Klagenfurt"
+    lat: 46.6247
+    lon: 14.3050
+  - name: "Königsdorf"
+    lat: 47.8117
+    lon: 11.4789
+  - name: "Lugano"
+    lat: 46.0037
+    lon: 8.9511
+  - name: "Luzern"
+    lat: 47.0502
+    lon: 8.3093
+  - name: "Mailand"
+    lat: 45.4643
+    lon: 9.1900
+  - name: "Mauterndorf"
+    lat: 47.1333
+    lon: 13.6833
+  - name: "Meran"
+    lat: 46.6713
+    lon: 11.1593
+  - name: "Samedan"
+    lat: 46.5333
+    lon: 9.8728
+  - name: "Salzburg"
+    lat: 47.8095
+    lon: 13.0550
+  - name: "Sitten"
+    lat: 46.2330
+    lon: 7.3607
+  - name: "St. Pölten"
+    lat: 48.2042
+    lon: 15.6231
+  - name: "Trient"
+    lat: 46.0667
+    lon: 11.1167
+  - name: "Triest"
+    lat: 45.6496
+    lon: 13.7768
+  - name: "Turin"
+    lat: 45.0703
+    lon: 7.6869
+  - name: "Unterwössen"
+    lat: 47.7367
+    lon: 12.4700
+  - name: "Vaduz"
+    lat: 47.1410
+    lon: 9.5215
+  - name: "Valence"
+    lat: 44.9334
+    lon: 4.8924
+  - name: "Venedig"
+    lat: 45.4408
+    lon: 12.3155
+  - name: "Verona"
+    lat: 45.4384
+    lon: 10.9916
+  - name: "Wiener Neustadt"
+    lat: 47.8151
+    lon: 16.2468
+  - name: "Zagreb"
+    lat: 45.8150
+    lon: 15.9819
+  - name: "Zell am See"
+    lat: 47.3233
+    lon: 12.7958
+  - name: "Zürich"
+    lat: 47.3769
+    lon: 8.5417

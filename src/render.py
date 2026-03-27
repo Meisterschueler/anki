@@ -133,31 +133,39 @@ def render_region(region: Region) -> None:
     # === Standardlayer ===
 
     # Basemap (315° — Beleuchtung von NW, Karte Nord-oben)
-    logger.info("Rendere Basemap %s …", region.key)
-    basemap = render_basemap(region, azimuth=315.0)
-    if region.basemap_rotation:
-        draw_north_arrow(basemap)
-    save_image(basemap, out_dir / f"{prefix}_basemap.{IMG_EXT}")
+    basemap_path = out_dir / f"{prefix}_basemap.{IMG_EXT}"
+    if not basemap_path.exists():
+        logger.info("Rendere Basemap %s …", region.key)
+        basemap = render_basemap(region, azimuth=315.0)
+        if region.basemap_rotation:
+            draw_north_arrow(basemap)
+        save_image(basemap, basemap_path)
 
     # Rotierte Basemap (135° Beleuchtung, dann 180° drehen → Süd-oben,
     # Licht weiterhin von links-oben).  Nur für Regionen mit Rotation.
     if region.basemap_rotation:
-        logger.info("Rendere Basemap (rotiert) %s …", region.key)
-        basemap_rot = render_basemap(region, azimuth=135.0)
-        basemap_rot = basemap_rot.rotate(180)
-        draw_north_arrow(basemap_rot, rotated=True)
-        save_image(basemap_rot, out_dir / f"{prefix}_basemap_rot.{IMG_EXT}")
+        basemap_rot_path = out_dir / f"{prefix}_basemap_rot.{IMG_EXT}"
+        if not basemap_rot_path.exists():
+            logger.info("Rendere Basemap (rotiert) %s …", region.key)
+            basemap_rot = render_basemap(region, azimuth=135.0)
+            basemap_rot = basemap_rot.rotate(180)
+            draw_north_arrow(basemap_rot, rotated=True)
+            save_image(basemap_rot, basemap_rot_path)
 
     # Kontext-Layer
-    logger.info("Rendere Kontext %s …", region.key)
-    kontext = render_kontext(region)
-    save_image(kontext, out_dir / f"{prefix}_kontext.{IMG_EXT}")
+    kontext_path = out_dir / f"{prefix}_kontext.{IMG_EXT}"
+    if not kontext_path.exists():
+        logger.info("Rendere Kontext %s …", region.key)
+        kontext = render_kontext(region)
+        save_image(kontext, kontext_path)
 
     # Einteilungs-Layer
-    einteilung = render_einteilung(region)
-    if einteilung:
-        logger.info("Rendere Einteilung %s …", region.key)
-        save_image(einteilung, out_dir / f"{prefix}_einteilung.{IMG_EXT}")
+    einteilung_path = out_dir / f"{prefix}_einteilung.{IMG_EXT}"
+    if not einteilung_path.exists():
+        einteilung = render_einteilung(region)
+        if einteilung:
+            logger.info("Rendere Einteilung %s …", region.key)
+            save_image(einteilung, einteilung_path)
 
     # === Kartentyp-Overlays ===
 
@@ -185,7 +193,7 @@ def render_region(region: Region) -> None:
 def _render_taeler(
     region: Region, out_dir: Path, prefix: str, yaml_key: str,
 ) -> None:
-    """Rendert Tal-Overlays (rote gestrichelte Linien)."""
+    """Rendert Tal-Overlays (rote Umrisslinien)."""
     subdir = "uebersicht" if region.key == "uebersicht" else region.key
     path = CONTENT_DIR / subdir / f"{yaml_key}.yaml"
     items = _load_yaml(path)
@@ -325,6 +333,20 @@ def _render_einzugsgebiete(
         "Etsch":  2080012980,
     }
 
+    # YAML laden und prüfen, ob überhaupt Overlays fehlen
+    yaml_path = CONTENT_DIR / region.key / "einzugsgebiete.yaml"
+    if not yaml_path.exists():
+        logger.warning("Keine einzugsgebiete.yaml für %s", region.key)
+        return
+    items = _load_yaml(yaml_path)
+
+    missing = [
+        item for item in items
+        if not (out_dir / f"{prefix}_einzugsgebiet_{_safe_filename(item['name'])}.{IMG_EXT}").exists()
+    ]
+    if not missing:
+        return
+
     shp_path = DATA_DIR / "hydrobasins" / "hybas_eu_lev08_v1c.shp"
     if not shp_path.exists():
         logger.warning("HydroBASINS nicht vorhanden: %s", shp_path)
@@ -338,13 +360,6 @@ def _render_einzugsgebiete(
                    region.bbox.east + 2, region.bbox.north + 2)
     shp = shp[shp.intersects(alps_box)]
 
-    # YAML laden (regionsspezifisch)
-    yaml_path = CONTENT_DIR / region.key / "einzugsgebiete.yaml"
-    if not yaml_path.exists():
-        logger.warning("Keine einzugsgebiete.yaml für %s", region.key)
-        return
-    items = _load_yaml(yaml_path)
-
     # Flussdaten für River-Crossing laden (nur einmal)
     from src.layers import load_geojson
     rivers_gj = load_geojson(DATA_DIR / "osm" / "alpen_rivers.geojson")
@@ -353,13 +368,11 @@ def _render_einzugsgebiete(
     region_box = box(region.bbox.west, region.bbox.south,
                      region.bbox.east, region.bbox.north)
 
-    for item in items:
+    for item in missing:
         name = item["name"]
         safe = _safe_filename(name)
         fname = f"{prefix}_einzugsgebiet_{safe}.{IMG_EXT}"
         target = out_dir / fname
-        if target.exists():
-            continue
 
         # Methode 1: MAIN_BAS-Lookup (Übersicht / Hauptflüsse)
         main_bas_id = RIVER_MAIN_BAS.get(name)

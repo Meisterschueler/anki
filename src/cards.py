@@ -2,7 +2,7 @@
 
 Rendert die Markierungen für jeden Kartentyp als transparentes RGBA-Overlay:
 
-- Täler: rote, dicke, gestrichelte Linie
+- Täler: rote Umrisslinie (gebufferter Korridor)
 - Seen/Gipfel: roter Ring
 - Pässe: roter Ring (Vorderseite) + Doppelpfeil (Rückseite)
 - Gebirgsgruppen: Fragezeichen (VS) / Polygon (RS)
@@ -39,13 +39,14 @@ COLOR_MARKER = (204, 0, 0, 255)       # #cc0000, wie altes Projekt
 COLOR_MARKER_FILL = (204, 0, 0, 0)    # transparent (nur Outline)
 COLOR_POLY = (204, 0, 0, 140)         # rotes Polygon (halbtransparent)
 COLOR_RIVER_OVERLAY = (30, 100, 200, 255)  # blau für Flusslinie im Overlay
-RIVER_OVERLAY_WIDTH = 5                # Flusslinie im Einzugsgebiet-Overlay
+RIVER_OVERLAY_WIDTH = 8                # Flusslinie im Einzugsgebiet-Overlay
 EINZUG_OUTLINE_WIDTH = 3               # Umriss Einzugsgebiet
 RING_RADIUS = 18                       # äußerer Radius des Rings
 RING_WIDTH = 4                         # Strichstärke Ring
-VALLEY_LINE_WIDTH = 6                  # dicke gestrichelte Linie
-VALLEY_DASH_LEN = 20                   # Striche
-VALLEY_GAP_LEN = 12                    # Lücken
+VALLEY_LINE_WIDTH = 6                  # Strichstärke Tallinie
+VALLEY_BUFFER_PX = 20                  # Puffer um Tallinie → Korridor-Umriss
+VALLEY_CLUSTER_THRESHOLD = 0.15        # max. Lücke (°) für räumliches Clustering
+VALLEY_DEDUP_RATIO = 0.8              # Überlappungs-Anteil für Duplikat-Erkennung
 ARROW_LENGTH = 60                      # Doppelpfeil Gesamtlänge
 ARROW_HEAD = 14                        # Pfeilspitzenlänge
 ARROW_WIDTH = 4                        # Schaftbreite
@@ -109,65 +110,6 @@ def _draw_pass_symbol(
          (cx + size, cy - size * 0.6)],
         fill=color, width=max(1, size // 3),
     )
-
-
-# ==============================================================
-# Gestrichelte Linie (Täler)
-# ==============================================================
-
-def draw_dashed_line(
-    draw: ImageDraw.Draw,
-    points: list[tuple[float, float]],
-    color: tuple = COLOR_MARKER,
-    width: int = VALLEY_LINE_WIDTH,
-    dash: int = VALLEY_DASH_LEN,
-    gap: int = VALLEY_GAP_LEN,
-) -> None:
-    """Zeichnet eine gestrichelte Linie entlang einer Punktliste."""
-    if len(points) < 2:
-        return
-
-    # Segmentlängen und kumulative Distanz berechnen
-    segments = []
-    for i in range(len(points) - 1):
-        dx = points[i + 1][0] - points[i][0]
-        dy = points[i + 1][1] - points[i][1]
-        length = math.hypot(dx, dy)
-        segments.append((points[i], points[i + 1], length))
-
-    # Linie abschreiten und Striche zeichnen
-    pattern_len = dash + gap
-    dist = 0.0
-    drawing = True  # True = Strich, False = Lücke
-
-    for p0, p1, seg_len in segments:
-        if seg_len < 1e-6:
-            continue
-        dx = (p1[0] - p0[0]) / seg_len
-        dy = (p1[1] - p0[1]) / seg_len
-
-        seg_start = 0.0
-        while seg_start < seg_len:
-            # Verbleibende Muster-Distanz
-            if drawing:
-                remaining = dash - (dist % pattern_len)
-            else:
-                remaining = gap - ((dist % pattern_len) - dash)
-
-            chunk = min(remaining, seg_len - seg_start)
-            if drawing and chunk > 1:
-                x0 = p0[0] + dx * seg_start
-                y0 = p0[1] + dy * seg_start
-                x1 = p0[0] + dx * (seg_start + chunk)
-                y1 = p0[1] + dy * (seg_start + chunk)
-                draw.line([(x0, y0), (x1, y1)], fill=color, width=width)
-
-            dist += chunk
-            seg_start += chunk
-
-            # Musterwechsel
-            if dist % pattern_len < 1e-6 or abs(dist % pattern_len - dash) < 1e-6:
-                drawing = not drawing
 
 
 # ==============================================================
@@ -329,15 +271,152 @@ def draw_question_marks(
 
 
 # ==============================================================
+# Tal-Geometrie: Bereinigung fragmentierter OSM-Daten
+# ==============================================================
+
+def _clean_valley_lines(
+    all_lines: list,
+) -> list:
+    """Bereinigt fragmentierte Tal-Linien aus OSM-Daten.
+
+    1. Räumliches Clustering: nur nahegelegene Fragmente behalten
+    2. Deduplizierung: Linien entfernen, die von längeren überdeckt werden
+    3. Lücken überbrücken: nahe Endpunkte mit kurzen Verbindungslinien schließen
+    4. linemerge zu durchgehenden Linien
+    """
+    from shapely.geometry import LineString as ShapelyLine
+    from shapely.ops import linemerge
+
+    if len(all_lines) <= 1:
+        return all_lines
+
+    # --- 1) Räumliches Clustering (Connected Components) ---
+    n = len(all_lines)
+    adj: dict[int, set[int]] = {i: set() for i in range(n)}
+    for i in range(n):
+        for j in range(i + 1, n):
+            if all_lines[i].distance(all_lines[j]) < VALLEY_CLUSTER_THRESHOLD:
+                adj[i].add(j)
+                adj[j].add(i)
+
+    visited: set[int] = set()
+    components: list[list[int]] = []
+    for start in range(n):
+        if start in visited:
+            continue
+        comp: list[int] = []
+        queue = [start]
+        while queue:
+            node = queue.pop()
+            if node in visited:
+                continue
+            visited.add(node)
+            comp.append(node)
+            queue.extend(adj[node] - visited)
+        components.append(comp)
+
+    best = max(components, key=lambda c: sum(all_lines[i].length for i in c))
+    cluster = [all_lines[i] for i in best]
+
+    if len(cluster) != len(all_lines):
+        logger.debug("Cluster-Filter: %d von %d Linien entfernt",
+                      len(all_lines) - len(cluster), len(all_lines))
+
+    # --- 2) Deduplizierung (überdeckte Linien entfernen) ---
+    cluster.sort(key=lambda l: l.length, reverse=True)
+    keep: list = []
+    for line in cluster:
+        is_dup = False
+        for kept in keep:
+            buf = kept.buffer(0.001)  # ~110m Toleranz
+            covered = line.intersection(buf).length
+            if covered >= VALLEY_DEDUP_RATIO * line.length:
+                is_dup = True
+                break
+        if not is_dup:
+            keep.append(line)
+
+    if len(keep) != len(cluster):
+        logger.debug("Deduplizierung: %d Duplikate entfernt",
+                      len(cluster) - len(keep))
+
+    # --- 3) Lücken überbrücken ---
+    # Versuche Segment-Endpunkte zu verbinden, indem alle Brücken
+    # < CLUSTER_THRESHOLD auf einmal eingefügt werden, dann einmal linemerge.
+    merged = linemerge(keep)
+    if merged.geom_type == "LineString":
+        segments = [merged]
+    else:
+        segments = list(merged.geoms)
+
+    if len(segments) > 1:
+        # Endpunkte aller Segmente sammeln
+        endpoints = []  # (segment_idx, coord, is_start)
+        for i, seg in enumerate(segments):
+            endpoints.append((i, seg.coords[0]))
+            endpoints.append((i, seg.coords[-1]))
+
+        # Alle Paar-Distanzen berechnen, Brücken < Schwelle finden
+        bridges = []
+        connected = set()  # Paare (i,j) die schon verbunden sind
+        # Sortiere alle möglichen Brücken nach Distanz
+        candidates = []
+        for a in range(len(endpoints)):
+            for b in range(a + 1, len(endpoints)):
+                if endpoints[a][0] == endpoints[b][0]:
+                    continue  # Selbes Segment
+                pa, pb = endpoints[a][1], endpoints[b][1]
+                d = math.hypot(pa[0] - pb[0], pa[1] - pb[1])
+                if d < VALLEY_CLUSTER_THRESHOLD:
+                    candidates.append((d, pa, pb, endpoints[a][0], endpoints[b][0]))
+
+        candidates.sort()
+
+        # Greedy: kürzeste Brücke zuerst, Union-Find für Zusammenhang
+        parent = list(range(len(segments)))
+
+        def find(x: int) -> int:
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for d, pa, pb, si, sj in candidates:
+            ri, rj = find(si), find(sj)
+            if ri == rj:
+                continue  # Schon verbunden
+            bridges.append(ShapelyLine([pa, pb]))
+            parent[ri] = rj
+
+        if bridges:
+            all_parts = list(segments) + bridges
+            merged = linemerge(all_parts)
+            if merged.geom_type == "LineString":
+                segments = [merged]
+            else:
+                segments = list(merged.geoms)
+
+    # Falls nach dem Bridging noch Fragmente übrig sind:
+    # nur die längste Linie behalten (Nebenarme/Stubs verwerfen)
+    if len(segments) > 1:
+        segments.sort(key=lambda l: l.length, reverse=True)
+        total = sum(l.length for l in segments)
+        main = segments[0]
+        if main.length > 0.5 * total:
+            segments = [main]
+
+    return segments
+
+
+# ==============================================================
 # Kartentyp-Renderer
 # ==============================================================
 
 def render_tal_overlay(
     region: Region, tal_name: str,
 ) -> Image.Image | None:
-    """Tal-Overlay: rote gestrichelte Linie (Vorder- und Rückseite identisch)."""
-    from shapely.geometry import shape as shapely_shape, mapping
-    from shapely.ops import linemerge
+    """Tal-Overlay: gebufferte rote Umrisslinie entlang des Talverlaufs."""
+    from shapely.geometry import shape as shapely_shape, LineString as ShapelyLine
 
     w, h = region.image_size()
     bbox = region.bbox
@@ -350,7 +429,7 @@ def render_tal_overlay(
         logger.warning("Keine Geometrie für Tal '%s' in Region '%s'", tal_name, region.key)
         return None
 
-    # Alle Linien sammeln und zusammenfügen (OSM-Daten sind oft fragmentiert)
+    # Alle Linien sammeln
     all_lines = []
     for feature in geojson:
         geom = shapely_shape(feature["geometry"])
@@ -362,17 +441,22 @@ def render_tal_overlay(
     if not all_lines:
         return None
 
-    merged = linemerge(all_lines)
+    # Bereinigung: Clustering, Deduplizierung, Snap+Merge
+    lines = _clean_valley_lines(all_lines)
 
-    # Ergebnis kann LineString oder MultiLineString sein
-    if merged.geom_type == "LineString":
-        lines = [merged]
-    else:
-        lines = list(merged.geoms)
-
+    # Geo-Linien → Pixel → buffern → Umriss des Korridors zeichnen
     for line in lines:
-        px = geo_coords_to_pixels(list(line.coords), bbox, w, h)
-        draw_dashed_line(draw, px)
+        px_coords = geo_coords_to_pixels(list(line.coords), bbox, w, h)
+        if len(px_coords) < 2:
+            continue
+        px_line = ShapelyLine(px_coords)
+        corridor = px_line.buffer(VALLEY_BUFFER_PX, cap_style="round", join_style="round")
+        if corridor.is_empty:
+            continue
+        polys = [corridor] if corridor.geom_type == "Polygon" else list(corridor.geoms)
+        for poly in polys:
+            outline = list(poly.exterior.coords)
+            draw.line(outline, fill=COLOR_MARKER, width=VALLEY_LINE_WIDTH, joint="curve")
 
     return img
 
@@ -576,6 +660,14 @@ _VALLEY_EXCLUDES: list[tuple[str, float]] = [
     ("vallée du rhône", 46.0),  # südfranzösisches Rhônetal (max_lat 45.73)
 ]
 
+# Täler, deren Geometrie aus Flussdaten statt natural=valley stammt.
+# Name (lowercase) → (Flussname in OSM, BBox [west,south,east,north] für Clip)
+_RIVER_VALLEYS: dict[str, tuple[str, tuple[float, float, float, float]]] = {
+    "veltlintal": ("Adda", (9.3, 46.1, 10.42, 46.5)),
+    "vorderrheintal": ("Vorderrhein", (8.6, 46.6, 9.45, 46.9)),
+    "hinterrheintal": ("Hinterrhein", (9.0, 46.45, 9.5, 46.85)),
+}
+
 
 def _load_valley_geojson(region_key: str, valley_name: str) -> list[dict] | None:
     """Sucht Features mit passendem Namen im Tal-GeoJSON.
@@ -589,6 +681,8 @@ def _load_valley_geojson(region_key: str, valley_name: str) -> list[dict] | None
     3. Alias-Dict: Komposita wie "Oberinntal" für "Inntal"
     """
     search_lower = valley_name.lower()
+    # Klammerzusatz entfernen: "Vorderrheintal (Surselva)" → "vorderrheintal"
+    base_lower = search_lower.split("(")[0].strip()
     aliases = {a for a in _VALLEY_ALIASES.get(search_lower, [])}
 
     for candidate in [
@@ -632,5 +726,20 @@ def _load_valley_geojson(region_key: str, valley_name: str) -> list[dict] | None
                 if not excluded:
                     filtered.append(f)
             return filtered or None
+
+    # Fallback: Flusslinie verwenden (z.B. Veltlintal → Adda)
+    river_info = _RIVER_VALLEYS.get(base_lower)
+    if river_info:
+        river_name, clip_bbox = river_info
+        from shapely.geometry import box as shapely_box
+        clip_box = shapely_box(*clip_bbox)
+        river_geojson = load_geojson(DATA_DIR / "osm" / "alpen_rivers.geojson")
+        if river_geojson:
+            for f in river_geojson["features"]:
+                if f.get("properties", {}).get("name", "") == river_name:
+                    geom = shape(f["geometry"])
+                    clipped = geom.intersection(clip_box)
+                    if not clipped.is_empty:
+                        return [{"geometry": clipped.__geo_interface__, "properties": f["properties"]}]
 
     return None

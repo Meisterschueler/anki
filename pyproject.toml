@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Anki-Deck zur alpinen Geographie für Segelflieger"
 requires-python = ">=3.11"
 dependencies = [
+    "aggdraw>=1.4",
     "genanki>=0.13",
     "Pillow>=10.0",
     "rasterio>=1.3",

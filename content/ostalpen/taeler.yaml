@@ -130,3 +130,7 @@
 - name: "Glemmtal"
   geschlecht: "n"
   geometrie_quelle: "osm"
+
+- name: "Veltlintal"
+  geschlecht: "n"
+  geometrie_quelle: "river"

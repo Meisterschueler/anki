@@ -26,3 +26,15 @@
 - name: "Leventina"
   geschlecht: "f"
   geometrie_quelle: "osm"
+
+- name: "Susatal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+
+- name: "Vorderrheintal (Surselva)"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+
+- name: "Hinterrheintal"
+  geschlecht: "n"
+  geometrie_quelle: "river"

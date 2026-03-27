@@ -26,17 +26,17 @@
   geschlecht: "n"
   geometrie_quelle: "osm"
 
-- name: "Wipptal"
-  geschlecht: "n"
-  geometrie_quelle: "osm"
-
 - name: "Gailtal"
   geschlecht: "n"
   geometrie_quelle: "osm"
 
-- name: "Mauriennetal"
+- name: "Aostatal"
   geschlecht: "n"
   geometrie_quelle: "osm"
+
+- name: "Veltlintal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
 
 - name: "Tarentaise"
   geschlecht: "f"

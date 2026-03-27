@@ -2,7 +2,8 @@
 
 from src.regions import BBox, Region, load_regions, get_alpen_bbox
 from src.acquire import (
-    srtm_tiles_for_bbox,
+    glo30_tiles_for_bbox,
+    _glo30_tile_name,
     overpass_to_geojson,
     load_gebirgsgruppen_yaml,
     _build_ave84_query,
@@ -72,19 +73,23 @@ class TestAlpenBBox:
             assert alpen.north >= r.bbox.north, f"{key} north außerhalb"
 
 
-class TestSrtmTiles:
+class TestGlo30Tiles:
     def test_alpen_tile_count(self):
         bbox = BBox(4.0, 43.0, 18.0, 49.5)
-        tiles = srtm_tiles_for_bbox(bbox)
-        assert len(tiles) >= 4, "Mindestens 4 SRTM-Tiles für den Alpenraum"
-        assert len(tiles) <= 12, "Nicht mehr als 12 Tiles erwartet"
+        tiles = glo30_tiles_for_bbox(bbox)
+        # 1°×1°-Tiles: 15 Lon (4..18) × 7 Lat (43..49) = 105
+        assert len(tiles) == 105
 
-    def test_tile_coordinates_positive(self):
-        bbox = BBox(4.0, 43.0, 18.0, 49.5)
-        tiles = srtm_tiles_for_bbox(bbox)
-        for col, row in tiles:
-            assert col > 0
-            assert row > 0
+    def test_tile_name_format(self):
+        assert _glo30_tile_name(46, 11) == "Copernicus_DSM_COG_10_N46_00_E011_00_DEM"
+        assert _glo30_tile_name(43, 6) == "Copernicus_DSM_COG_10_N43_00_E006_00_DEM"
+
+    def test_tile_coordinates(self):
+        bbox = BBox(10.0, 46.0, 12.0, 47.5)
+        tiles = glo30_tiles_for_bbox(bbox)
+        for lat, lon in tiles:
+            assert 46 <= lat <= 47
+            assert 10 <= lon <= 12
 
 
 class TestOverpassToGeojson:

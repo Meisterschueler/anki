@@ -1,7 +1,7 @@
 """Stufe 1: Quelldaten herunterladen.
 
 Downloads:
-- SRTM 90m DEM-Tiles von CGIAR-CSI
+- Copernicus GLO-30 DEM (1 arc-second, ~30 m) von AWS Open Data
 - OSM-Features (Flüsse, Seen, Grenzen, Täler) via Overpass API
 - Gebirgsgruppen-Polygone via Overpass API (je Region)
 - HydroBASINS Level 08 Europe von hydrosheds.org
@@ -28,7 +28,9 @@ from src.regions import CONTENT_DIR, DATA_DIR, BBox, get_alpen_bbox, load_region
 
 logger = logging.getLogger(__name__)
 
-SRTM_BASE_URL = "https://srtm.csi.cgiar.org/wp-content/uploads/files/srtm_5x5/TIFF"
+GLO30_BASE_URL = (
+    "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com"
+)
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 OVERPASS_PAUSE = 10  # Sekunden Pause zwischen Queries, um Rate Limits zu vermeiden
 HYDROBASINS_URL = "https://data.hydrosheds.org/file/HydroBASINS/standard/hybas_eu_lev08_v1c.zip"
@@ -36,74 +38,82 @@ HYDROBASINS_FILE = "hybas_eu_lev08_v1c.shp"
 
 
 # ---------------------------------------------------------------------------
-# SRTM DEM
+# Copernicus GLO-30 DEM (1 arc-second, ~30 m)
 # ---------------------------------------------------------------------------
 
-def srtm_tiles_for_bbox(bbox: BBox) -> list[tuple[int, int]]:
-    """Berechnet die CGIAR-CSI SRTM-Tile-Koordinaten für eine Bounding Box.
+def _glo30_tile_name(lat: int, lon: int) -> str:
+    """Erzeugt den Copernicus-GLO-30-Tile-Namen für eine 1°×1°-Zelle.
 
-    Rückgabe: Liste von (col, row) Tupeln.
-    CGIAR-Tiles sind 5°×5°, col zählt ab -180° nach Osten, row ab 60°N nach Süden.
+    Args:
+        lat: Ganzzahliger Breitengrad (Süd-West-Ecke der Zelle).
+        lon: Ganzzahliger Längengrad (Süd-West-Ecke der Zelle).
     """
-    tiles = []
-    col_min = int((bbox.west + 180) / 5) + 1
-    col_max = int((bbox.east + 180) / 5) + 1
-    row_min = int((60 - bbox.north) / 5) + 1
-    row_max = int((60 - bbox.south) / 5) + 1
-    for col in range(col_min, col_max + 1):
-        for row in range(row_min, row_max + 1):
-            tiles.append((col, row))
-    return tiles
+    ns = "N" if lat >= 0 else "S"
+    ew = "E" if lon >= 0 else "W"
+    return f"Copernicus_DSM_COG_10_{ns}{abs(lat):02d}_00_{ew}{abs(lon):03d}_00_DEM"
 
 
-def download_srtm_tile(col: int, row: int, dest_dir: Path) -> Path | None:
-    """Lädt ein SRTM-Tile herunter und entpackt das GeoTIFF."""
-    tile_name = f"srtm_{col:02d}_{row:02d}"
+def glo30_tiles_for_bbox(bbox: BBox) -> list[tuple[int, int]]:
+    """Berechnet die GLO-30-Tile-Koordinaten (lat, lon) für eine Bounding Box.
+
+    Jedes Tile deckt 1°×1° ab.  Die Koordinaten bezeichnen die SW-Ecke.
+    """
+    import math
+    lat_min = int(math.floor(bbox.south))
+    lat_max = int(math.floor(bbox.north))
+    lon_min = int(math.floor(bbox.west))
+    lon_max = int(math.floor(bbox.east))
+    return [
+        (lat, lon)
+        for lat in range(lat_min, lat_max + 1)
+        for lon in range(lon_min, lon_max + 1)
+    ]
+
+
+def download_glo30_tile(lat: int, lon: int, dest_dir: Path) -> Path | None:
+    """Lädt ein Copernicus-GLO-30-Tile (1°×1°, ~30 m) von AWS Open Data."""
+    tile_name = _glo30_tile_name(lat, lon)
     tif_path = dest_dir / f"{tile_name}.tif"
 
     if tif_path.exists():
-        logger.info("SRTM-Tile %s bereits vorhanden, überspringe.", tile_name)
+        logger.info("GLO-30 Tile %s bereits vorhanden, überspringe.", tile_name)
         return tif_path
 
-    url = f"{SRTM_BASE_URL}/{tile_name}.zip"
-    logger.info("Lade SRTM-Tile %s von %s ...", tile_name, url)
+    url = f"{GLO30_BASE_URL}/{tile_name}/{tile_name}.tif"
+    logger.info("Lade GLO-30 Tile %s ...", tile_name)
 
-    response = requests.get(url, timeout=120)
+    response = requests.get(url, timeout=120, stream=True)
     if response.status_code == 404:
-        logger.warning("SRTM-Tile %s nicht verfügbar (404), vermutlich Meer.", tile_name)
+        logger.warning("GLO-30 Tile %s nicht verfügbar (404), vermutlich Meer.", tile_name)
         return None
     response.raise_for_status()
 
-    with zipfile.ZipFile(io.BytesIO(response.content)) as zf:
-        tif_names = [n for n in zf.namelist() if n.endswith(".tif")]
-        if not tif_names:
-            logger.warning("Kein .tif in %s.zip gefunden.", tile_name)
-            return None
-        zf.extract(tif_names[0], dest_dir)
-        extracted = dest_dir / tif_names[0]
-        if extracted != tif_path:
-            extracted.rename(tif_path)
+    # Streaming-Download, da GLO-30-Tiles bis zu ~25 MB groß sein können
+    with open(tif_path, "wb") as f:
+        for chunk in response.iter_content(chunk_size=1024 * 1024):
+            f.write(chunk)
 
-    logger.info("SRTM-Tile %s gespeichert: %s", tile_name, tif_path)
+    size_mb = tif_path.stat().st_size / (1024 * 1024)
+    logger.info("GLO-30 Tile %s gespeichert: %.1f MB", tile_name, size_mb)
     return tif_path
 
 
 def acquire_dem() -> None:
-    """Lädt alle benötigten SRTM-Tiles für den Alpenraum."""
+    """Lädt alle benötigten Copernicus-GLO-30-Tiles für den Alpenraum."""
     dem_dir = DATA_DIR / "dem"
     dem_dir.mkdir(parents=True, exist_ok=True)
 
     bbox = get_alpen_bbox()
-    tiles = srtm_tiles_for_bbox(bbox)
-    logger.info("Benötigte SRTM-Tiles für BBox %s: %d Tiles", bbox, len(tiles))
+    tiles = glo30_tiles_for_bbox(bbox)
+    logger.info("Benötigte GLO-30-Tiles für BBox %s: %d Tiles", bbox, len(tiles))
 
     downloaded = []
-    for col, row in tiles:
-        path = download_srtm_tile(col, row, dem_dir)
+    for lat, lon in tiles:
+        path = download_glo30_tile(lat, lon, dem_dir)
         if path:
             downloaded.append(path)
 
-    logger.info("DEM-Download abgeschlossen: %d Tiles.", len(downloaded))
+    logger.info("DEM-Download abgeschlossen: %d GLO-30-Tiles.", len(downloaded))
 
 
 # ---------------------------------------------------------------------------
