@@ -1,40 +1,25 @@
-# Westalpen Täler (feingranular)
-# Geometrien kommen aus dem OSM-Extrakt, verknüpft über den Namen.
-# geschlecht: m/f/n (der/die/das) — Default n für -tal
-# Diese Liste wird nach und nach erweitert.
+# Westalpen — Täler-Auswahl
+# Attribute → siehe content/taeler.yaml
 
-- name: "Rhonetal"
-  geschlecht: "n"
-  geometrie_quelle: "osm"
-
-- name: "Aostatal"
-  geschlecht: "n"
-  geometrie_quelle: "osm"
-
-- name: "Tarentaise"
-  geschlecht: "f"
-  geometrie_quelle: "osm"
-
-- name: "Mauriennetal"
-  geschlecht: "n"
-  geometrie_quelle: "osm"
-
-- name: "Haslital"
-  geschlecht: "n"
-  geometrie_quelle: "osm"
-
-- name: "Leventina"
-  geschlecht: "f"
-  geometrie_quelle: "osm"
-
-- name: "Susatal"
-  geschlecht: "n"
-  geometrie_quelle: "osm"
-
-- name: "Vorderrheintal (Surselva)"
-  geschlecht: "n"
-  geometrie_quelle: "river"
-
-- name: "Hinterrheintal"
-  geschlecht: "n"
-  geometrie_quelle: "river"
+- Vorderrheintal (Surselva)
+- Hinterrheintal
+- Rhônetal
+- Goms
+- Tarentaise
+- Mauriennetal
+- Arvetal
+- Durancetal
+- Mattertal
+- Saastal
+- Lötschental
+- "Val d'Hérens"
+- "Val d'Anniviers"
+- Aostatal
+- Leventina
+- Misox
+- Maggiatal
+- Reusstal
+- Haslital
+- Susatal
+- Lauterbrunnental
+- Simmental

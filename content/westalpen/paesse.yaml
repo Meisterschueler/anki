@@ -9,7 +9,7 @@
   lat: 45.8686
   lon: 7.1706
   hoehe: 2469
-  azimut: 170
+  azimut: 155
   taeler: ["Rhonetal", "Aostatal"]
 
 - name: "Simplonpass"
@@ -25,7 +25,7 @@
   lat: 45.4169
   lon: 7.0306
   hoehe: 2764
-  azimut: 90
+  azimut: 165
   taeler: ["Tarentaise", "Mauriennetal"]
 
 - name: "Gotthardpass"
@@ -33,7 +33,7 @@
   lat: 46.5558
   lon: 8.5614
   hoehe: 2106
-  azimut: 170
+  azimut: 165
   taeler: ["Reusstal", "Leventina"]
 
 - name: "Grimselpass"
@@ -41,5 +41,109 @@
   lat: 46.5719
   lon: 8.3353
   hoehe: 2165
-  azimut: 90
+  azimut: 135
   taeler: ["Haslital", "Rhonetal"]
+
+- name: "Col du Galibier"
+  geschlecht: "m"
+  lat: 45.0639
+  lon: 6.4078
+  hoehe: 2642
+  azimut: 155
+  taeler: ["Mauriennetal", "Briançonnais"]
+
+- name: "Col du Mont Cenis"
+  geschlecht: "m"
+  lat: 45.2597
+  lon: 6.9017
+  hoehe: 2084
+  azimut: 140
+  taeler: ["Mauriennetal", "Susatal"]
+
+- name: "Kleiner St. Bernhard"
+  geschlecht: "m"
+  lat: 45.6806
+  lon: 6.8833
+  hoehe: 2188
+  azimut: 115
+  taeler: ["Tarentaise", "Aostatal"]
+
+- name: "Furkapass"
+  geschlecht: "m"
+  lat: 46.5728
+  lon: 8.4147
+  hoehe: 2429
+  azimut: 80
+  taeler: ["Urseren", "Goms"]
+
+- name: "Sustenpass"
+  geschlecht: "m"
+  lat: 46.7297
+  lon: 8.4500
+  hoehe: 2224
+  azimut: 90
+  taeler: ["Haslital", "Reusstal"]
+
+- name: "Oberalppass"
+  geschlecht: "m"
+  lat: 46.6592
+  lon: 8.6714
+  hoehe: 2044
+  azimut: 75
+  taeler: ["Urseren", "Surselva"]
+
+- name: "Nufenenpass"
+  geschlecht: "m"
+  lat: 46.4769
+  lon: 8.3900
+  hoehe: 2478
+  azimut: 135
+  taeler: ["Goms", "Leventina"]
+
+- name: "Lukmanierpass"
+  geschlecht: "m"
+  lat: 46.5636
+  lon: 8.8039
+  hoehe: 1915
+  azimut: 170
+  taeler: ["Surselva", "Leventina"]
+
+- name: "Splügenpass"
+  geschlecht: "m"
+  lat: 46.5064
+  lon: 9.3308
+  hoehe: 2115
+  azimut: 170
+  taeler: ["Hinterrheintal", "Val San Giacomo"]
+
+- name: "San-Bernardino-Pass"
+  geschlecht: "m"
+  lat: 46.4906
+  lon: 9.1711
+  hoehe: 2065
+  azimut: 165
+  taeler: ["Hinterrheintal", "Val Mesolcina"]
+
+- name: "Col du Lautaret"
+  geschlecht: "m"
+  lat: 45.0339
+  lon: 6.4039
+  hoehe: 2058
+  azimut: 95
+  taeler: ["Romanche-Tal", "Guisane-Tal"]
+
+- name: "Col de la Bonette"
+  geschlecht: "m"
+  lat: 44.3264
+  lon: 6.8072
+  hoehe: 2715
+  azimut: 170
+  taeler: ["Ubaye-Tal", "Tinée-Tal"]
+
+- name: "Col du Montgenèvre"
+  geschlecht: "m"
+  lat: 44.9322
+  lon: 6.7261
+  hoehe: 1854
+  azimut: 100
+  taeler: ["Briançonnais", "Susatal"]

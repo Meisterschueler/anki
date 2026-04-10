@@ -170,8 +170,8 @@ def render_region(region: Region) -> None:
     # === Kartentyp-Overlays ===
 
     for kartentyp in region.kartentypen:
-        if kartentyp in ("haupttaeler", "taeler"):
-            _render_taeler(region, out_dir, prefix, kartentyp)
+        if kartentyp == "taeler":
+            _render_taeler(region, out_dir, prefix)
         elif kartentyp == "seen":
             _render_seen(region, out_dir, prefix)
         elif kartentyp == "gipfel":
@@ -191,12 +191,14 @@ def render_region(region: Region) -> None:
 # ==============================================================
 
 def _render_taeler(
-    region: Region, out_dir: Path, prefix: str, yaml_key: str,
+    region: Region, out_dir: Path, prefix: str,
 ) -> None:
     """Rendert Tal-Overlays (rote Umrisslinien)."""
     subdir = "uebersicht" if region.key == "uebersicht" else region.key
-    path = CONTENT_DIR / subdir / f"{yaml_key}.yaml"
-    items = _load_yaml(path)
+    names = _load_yaml(CONTENT_DIR / subdir / "taeler.yaml")
+    all_items = _load_yaml(CONTENT_DIR / "taeler.yaml")
+    lookup = {t["name"]: t for t in all_items}
+    items = [lookup[n] for n in names]
 
     for item in items:
         name = item["name"]
@@ -394,9 +396,11 @@ def _render_einzugsgebiete(
 
         geojson_geom = mapping(merged)
 
-        # Flusslinie aus OSM-Daten laden
+        # Flusslinie aus OSM-Daten laden und räumlich auf Einzugsgebiet clippen
+        # (filtert gleichnamige Flüsse in anderen Regionen, z.B. L'Arc/Provence)
         osm_river = item.get("osm_river", name)
         river_features = _find_river_features(name, osm_river)
+        river_features = _clip_river_to_catchment(river_features, merged)
 
         img = render_einzugsgebiet_overlay(region, geojson_geom, river_features)
         if img:
@@ -529,6 +533,21 @@ _RIVER_OSM_NAMES: dict[str, list[str]] = {
     "Po": ["Po", "Fiume Po"],
     "Etsch": ["Etsch", "Adige", "Etsch - Adige", "Adige - Etsch", "Fiume Adige"],
 }
+
+
+def _clip_river_to_catchment(
+    river_features: list[dict], catchment_geom,
+) -> list[dict]:
+    """Behält nur Fluss-Features, die das Einzugsgebiet-Polygon schneiden."""
+    if not river_features or catchment_geom is None:
+        return river_features
+    from shapely.geometry import shape as shapely_shape, mapping
+    result = []
+    for feat in river_features:
+        river_geom = shapely_shape(feat["geometry"])
+        if river_geom.intersects(catchment_geom):
+            result.append(feat)
+    return result
 
 
 def _find_river_features(einzugsgebiet_name: str, osm_river: str | None = None) -> list[dict]:

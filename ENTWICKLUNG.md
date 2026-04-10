@@ -50,17 +50,20 @@ anki/
 ├── content/                    # INHALTE (manuell kuratiert)
 │   ├── regions.yaml            # Regionsdefinitionen (Extents, Basemap-Parameter)
 │   ├── staedte.yaml            # Städte für den Kontext-Layer
+│   ├── taeler.yaml             # Zentrale Tal-Attribute: name, geschlecht, fluss, …
+│   ├── talsysteme_baum.yaml    # Entwässerungshierarchie
 │   ├── uebersicht/
-│   │   ├── haupttaeler.yaml
+│   │   ├── taeler.yaml         # Namensliste → referenziert content/taeler.yaml
 │   │   ├── einzugsgebiete.yaml
 │   │   └── grossgliederung.yaml
 │   ├── ostalpen/
+│   │   ├── taeler.yaml         # Namensliste → referenziert content/taeler.yaml
 │   │   ├── gebirgsgruppen.yaml
-│   │   ├── taeler.yaml
 │   │   ├── seen.yaml
 │   │   ├── gipfel.yaml
 │   │   └── paesse.yaml
-│   └── westalpen/              # zurückgestellt
+│   └── westalpen/
+│       ├── taeler.yaml         # Namensliste → referenziert content/taeler.yaml
 │       ├── gebirgsgruppen.yaml
 │       ├── seen.yaml
 │       ├── gipfel.yaml
@@ -164,7 +167,7 @@ Regionen werden deklarativ in `content/regions.yaml` definiert:
 uebersicht:
   name: "Übersicht"
   basemap_rotation: false
-  kartentypen: [haupttaeler, einzugsgebiete, grossgliederung]
+  kartentypen: [taeler, einzugsgebiete, grossgliederung]
 
 ostalpen:
   name: "Ostalpen"
@@ -183,7 +186,7 @@ westalpen:
 
 Die folgenden Listen definieren den Mindestumfang für die erste Version. Sie dienen als Vorlage für die entsprechenden YAML-Dateien in `content/`. **Sobald die YAML-Dateien existieren, sind diese die alleinige Quelle** — die Listen hier werden dann entfernt.
 
-### Haupttäler (Übersicht → `content/uebersicht/haupttaeler.yaml`)
+### Haupttäler (Übersicht → `content/taeler.yaml`, regionen: [uebersicht])
 
 Inntal, Rheintal, Etschtal, Drautal, Rhônetal, Ennstal, Salzachtal, Murtal, Mürztal, Wipptal
 
@@ -234,10 +237,22 @@ Pässe haben zusätzlich eine Übergangsachse (Azimut in Grad), die die Richtung
 
 ### Linienförmige Inhalte (Täler)
 
+Attribute zentral in `content/taeler.yaml`:
+```yaml
+- name: "Oberinntal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Inn"
+  laenge_km: 90
+  quelle_url: "https://de.wikipedia.org/wiki/Oberinntal"
+```
+
+Regionale Namenslisten in `content/{region}/taeler.yaml`:
 ```yaml
 # content/ostalpen/taeler.yaml
-- name: "Oberinntal"
-  geometrie: "data/osm/ostalpen_taeler.geojson"  # Referenz auf Feature by name
+- Oberinntal
+- Unterinntal
+- Oberengadin
 ```
 
 ### Polygonförmige Inhalte (Gebirgsgruppen, Einzugsgebiete)

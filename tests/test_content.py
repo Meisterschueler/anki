@@ -76,14 +76,23 @@ class TestPaesse:
 
 class TestTaeler:
     def test_taeler_have_required_fields(self, content_dir: Path):
+        path = content_dir / "taeler.yaml"
+        taeler = load_yaml(path)
+        for t in taeler:
+            assert "name" in t, f"Tal ohne Name in {path}"
+
+    def test_regional_names_exist_in_central(self, content_dir: Path):
+        """Alle Namen in den regionalen Listen müssen in der zentralen taeler.yaml existieren."""
+        central = load_yaml(content_dir / "taeler.yaml")
+        central_names = {t["name"] for t in central}
         for subdir in ("uebersicht", "ostalpen", "westalpen"):
-            yaml_name = "haupttaeler.yaml" if subdir == "uebersicht" else "taeler.yaml"
-            path = content_dir / subdir / yaml_name
+            path = content_dir / subdir / "taeler.yaml"
             if not path.exists():
                 continue
-            taeler = load_yaml(path)
-            for t in taeler:
-                assert "name" in t, f"Tal ohne Name in {path}"
+            names = load_yaml(path)
+            for name in names:
+                assert name in central_names, \
+                    f"'{name}' in {path} fehlt in content/taeler.yaml"
 
 
 class TestEinzugsgebiete:

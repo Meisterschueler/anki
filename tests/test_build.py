@@ -152,7 +152,7 @@ class TestTaelerNotes:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_taeler_notes(region, model)
-        assert len(notes) == 33  # 33 Täler in ostalpen/taeler.yaml
+        assert len(notes) == 32  # 32 Täler mit regionen: [ostalpen]
         names = [n.fields[0] for n in notes]
         assert "Oberinntal" in names
 
@@ -163,7 +163,7 @@ class TestTaelerNotes:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_taeler_notes(region, model)
-        assert len(notes) == 12  # 12 Haupttäler
+        assert len(notes) == 12  # 12 Haupttäler mit regionen: [uebersicht]
         names = [n.fields[0] for n in notes]
         assert "Inntal" in names
 
@@ -213,7 +213,7 @@ class TestPaesseNotes:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_paesse_notes(region, model)
-        assert len(notes) == 8
+        assert len(notes) == 15
         brenner = [n for n in notes if n.fields[0] == "Brennerpass"][0]
         # Overlay (single file, back only)
         assert "pass_brennerpass" in brenner.fields[1]

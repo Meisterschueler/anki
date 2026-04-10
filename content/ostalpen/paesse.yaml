@@ -41,7 +41,7 @@
   lat: 47.0822
   lon: 12.8428
   hoehe: 2504
-  azimut: 170
+  azimut: 150
   taeler: ["Fuscher Tal", "Mölltal"]
 
 - name: "Tauernpass (Radstädter Tauern)"
@@ -49,7 +49,7 @@
   lat: 47.2333
   lon: 13.4167
   hoehe: 1738
-  azimut: 170
+  azimut: 155
   taeler: ["Ennstal", "Lungau"]
 
 - name: "Fernpass"
@@ -57,7 +57,7 @@
   lat: 47.3267
   lon: 10.8167
   hoehe: 1216
-  azimut: 170
+  azimut: 145
   taeler: ["Oberinntal", "Lechtal"]
 
 - name: "Semmering"
@@ -65,5 +65,61 @@
   lat: 47.6333
   lon: 15.8333
   hoehe: 985
-  azimut: 135
+  azimut: 60
   taeler: ["Mürztal", "Schwarzatal"]
+
+- name: "Stilfser Joch"
+  geschlecht: "n"
+  lat: 46.5286
+  lon: 10.4533
+  hoehe: 2757
+  azimut: 40
+  taeler: ["Vinschgau", "Valtellina"]
+
+- name: "Plöckenpass"
+  geschlecht: "m"
+  lat: 46.6047
+  lon: 12.9428
+  hoehe: 1360
+  azimut: 170
+  taeler: ["Gailtal", "Val Pontaiba"]
+
+- name: "Berninapass"
+  geschlecht: "m"
+  lat: 46.4108
+  lon: 10.0278
+  hoehe: 2328
+  azimut: 140
+  taeler: ["Engadin", "Valtellina"]
+
+- name: "Julierpass"
+  geschlecht: "m"
+  lat: 46.4733
+  lon: 9.7267
+  hoehe: 2284
+  azimut: 170
+  taeler: ["Oberhalbstein", "Engadin"]
+
+- name: "Malojapass"
+  geschlecht: "m"
+  lat: 46.3997
+  lon: 9.6956
+  hoehe: 1815
+  azimut: 45
+  taeler: ["Engadin", "Val Bregaglia"]
+
+- name: "Flüelapass"
+  geschlecht: "m"
+  lat: 46.7483
+  lon: 9.9478
+  hoehe: 2383
+  azimut: 130
+  taeler: ["Prättigau", "Engadin"]
+
+- name: "Albulapass"
+  geschlecht: "m"
+  lat: 46.5828
+  lon: 9.8344
+  hoehe: 2311
+  azimut: 145
+  taeler: ["Albulatal", "Engadin"]

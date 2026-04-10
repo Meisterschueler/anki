@@ -15,6 +15,7 @@ from pathlib import Path
 import genanki
 import yaml
 
+from src.cards import get_drainage_chain
 from src.regions import CONTENT_DIR, DATA_DIR, IMG_EXT, OUTPUT_DIR, Region, load_regions
 
 logger = logging.getLogger(__name__)
@@ -506,28 +507,49 @@ _PRONOMEN = {"m": "er", "f": "sie", "n": "es"}
 _POSSESSIV = {"m": "sein", "f": "ihr", "n": "sein"}
 
 
+def _load_taeler_for_region(region_key: str) -> list[dict]:
+    """Lädt Täler für eine Region.
+
+    Namensliste aus {region}/taeler.yaml, Attribute aus der zentralen taeler.yaml.
+    """
+    subdir = "uebersicht" if region_key == "uebersicht" else region_key
+    names_path = CONTENT_DIR / subdir / "taeler.yaml"
+    names = _load_yaml(names_path)  # Liste von Strings
+
+    all_items = _load_yaml(CONTENT_DIR / "taeler.yaml")
+    lookup = {t["name"]: t for t in all_items}
+    return [lookup[n] for n in names]
+
+
 def build_taeler_notes(
     region: Region, model: genanki.Model,
 ) -> list[genanki.Note]:
     """Erzeugt Notes für Täler."""
-    subdir = "uebersicht" if region.key == "uebersicht" else region.key
-    yaml_key = "haupttaeler" if region.key == "uebersicht" else "taeler"
-    path = CONTENT_DIR / subdir / f"{yaml_key}.yaml"
-    items = _load_yaml(path)
+    items = _load_taeler_for_region(region.key)
     layers = _layer_fields(region)
 
     notes = []
     for item in items:
         name = item["name"]
+        altname = item.get("alternativname", "")
         art = _ARTIKEL.get(item.get("geschlecht", "n"), "das")
         overlay_file = _img_tag(f"{region.key}_tal_{_safe_filename(name)}.{IMG_EXT}")
+        # Anzeigename: "Misox (Val Mesolcina)" oder nur "Stubaital"
+        display = f"{name} ({altname})" if altname else name
+        # Hierarchie-Kette: Stubaital → Wipptal → Unterinntal → Inntal
+        chain = get_drainage_chain(name)
+        extra = " → ".join([name] + chain) if chain else ""
+        if chain:
+            question = f"Wo liegt {art} {name} und in welche Täler mündet es?"
+        else:
+            question = f"Wo liegt {art} {name}?"
         notes.append(genanki.Note(
             model=model,
             fields=[
-                name,
+                display,
                 overlay_file,
-                "",
-                f"Wo liegt {art} {name}?",
+                extra,
+                question,
             ] + layers,
             guid=genanki.guid_for(f"tal_{region.key}_{name}"),
             tags=[region.key, "taeler"],
@@ -779,7 +801,7 @@ def build_deck() -> Path:
         for kartentyp in region.kartentypen:
             logger.info("Baue %s/%s …", region_key, kartentyp)
 
-            if kartentyp in ("haupttaeler", "taeler"):
+            if kartentyp == "taeler":
                 model = _make_model_back_only(
                     "Tal", region_key, has_rot, has_eint,
                     "{{Question}}",

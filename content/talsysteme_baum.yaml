@@ -1,0 +1,81 @@
+# Talsysteme der Alpen — Entwässerungsbaum
+#
+# Verschachtelung = „mündet in" (Kind fließt ins Eltern-Tal)
+# Wurzeln = Täler, die die Alpen direkt verlassen
+# Blätter = Seitentäler ohne weitere erfasste Zuflüsse
+#
+# Jedes Tal taucht genau einmal auf. Die Kette eines beliebigen Tals
+# bis zum Alpenrand ergibt sich durch Aufstieg zum Wurzelknoten.
+
+# ── Inn-System ──────────────────────────────────────────
+- Inntal:
+    - Unterinntal:
+        - Oberinntal:  # „Engadin" in Übersicht = Oberengadin + Oberinntal
+            - Oberengadin
+            - Ötztal
+            - Kaunertal
+            - Pitztal
+            - Paznaun
+        - Wipptal:
+            - Stubaital
+        - Zillertal
+    - Salzachtal:
+        - Gasteinertal
+        - Glemmtal
+
+# ── Etsch-System ────────────────────────────────────────
+- Etschtal:
+    - Vinschgau:
+        - Münstertal
+    - Eisacktal:
+        - Sarntal
+        - Pustertal:
+            - Gadertal
+
+# ── Rhein-System ────────────────────────────────────────
+- Rheintal:
+    - Vorderrheintal (Surselva)
+    - Hinterrheintal
+    - Prättigau
+    - Montafon
+    - Klostertal
+
+# ── Rhône-System ────────────────────────────────────────
+- Rhônetal:
+    - Goms
+    - Tarentaise:
+        - Mauriennetal
+    - Arvetal
+    - Durancetal
+    - Mattertal
+    - Saastal
+    - Lötschental
+    - Val d'Hérens
+    - Val d'Anniviers
+
+# ── Drau-System ─────────────────────────────────────────
+- Drautal:
+    - Murtal:
+        - Mürztal
+    - Gailtal:
+        - Lesachtal
+    - Iseltal:
+        - Defereggental
+    - Mölltal
+    - Lavanttal
+    - Gurktal
+
+# ── Eigenständige Systeme (kein alpiner Vorfluter) ──────
+- Lechtal
+- Ennstal
+- Aostatal
+- Veltlintal
+- Val Camonica
+- Leventina:
+    - Misox
+    - Maggiatal
+- Reusstal
+- Haslital
+- Susatal
+- Lauterbrunnental
+- Simmental

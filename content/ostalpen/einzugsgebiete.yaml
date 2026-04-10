@@ -34,7 +34,3 @@
 - name: "Drau"
   geschlecht: "f"
   osm_river: "Drava"
-
-- name: "Etsch"
-  geschlecht: "f"
-  osm_river: "Adige"

@@ -3,7 +3,7 @@ uebersicht:
   bbox: [4.4, 42.7, 16.9, 48.9]  # [west, south, east, north]
   basemap_rotation: false
   einteilung: "grossgliederung"
-  kartentypen: [haupttaeler, einzugsgebiete, grossgliederung]
+  kartentypen: [taeler, einzugsgebiete, grossgliederung]
 
 ostalpen:
   name: "2 Ostalpen"

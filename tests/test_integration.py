@@ -73,10 +73,9 @@ class TestContentCodeCoherence:
         regions = load_regions()
 
         file_map = {
-            "haupttaeler": CONTENT_DIR / "uebersicht" / "haupttaeler.yaml",
+            "taeler": CONTENT_DIR / "ostalpen" / "taeler.yaml",
             "einzugsgebiete": CONTENT_DIR / "uebersicht" / "einzugsgebiete.yaml",
             "grossgliederung": CONTENT_DIR / "uebersicht" / "grossgliederung.yaml",
-            "taeler": CONTENT_DIR / "ostalpen" / "taeler.yaml",
             "seen": CONTENT_DIR / "ostalpen" / "seen.yaml",
             "gipfel": CONTENT_DIR / "ostalpen" / "gipfel.yaml",
             "paesse": CONTENT_DIR / "ostalpen" / "paesse.yaml",
@@ -183,11 +182,11 @@ class TestBuildDeck:
             assert has_collection, f"Keine collection-Datei in .apkg: {names}"
 
     def test_note_count(self, deck_path):
-        """Erwartete Gesamtzahl Notes: 23 (Übersicht) + 70 (Ostalpen) + 29 (Westalpen) = 122.
+        """Erwartete Gesamtzahl Notes: 23 (Übersicht) + 74 (Ostalpen) + 55 (Westalpen) = 152.
 
         Übersicht: 12 Haupttäler + 5 Einzugsgebiete + 6 Großgliederung = 23
-        Ostalpen: 33 Täler + 10 Seen + 10 Gipfel + 8 Pässe + 9 Einzugsgebiete = 70
-        Westalpen: 9 Täler + 5 Seen + 5 Gipfel + 5 Pässe + 5 Einzugsgebiete = 29
+        Ostalpen: 31 Täler + 10 Seen + 10 Gipfel + 15 Pässe + 8 Einzugsgebiete = 74
+        Westalpen: 22 Täler + 5 Seen + 5 Gipfel + 18 Pässe + 5 Einzugsgebiete = 55
         (Gebirgsgruppen übersprungen ohne GeoJSON)
         """
         # Wir können die Notes nicht direkt aus dem .apkg lesen,
@@ -223,7 +222,7 @@ class TestBuildDeck:
                     m = _make_model_back_only("GL", region.key, False, False, "", "")
                     total += len(build_grossgliederung_notes(region, m))
 
-        assert total == 122, f"Erwartete 122 Notes, bekam {total}"
+        assert total == 153, f"Erwartete 153 Notes, bekam {total}"
 
 
 # ==============================================================

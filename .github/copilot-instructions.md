@@ -42,8 +42,10 @@ Tests: `python -m pytest tests/ -x -q`
 content/
 ├── regions.yaml              # Regionen mit bbox, kartentypen
 ├── staedte.yaml              # Städte für Kontext-Layer
+├── taeler.yaml               # Alle Täler: name, geschlecht, fluss, laenge_km, …
+├── talsysteme_baum.yaml      # Entwässerungshierarchie (Verschachtelung = mündet in)
 ├── {region}/
-│   ├── taeler.yaml           # name, geschlecht, geometrie_quelle
+│   ├── taeler.yaml           # Namensliste → referenziert content/taeler.yaml
 │   ├── seen.yaml             # name, geschlecht, lat, lon
 │   ├── gipfel.yaml           # name, geschlecht, lat, lon, hoehe, gebirgsgruppe
 │   ├── paesse.yaml           # name, geschlecht, lat, lon, hoehe, azimut, taeler

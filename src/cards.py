@@ -47,11 +47,62 @@ VALLEY_LINE_WIDTH = 6                  # Strichstärke Tallinie
 VALLEY_BUFFER_PX = 20                  # Puffer um Tallinie → Korridor-Umriss
 VALLEY_CLUSTER_THRESHOLD = 0.15        # max. Lücke (°) für räumliches Clustering
 VALLEY_DEDUP_RATIO = 0.8              # Überlappungs-Anteil für Duplikat-Erkennung
-ARROW_LENGTH = 60                      # Doppelpfeil Gesamtlänge
-ARROW_HEAD = 14                        # Pfeilspitzenlänge
-ARROW_WIDTH = 4                        # Schaftbreite
+ARROW_FONT = "arial.ttf"               # Font für Pass-Doppelpfeil (↔)
+ARROW_FONT_SIZE = 80                   # Schriftgröße Pass-Pfeil
+ARROW_OUTLINE_WIDTH = 3                # weiße Outline um Pass-Pfeil
+COLOR_ARROW_OUTLINE = (255, 255, 255, 255)  # weiß
 SYMBOL_SIZE = 10                       # Halbgröße der Punkt-Symbole
 COLOR_LAKE = (30, 100, 200, 255)       # blau für See-Symbol
+COLOR_VORFLUTER = (230, 140, 0, 200)   # orange für Vorfluter-Korridor
+VALLEY_LINE_WIDTH_MAIN = 8             # Strichstärke Haupttal (breiter)
+
+# ==============================================================
+# Talsysteme-Parser (Entwässerungsbaum)
+# ==============================================================
+
+_DRAINAGE_CACHE: dict[str, list[str]] | None = None
+
+
+def _load_drainage_tree() -> dict[str, list[str]]:
+    """Parst talsysteme_baum.yaml und gibt ein Dict {tal: [vorfluter1, vorfluter2, ...]} zurück.
+
+    Die Liste enthält die Kette flussabwärts bis zur Wurzel (Alpenrand).
+    Täler an der Wurzel haben eine leere Liste.
+    """
+    global _DRAINAGE_CACHE
+    if _DRAINAGE_CACHE is not None:
+        return _DRAINAGE_CACHE
+
+    path = CONTENT_DIR / "talsysteme_baum.yaml"
+    with open(path, encoding="utf-8") as f:
+        tree = yaml.safe_load(f)
+
+    result: dict[str, list[str]] = {}
+
+    def _walk(nodes: list, ancestors: list[str]) -> None:
+        for node in nodes:
+            if isinstance(node, str):
+                # Blattknoten
+                result[node] = list(ancestors)
+            elif isinstance(node, dict):
+                for parent, children in node.items():
+                    result[parent] = list(ancestors)
+                    if children:
+                        _walk(children, ancestors + [parent])
+
+    _walk(tree, [])
+    _DRAINAGE_CACHE = result
+    return result
+
+
+def get_drainage_chain(tal_name: str) -> list[str]:
+    """Gibt die Vorfluter-Kette eines Tals zurück (ohne das Tal selbst).
+
+    Reihenfolge: direkter Vorfluter → ... → Wurzeltal am Alpenrand.
+    Beispiel: Stubaital → ['Wipptal', 'Unterinntal', 'Inntal']
+    """
+    tree = _load_drainage_tree()
+    return list(reversed(tree.get(tal_name, [])))
 
 
 # ==============================================================
@@ -100,55 +151,54 @@ def _draw_mountain_symbol(
     draw.polygon([top, left, right], fill=color)
 
 
-def _draw_pass_symbol(
-    draw: ImageDraw.Draw, cx: float, cy: float,
-    size: int = SYMBOL_SIZE, color: tuple = COLOR_MARKER,
-) -> None:
-    """Zeichnet ein Pass-Symbol (V-Form / Sattel) im Ring-Zentrum."""
-    draw.line(
-        [(cx - size, cy - size * 0.6), (cx, cy + size * 0.3),
-         (cx + size, cy - size * 0.6)],
-        fill=color, width=max(1, size // 3),
-    )
-
-
 # ==============================================================
-# Doppelpfeil (Pässe, nur Rückseite)
+# Doppelpfeil (Pässe, nur Rückseite) — Unicode ↔
 # ==============================================================
 
-def draw_double_arrow(
-    draw: ImageDraw.Draw,
+def draw_pass_arrow(
+    img: Image.Image,
     cx: float, cy: float,
     azimuth_deg: float,
-    length: int = ARROW_LENGTH,
-    head: int = ARROW_HEAD,
-    width: int = ARROW_WIDTH,
     color: tuple = COLOR_MARKER,
+    font_name: str = ARROW_FONT,
+    font_size: int = ARROW_FONT_SIZE,
+    outline_width: int = ARROW_OUTLINE_WIDTH,
+    outline_color: tuple = COLOR_ARROW_OUTLINE,
 ) -> None:
-    """Doppelpfeil entlang einer Achse (Azimut in Grad, 0=N, 90=O)."""
-    # Azimut → mathematischer Winkel (0=Ost, gegen UZS)
-    angle = math.radians(90 - azimuth_deg)
-    half = length / 2
-    dx = math.cos(angle) * half
-    dy = -math.sin(angle) * half  # Y-Achse invertiert (Pixel)
+    """Rendert ↔ als roten Doppelpfeil mit weißem Rand, rotiert nach Azimut.
 
-    # Schaft
-    p1 = (cx - dx, cy + dy)
-    p2 = (cx + dx, cy - dy)
-    draw.line([p1, p2], fill=color, width=width)
+    Das Unicode-Zeichen wird auf ein temporäres Bild gerendert, rotiert
+    und auf das Ziel-Image gepastedt.
+    """
+    char = "↔"
+    try:
+        font = ImageFont.truetype(font_name, font_size)
+    except OSError:
+        font = ImageFont.load_default()
 
-    # Pfeilspitzen
-    for tip, base_dir in [(p2, -1), (p1, 1)]:
-        # base = Punkt am Schaftende, Spitze zeigt nach außen
-        bx = math.cos(angle) * head * base_dir
-        by = -math.sin(angle) * head * base_dir
+    bbox = font.getbbox(char)
+    tw = bbox[2] - bbox[0]
+    th = bbox[3] - bbox[1]
+    pad = outline_width * 2 + 4
+    tmp_size = max(tw, th) + pad * 2
 
-        # Seitenwinkel ±25°
-        for sign in (-1, 1):
-            perp = math.radians(90 - azimuth_deg + sign * 150)
-            sx = tip[0] + math.cos(perp) * head * 0.5
-            sy = tip[1] - math.sin(perp) * head * 0.5
-            draw.line([tip, (sx, sy)], fill=color, width=max(2, width - 1))
+    tmp = Image.new("RGBA", (tmp_size, tmp_size), (0, 0, 0, 0))
+    tmp_draw = ImageDraw.Draw(tmp)
+
+    tx = tmp_size // 2 - tw // 2 - bbox[0]
+    ty = tmp_size // 2 - th // 2 - bbox[1]
+    tmp_draw.text(
+        (tx, ty), char, fill=color, font=font,
+        stroke_width=outline_width, stroke_fill=outline_color,
+    )
+
+    # ↔ ist horizontal → bei Azimut 0 (N-S) um 90° drehen
+    rotation = -(azimuth_deg - 90)
+    rotated = tmp.rotate(rotation, resample=Image.BICUBIC, expand=False)
+
+    paste_x = int(cx - tmp_size // 2)
+    paste_y = int(cy - tmp_size // 2)
+    img.paste(rotated, (paste_x, paste_y), rotated)
 
 
 # ==============================================================
@@ -412,39 +462,13 @@ def _clean_valley_lines(
 # Kartentyp-Renderer
 # ==============================================================
 
-def render_tal_overlay(
-    region: Region, tal_name: str,
-) -> Image.Image | None:
-    """Tal-Overlay: gebufferte rote Umrisslinie entlang des Talverlaufs."""
-    from shapely.geometry import shape as shapely_shape, LineString as ShapelyLine
+def _draw_valley_corridor(
+    draw: ImageDraw.Draw, lines: list, bbox: BBox, w: int, h: int,
+    color: tuple, line_width: int,
+) -> None:
+    """Zeichnet gebufferte Tal-Korridore."""
+    from shapely.geometry import LineString as ShapelyLine
 
-    w, h = region.image_size()
-    bbox = region.bbox
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-
-    # Geometrie aus OSM-Extrakt laden
-    geojson = _load_valley_geojson(region.key, tal_name)
-    if not geojson:
-        logger.warning("Keine Geometrie für Tal '%s' in Region '%s'", tal_name, region.key)
-        return None
-
-    # Alle Linien sammeln
-    all_lines = []
-    for feature in geojson:
-        geom = shapely_shape(feature["geometry"])
-        if geom.geom_type == "LineString":
-            all_lines.append(geom)
-        elif geom.geom_type == "MultiLineString":
-            all_lines.extend(geom.geoms)
-
-    if not all_lines:
-        return None
-
-    # Bereinigung: Clustering, Deduplizierung, Snap+Merge
-    lines = _clean_valley_lines(all_lines)
-
-    # Geo-Linien → Pixel → buffern → Umriss des Korridors zeichnen
     for line in lines:
         px_coords = geo_coords_to_pixels(list(line.coords), bbox, w, h)
         if len(px_coords) < 2:
@@ -456,7 +480,47 @@ def render_tal_overlay(
         polys = [corridor] if corridor.geom_type == "Polygon" else list(corridor.geoms)
         for poly in polys:
             outline = list(poly.exterior.coords)
-            draw.line(outline, fill=COLOR_MARKER, width=VALLEY_LINE_WIDTH, joint="curve")
+            draw.line(outline, fill=color, width=line_width, joint="curve")
+
+
+def _load_and_clean_valley(region_key: str, tal_name: str) -> list | None:
+    """Lädt und bereinigt Tal-Geometrien. Gibt Liste von Shapely-Lines zurück."""
+    from shapely.geometry import shape as shapely_shape
+
+    geojson = _load_valley_geojson(region_key, tal_name)
+    if not geojson:
+        return None
+
+    all_lines = []
+    for feature in geojson:
+        geom = shapely_shape(feature["geometry"])
+        if geom.geom_type == "LineString":
+            all_lines.append(geom)
+        elif geom.geom_type == "MultiLineString":
+            all_lines.extend(geom.geoms)
+
+    if not all_lines:
+        return None
+
+    return _clean_valley_lines(all_lines)
+
+
+def render_tal_overlay(
+    region: Region, tal_name: str,
+) -> Image.Image | None:
+    """Tal-Overlay: gebufferte rote Umrisslinie entlang des Talverlaufs."""
+    w, h = region.image_size()
+    bbox = region.bbox
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    lines = _load_and_clean_valley(region.key, tal_name)
+    if not lines:
+        logger.warning("Keine Geometrie für Tal '%s' in Region '%s'", tal_name, region.key)
+        return None
+
+    _draw_valley_corridor(draw, lines, bbox, w, h,
+                          COLOR_MARKER, VALLEY_LINE_WIDTH_MAIN)
 
     return img
 
@@ -509,14 +573,11 @@ def render_gipfel_back_overlay(
 def render_pass_back_overlay(
     region: Region, lat: float, lon: float, azimut: float,
 ) -> Image.Image:
-    """Pass-Rückseite: Ring + Passsymbol + Doppelpfeil."""
+    """Pass-Rückseite: roter ↔-Doppelpfeil mit weißem Rand."""
     w, h = region.image_size()
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
     cx, cy = geo_to_pixel(lon, lat, region.bbox, w, h)
-    draw_ring(draw, cx, cy)
-    _draw_pass_symbol(draw, cx, cy)
-    draw_double_arrow(draw, cx, cy, azimut)
+    draw_pass_arrow(img, cx, cy, azimut)
     return img
 
 
@@ -640,7 +701,7 @@ def render_einzugsgebiet_overlay(
 _VALLEY_ALIASES: dict[str, list[str]] = {
     "inntal": ["oberinntal", "unterinntal"],
     "rheintal": ["alpenrheintal"],
-    "rhônetal": ["rhonetal", "vallée du rhône"],
+    "rhônetal": ["rhonetal", "vallée du rhône", "goms"],
     "murtal": [
         "oberes murtal", "oberstes murtal", "mittleres murtal",
     ],
@@ -648,10 +709,13 @@ _VALLEY_ALIASES: dict[str, list[str]] = {
     "mauriennetal": ["vallée de la maurienne"],
     "gailtal": ["tiroler gailtal", "unteres gailtal", "oberes gailtal"],
     "engadin": ["engiadina"],
-    "aostatal": ["valle d'aosta"],
     "susatal": ["val di susa"],
     "pustertal": ["hochpustertal - alta pusteria", "pustertal - val pusteria"],
     "vinschgau": ["vinschgau - val venosta"],
+    "misox": ["val mesolcina", "mesolcina"],
+    "maggiatal": ["valle maggia"],
+    "münstertal": ["val müstair"],
+    "gadertal": ["val badia"],
 }
 
 # Explizit ausgeschlossene OSM-Features (z.B. südfranzösisches Rhônetal).
@@ -663,6 +727,7 @@ _VALLEY_EXCLUDES: list[tuple[str, float]] = [
 # Täler, deren Geometrie aus Flussdaten statt natural=valley stammt.
 # Name (lowercase) → (Flussname in OSM, BBox [west,south,east,north] für Clip)
 _RIVER_VALLEYS: dict[str, tuple[str, tuple[float, float, float, float]]] = {
+    "aostatal": ("Dora Baltea", (6.9, 45.55, 7.85, 45.85)),
     "veltlintal": ("Adda", (9.3, 46.1, 10.42, 46.5)),
     "vorderrheintal": ("Vorderrhein", (8.6, 46.6, 9.45, 46.9)),
     "hinterrheintal": ("Hinterrhein", (9.0, 46.45, 9.5, 46.85)),
@@ -683,6 +748,23 @@ def _load_valley_geojson(region_key: str, valley_name: str) -> list[dict] | None
     search_lower = valley_name.lower()
     # Klammerzusatz entfernen: "Vorderrheintal (Surselva)" → "vorderrheintal"
     base_lower = search_lower.split("(")[0].strip()
+
+    # Fluss-basierte Täler haben Vorrang (z.B. Aostatal → Dora Baltea),
+    # da gleichnamige OSM-Valley-Features falsch verortet sein können.
+    river_info = _RIVER_VALLEYS.get(base_lower)
+    if river_info:
+        river_name, clip_bbox = river_info
+        from shapely.geometry import box as shapely_box
+        clip_box = shapely_box(*clip_bbox)
+        river_geojson = load_geojson(DATA_DIR / "osm" / "alpen_rivers.geojson")
+        if river_geojson:
+            for f in river_geojson["features"]:
+                if f.get("properties", {}).get("name", "") == river_name:
+                    geom = shape(f["geometry"])
+                    clipped = geom.intersection(clip_box)
+                    if not clipped.is_empty:
+                        return [{"geometry": clipped.__geo_interface__, "properties": f["properties"]}]
+
     aliases = {a for a in _VALLEY_ALIASES.get(search_lower, [])}
 
     for candidate in [
@@ -726,20 +808,5 @@ def _load_valley_geojson(region_key: str, valley_name: str) -> list[dict] | None
                 if not excluded:
                     filtered.append(f)
             return filtered or None
-
-    # Fallback: Flusslinie verwenden (z.B. Veltlintal → Adda)
-    river_info = _RIVER_VALLEYS.get(base_lower)
-    if river_info:
-        river_name, clip_bbox = river_info
-        from shapely.geometry import box as shapely_box
-        clip_box = shapely_box(*clip_bbox)
-        river_geojson = load_geojson(DATA_DIR / "osm" / "alpen_rivers.geojson")
-        if river_geojson:
-            for f in river_geojson["features"]:
-                if f.get("properties", {}).get("name", "") == river_name:
-                    geom = shape(f["geometry"])
-                    clipped = geom.intersection(clip_box)
-                    if not clipped.is_empty:
-                        return [{"geometry": clipped.__geo_interface__, "properties": f["properties"]}]
 
     return None
