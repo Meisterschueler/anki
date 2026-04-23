@@ -502,9 +502,11 @@ def _layer_fields(region: Region) -> list[str]:
 
 
 # Artikel und Pronomen nach Geschlecht
-_ARTIKEL = {"m": "der", "f": "die", "n": "das"}
-_PRONOMEN = {"m": "er", "f": "sie", "n": "es"}
-_POSSESSIV = {"m": "sein", "f": "ihr", "n": "sein"}
+_ARTIKEL = {"m": "der", "f": "die", "n": "das", "pl": "die"}
+_PRONOMEN = {"m": "er", "f": "sie", "n": "es", "pl": "sie"}
+_POSSESSIV = {"m": "sein", "f": "ihr", "n": "sein", "pl": "ihr"}
+_VERB_SEIN = {"m": "ist", "f": "ist", "n": "ist", "pl": "sind"}
+_VERB_GRENZEN = {"m": "grenzt", "f": "grenzt", "n": "grenzt", "pl": "grenzen"}
 
 
 def _load_taeler_for_region(region_key: str) -> list[dict]:
@@ -663,22 +665,49 @@ def build_gebirgsgruppen_notes(
     import json
     with open(geojson_path, encoding="utf-8") as f:
         geojson = json.load(f)
+
+    # YAML für Geschlecht laden
+    yaml_path = CONTENT_DIR / region.key / "gebirgsgruppen.yaml"
+    yaml_items = _load_yaml(yaml_path) if yaml_path.exists() else []
+    geschlecht_by_name: dict[str, str] = {
+        item["name"]: item.get("geschlecht", "f") for item in yaml_items
+    }
+    nachbarn_by_name: dict[str, list[str]] = {
+        item["name"]: item.get("nachbarn", []) for item in yaml_items
+    }
+
     layers = _layer_fields(region)
 
     notes = []
     for feature in geojson["features"]:
         name = feature["properties"]["name"]
         safe = _safe_filename(name)
-        overlay_front = _img_tag(f"{region.key}_gebirgsgruppe_{safe}_front.{IMG_EXT}")
-        overlay_back = _img_tag(f"{region.key}_gebirgsgruppe_{safe}_back.{IMG_EXT}")
+        overlay_file = _img_tag(f"{region.key}_gebirgsgruppe_{safe}.{IMG_EXT}")
+
+        g = geschlecht_by_name.get(name, "f")
+        art = _ARTIKEL.get(g, "die")
+        ist = _VERB_SEIN.get(g, "ist")
+        grenzt = _VERB_GRENZEN.get(g, "grenzt")
+        pron = _PRONOMEN.get(g, "sie")
+
+        nachbarn = nachbarn_by_name.get(name, [])
+        if nachbarn:
+            question = (
+                f"Wo {ist} {art} {name} und an welche "
+                f"Gebirgsgruppen {grenzt} {pron}?"
+            )
+        else:
+            question = f"Wo {ist} {art} {name}?"
+
+        extra = ", ".join(nachbarn) if nachbarn else ""
+
         notes.append(genanki.Note(
             model=model,
             fields=[
                 name,
-                overlay_front,
-                overlay_back,
-                "",
-                "Welche Gebirgsgruppe ist das?",
+                overlay_file,
+                extra,
+                question,
             ] + layers,
             guid=genanki.guid_for(f"gebirgsgruppe_{region.key}_{name}"),
             tags=[region.key, "gebirgsgruppen"],
@@ -805,7 +834,8 @@ def build_deck() -> Path:
                 model = _make_model_back_only(
                     "Tal", region_key, has_rot, has_eint,
                     "{{Question}}",
-                    '<div class="answer">{{Name}}</div>',
+                    '<div class="answer">{{Name}}</div>'
+                    '<div class="detail">{{Extra}}</div>',
                 )
                 notes = build_taeler_notes(region, model)
 
@@ -836,10 +866,11 @@ def build_deck() -> Path:
                 notes = build_paesse_notes(region, model)
 
             elif kartentyp == "gebirgsgruppen":
-                model = _make_model_two_overlays(
+                model = _make_model_back_only(
                     "Gebirgsgruppe", region_key, has_rot, has_eint,
                     "{{Question}}",
-                    '<div class="answer">{{Name}}</div>',
+                    '<div class="answer">{{Name}}</div>'
+                    '<div class="detail">{{Extra}}</div>',
                 )
                 notes = build_gebirgsgruppen_notes(region, model)
 

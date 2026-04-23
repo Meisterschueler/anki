@@ -16,136 +16,190 @@
   nr: "1"
   osm_relation_id: 2119132
   grossgliederung: "N"
+  geschlecht: "n"
+  nachbarn: ["Allgäuer Alpen", "Lechquellengebirge", "Rätikon"]
 
 - name: "Allgäuer Alpen"
   nr: "2"
   osm_relation_id: 2113378
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Ammergauer Alpen", "Bregenzerwaldgebirge", "Lechquellengebirge", "Lechtaler Alpen"]
 
 - name: "Lechquellengebirge"
   nr: "3a"
   osm_relation_id: 2128074
   grossgliederung: "N"
+  geschlecht: "n"
+  nachbarn: ["Allgäuer Alpen", "Bregenzerwaldgebirge", "Lechtaler Alpen", "Rätikon", "Verwall"]
 
 - name: "Lechtaler Alpen"
   nr: "3b"
   osm_relation_id: 2113700
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Allgäuer Alpen", "Ammergauer Alpen", "Lechquellengebirge", "Samnaungruppe", "Verwall", "Wettersteingebirge und Mieminger Kette", "Ötztaler Alpen"]
 
 - name: "Wettersteingebirge und Mieminger Kette"
   nr: "4"
   osm_relation_id: 2114091
   grossgliederung: "N"
+  geschlecht: "n"
+  nachbarn: ["Ammergauer Alpen", "Bayerische Voralpen", "Karwendel", "Lechtaler Alpen", "Stubaier Alpen", "Ötztaler Alpen"]
 
 - name: "Karwendel"
   nr: "5"
   osm_relation_id: 2114147
   grossgliederung: "N"
+  geschlecht: "n"
+  nachbarn: ["Bayerische Voralpen", "Brandenberger Alpen (Rofangebirge)", "Stubaier Alpen", "Tuxer Alpen", "Wettersteingebirge und Mieminger Kette"]
 
 - name: "Brandenberger Alpen (Rofangebirge)"
   nr: "6"
   osm_relation_id: 2115760
   grossgliederung: "N"
+  geschlecht: "n"
+  nachbarn: ["Bayerische Voralpen", "Kaisergebirge", "Karwendel", "Kitzbüheler Alpen", "Tuxer Alpen"]
 
 - name: "Ammergauer Alpen"
   nr: "7a"
   osm_relation_id: 2121864
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Allgäuer Alpen", "Bayerische Voralpen", "Lechtaler Alpen", "Wettersteingebirge und Mieminger Kette"]
 
 - name: "Bayerische Voralpen"
   nr: "7b"
   osm_relation_id: 2116473
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Ammergauer Alpen", "Brandenberger Alpen (Rofangebirge)", "Chiemgauer Alpen", "Kaisergebirge", "Karwendel", "Wettersteingebirge und Mieminger Kette"]
 
 - name: "Kaisergebirge"
   nr: "8"
   osm_relation_id: 2115422
   grossgliederung: "N"
+  geschlecht: "n"
+  nachbarn: ["Bayerische Voralpen", "Brandenberger Alpen (Rofangebirge)", "Chiemgauer Alpen", "Kitzbüheler Alpen", "Loferer und Leoganger Steinberge"]
 
 - name: "Loferer und Leoganger Steinberge"
   nr: "9"
   osm_relation_id: 2115878
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Berchtesgadener Alpen", "Chiemgauer Alpen", "Kaisergebirge", "Kitzbüheler Alpen", "Salzburger Schieferalpen"]
 
 - name: "Berchtesgadener Alpen"
   nr: "10"
   osm_relation_id: 2110285
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Chiemgauer Alpen", "Kitzbüheler Alpen", "Loferer und Leoganger Steinberge", "Salzburger Schieferalpen", "Salzkammergut-Berge", "Tennengebirge"]
 
 - name: "Chiemgauer Alpen"
   nr: "11"
   osm_relation_id: 2121875
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Bayerische Voralpen", "Berchtesgadener Alpen", "Kaisergebirge", "Loferer und Leoganger Steinberge"]
 
 - name: "Salzburger Schieferalpen"
   nr: "12"
   osm_relation_id: 2121939
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Ankogelgruppe", "Berchtesgadener Alpen", "Dachsteingebirge", "Glocknergruppe", "Goldberggruppe", "Kitzbüheler Alpen", "Loferer und Leoganger Steinberge", "Radstädter Tauern", "Schladminger Tauern", "Tennengebirge"]
 
 - name: "Tennengebirge"
   nr: "13"
   osm_relation_id: 2127254
   grossgliederung: "N"
+  geschlecht: "n"
+  nachbarn: ["Berchtesgadener Alpen", "Dachsteingebirge", "Salzburger Schieferalpen", "Salzkammergut-Berge"]
 
 - name: "Dachsteingebirge"
   nr: "14"
   osm_relation_id: 2133305
   grossgliederung: "N"
+  geschlecht: "n"
+  nachbarn: ["Rottenmanner und Wölzer Tauern", "Salzburger Schieferalpen", "Salzkammergut-Berge", "Schladminger Tauern", "Tennengebirge", "Totes Gebirge"]
 
 - name: "Totes Gebirge"
   nr: "15"
   osm_relation_id: 2133678
   grossgliederung: "N"
+  geschlecht: "n"
+  nachbarn: ["Dachsteingebirge", "Ennstaler Alpen", "Oberösterreichische Voralpen", "Rottenmanner und Wölzer Tauern", "Salzkammergut-Berge"]
 
 - name: "Ennstaler Alpen"
   nr: "16"
   osm_relation_id: 2184646
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Hochschwabgruppe", "Lavanttaler Alpen", "Oberösterreichische Voralpen", "Rottenmanner und Wölzer Tauern", "Seckauer Tauern", "Totes Gebirge", "Ybbstaler Alpen"]
 
 - name: "Salzkammergut-Berge"
   nr: "17a"
   osm_relation_id: 2247337
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Berchtesgadener Alpen", "Dachsteingebirge", "Oberösterreichische Voralpen", "Tennengebirge", "Totes Gebirge"]
 
 - name: "Oberösterreichische Voralpen"
   nr: "17b"
   osm_relation_id: 2247373
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Ennstaler Alpen", "Salzkammergut-Berge", "Totes Gebirge", "Ybbstaler Alpen"]
 
 - name: "Hochschwabgruppe"
   nr: "18"
   osm_relation_id: 2247474
   grossgliederung: "N"
+  geschlecht: "f"
+  nachbarn: ["Ennstaler Alpen", "Lavanttaler Alpen", "Mürzsteger Alpen", "Randgebirge östlich der Mur", "Ybbstaler Alpen"]
 
 - name: "Mürzsteger Alpen"
   nr: "19"
   osm_relation_id: 2247685
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Gutensteiner Alpen", "Hochschwabgruppe", "Randgebirge östlich der Mur", "Rax-Schneeberg-Gruppe", "Türnitzer Alpen", "Ybbstaler Alpen"]
 
 - name: "Rax-Schneeberg-Gruppe"
   nr: "20"
   osm_relation_id: 2450508
   grossgliederung: "N"
+  geschlecht: "f"
+  nachbarn: ["Gutensteiner Alpen", "Mürzsteger Alpen", "Randgebirge östlich der Mur"]
 
 - name: "Ybbstaler Alpen"
   nr: "21"
   osm_relation_id: 2247594
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Ennstaler Alpen", "Hochschwabgruppe", "Mürzsteger Alpen", "Oberösterreichische Voralpen", "Türnitzer Alpen"]
 
 - name: "Türnitzer Alpen"
   nr: "22"
   osm_relation_id: 2247622
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Gutensteiner Alpen", "Mürzsteger Alpen", "Wienerwald", "Ybbstaler Alpen"]
 
 - name: "Gutensteiner Alpen"
   nr: "23"
   osm_relation_id: 2450938
   grossgliederung: "N"
+  geschlecht: "pl"
+  nachbarn: ["Mürzsteger Alpen", "Randgebirge östlich der Mur", "Rax-Schneeberg-Gruppe", "Türnitzer Alpen", "Wienerwald"]
 
 - name: "Wienerwald"
   nr: "24"
   osm_relation_id: 2450802
   grossgliederung: "N"
+  geschlecht: "m"
+  nachbarn: ["Gutensteiner Alpen", "Türnitzer Alpen"]
 
 # =========================================================
 # Zentrale Ostalpen (27 Gruppen, Nr. 25–47)
@@ -155,136 +209,190 @@
   nr: "25"
   osm_relation_id: 2128682
   grossgliederung: "Z"
+  geschlecht: "n"
+  nachbarn: ["Bregenzerwaldgebirge", "Lechquellengebirge", "Plessur-Alpen", "Silvretta", "Verwall"]
 
 - name: "Silvretta"
   nr: "26"
   osm_relation_id: 2128866
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Albula-Alpen", "Plessur-Alpen", "Rätikon", "Samnaungruppe", "Sesvennagruppe", "Verwall"]
 
 - name: "Samnaungruppe"
   nr: "27"
   osm_relation_id: 2128904
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Lechtaler Alpen", "Sesvennagruppe", "Silvretta", "Verwall", "Ötztaler Alpen"]
 
 - name: "Verwall"
   nr: "28"
   osm_relation_id: 2128915
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Lechquellengebirge", "Lechtaler Alpen", "Rätikon", "Samnaungruppe", "Silvretta"]
 
 - name: "Sesvennagruppe"
   nr: "29"
   osm_relation_id: 2131534
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Albula-Alpen", "Livigno-Alpen", "Ortler-Alpen", "Samnaungruppe", "Silvretta", "Ötztaler Alpen"]
 
 - name: "Ötztaler Alpen"
   nr: "30"
   osm_relation_id: 2127947
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Lechtaler Alpen", "Ortler-Alpen", "Samnaungruppe", "Sarntaler Alpen", "Sesvennagruppe", "Stubaier Alpen", "Wettersteingebirge und Mieminger Kette"]
 
 - name: "Stubaier Alpen"
   nr: "31"
   osm_relation_id: 2127978
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Karwendel", "Sarntaler Alpen", "Tuxer Alpen", "Wettersteingebirge und Mieminger Kette", "Zillertaler Alpen", "Ötztaler Alpen"]
 
 - name: "Sarntaler Alpen"
   nr: "32"
   osm_relation_id: 2128006
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Dolomiten", "Fleimstaler Alpen", "Nonsberggruppe", "Ortler-Alpen", "Stubaier Alpen", "Zillertaler Alpen", "Ötztaler Alpen"]
 
 - name: "Tuxer Alpen"
   nr: "33"
   osm_relation_id: 2127994
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Brandenberger Alpen (Rofangebirge)", "Karwendel", "Kitzbüheler Alpen", "Stubaier Alpen", "Zillertaler Alpen"]
 
 - name: "Kitzbüheler Alpen"
   nr: "34"
   osm_relation_id: 2127484
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Berchtesgadener Alpen", "Brandenberger Alpen (Rofangebirge)", "Glocknergruppe", "Granatspitzgruppe", "Kaisergebirge", "Loferer und Leoganger Steinberge", "Salzburger Schieferalpen", "Tuxer Alpen", "Venedigergruppe", "Zillertaler Alpen"]
 
 - name: "Zillertaler Alpen"
   nr: "35"
   osm_relation_id: 2127524
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Dolomiten", "Kitzbüheler Alpen", "Rieserfernergruppe", "Sarntaler Alpen", "Stubaier Alpen", "Tuxer Alpen", "Venedigergruppe"]
 
 - name: "Venedigergruppe"
   nr: "36"
   osm_relation_id: 2129053
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Granatspitzgruppe", "Kitzbüheler Alpen", "Rieserfernergruppe", "Villgratner Berge", "Zillertaler Alpen"]
 
 - name: "Rieserfernergruppe"
   nr: "37"
   osm_relation_id: 2129138
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Dolomiten", "Venedigergruppe", "Villgratner Berge", "Zillertaler Alpen"]
 
 - name: "Villgratner Berge"
   nr: "38"
   osm_relation_id: 2129147
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Dolomiten", "Gailtaler Alpen", "Granatspitzgruppe", "Karnischer Hauptkamm", "Rieserfernergruppe", "Schobergruppe", "Venedigergruppe"]
 
 - name: "Granatspitzgruppe"
   nr: "39"
   osm_relation_id: 2129171
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Glocknergruppe", "Kitzbüheler Alpen", "Schobergruppe", "Venedigergruppe", "Villgratner Berge"]
 
 - name: "Glocknergruppe"
   nr: "40"
   osm_relation_id: 2129185
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Goldberggruppe", "Granatspitzgruppe", "Kitzbüheler Alpen", "Salzburger Schieferalpen", "Schobergruppe"]
 
 - name: "Schobergruppe"
   nr: "41"
   osm_relation_id: 2129328
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Gailtaler Alpen", "Glocknergruppe", "Goldberggruppe", "Granatspitzgruppe", "Kreuzeckgruppe", "Villgratner Berge"]
 
 - name: "Goldberggruppe"
   nr: "42"
   osm_relation_id: 2129451
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Ankogelgruppe", "Glocknergruppe", "Kreuzeckgruppe", "Salzburger Schieferalpen", "Schobergruppe"]
 
 - name: "Kreuzeckgruppe"
   nr: "43"
   osm_relation_id: 2129513
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Ankogelgruppe", "Gailtaler Alpen", "Goldberggruppe", "Schobergruppe"]
 
 - name: "Ankogelgruppe"
   nr: "44"
   osm_relation_id: 2129638
   grossgliederung: "Z"
+  geschlecht: "f"
+  nachbarn: ["Gailtaler Alpen", "Goldberggruppe", "Gurktaler Alpen", "Kreuzeckgruppe", "Radstädter Tauern", "Salzburger Schieferalpen"]
 
 - name: "Radstädter Tauern"
   nr: "45a"
   osm_relation_id: 2131475
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Ankogelgruppe", "Gurktaler Alpen", "Salzburger Schieferalpen", "Schladminger Tauern"]
 
 - name: "Schladminger Tauern"
   nr: "45b"
   osm_relation_id: 2139207
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Dachsteingebirge", "Gurktaler Alpen", "Radstädter Tauern", "Rottenmanner und Wölzer Tauern", "Salzburger Schieferalpen"]
 
 - name: "Rottenmanner und Wölzer Tauern"
   nr: "45c"
   osm_relation_id: 2139250
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Dachsteingebirge", "Ennstaler Alpen", "Gurktaler Alpen", "Lavanttaler Alpen", "Schladminger Tauern", "Seckauer Tauern", "Totes Gebirge"]
 
 - name: "Seckauer Tauern"
   nr: "45d"
   osm_relation_id: 2139274
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Ennstaler Alpen", "Lavanttaler Alpen", "Rottenmanner und Wölzer Tauern"]
 
 - name: "Gurktaler Alpen"
   nr: "46a"
   osm_relation_id: 2174087
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Ankogelgruppe", "Gailtaler Alpen", "Karawanken und Bachergebirge", "Lavanttaler Alpen", "Radstädter Tauern", "Rottenmanner und Wölzer Tauern", "Schladminger Tauern"]
 
 - name: "Lavanttaler Alpen"
   nr: "46b"
   osm_relation_id: 2451118
   grossgliederung: "Z"
+  geschlecht: "pl"
+  nachbarn: ["Ennstaler Alpen", "Gurktaler Alpen", "Hochschwabgruppe", "Karawanken und Bachergebirge", "Randgebirge östlich der Mur", "Rottenmanner und Wölzer Tauern", "Seckauer Tauern"]
 
 - name: "Randgebirge östlich der Mur"
   nr: "47"
   osm_relation_id: 2451058
   grossgliederung: "Z"
+  geschlecht: "n"
+  nachbarn: ["Gutensteiner Alpen", "Hochschwabgruppe", "Lavanttaler Alpen", "Mürzsteger Alpen", "Rax-Schneeberg-Gruppe"]
 
 # =========================================================
 # Südliche Ostalpen (15 Gruppen, Nr. 48–60)
@@ -294,76 +402,106 @@
   nr: "48a"
   osm_relation_id: 2139363
   grossgliederung: "S"
+  geschlecht: "pl"
+  nachbarn: ["Adamello-Presanella-Alpen", "Brentagruppe", "Livigno-Alpen", "Nonsberggruppe", "Sarntaler Alpen", "Sesvennagruppe", "Sobretta-Gavia-Gruppe", "Ötztaler Alpen"]
 
 - name: "Sobretta-Gavia-Gruppe"
   nr: "48b"
   osm_relation_id: 2506610
   grossgliederung: "S"
+  geschlecht: "f"
+  nachbarn: ["Adamello-Presanella-Alpen", "Bergamasker Alpen", "Bernina-Alpen", "Livigno-Alpen", "Ortler-Alpen"]
 
 - name: "Nonsberggruppe"
   nr: "48c"
   osm_relation_id: 2171176
   grossgliederung: "S"
+  geschlecht: "f"
+  nachbarn: ["Brentagruppe", "Fleimstaler Alpen", "Ortler-Alpen", "Sarntaler Alpen"]
 
 - name: "Adamello-Presanella-Alpen"
   nr: "49"
   osm_relation_id: 2507329
   grossgliederung: "S"
+  geschlecht: "pl"
+  nachbarn: ["Bergamasker Alpen", "Brentagruppe", "Gardaseeberge", "Ortler-Alpen", "Sobretta-Gavia-Gruppe"]
 
 - name: "Gardaseeberge"
   nr: "50"
   osm_relation_id: 2509205
   grossgliederung: "S"
+  geschlecht: "pl"
+  nachbarn: ["Adamello-Presanella-Alpen", "Bergamasker Alpen", "Brentagruppe", "Fleimstaler Alpen", "Vizentiner Alpen"]
 
 - name: "Brentagruppe"
   nr: "51"
   osm_relation_id: 2141596
   grossgliederung: "S"
+  geschlecht: "f"
+  nachbarn: ["Adamello-Presanella-Alpen", "Fleimstaler Alpen", "Gardaseeberge", "Nonsberggruppe", "Ortler-Alpen"]
 
 - name: "Dolomiten"
   nr: "52"
   osm_relation_id: 2139488
   grossgliederung: "S"
+  geschlecht: "pl"
+  nachbarn: ["Fleimstaler Alpen", "Karnischer Hauptkamm", "Rieserfernergruppe", "Sarntaler Alpen", "Südliche Karnische Alpen", "Villgratner Berge", "Vizentiner Alpen", "Zillertaler Alpen"]
 
 - name: "Fleimstaler Alpen"
   nr: "53"
   osm_relation_id: 2170204
   grossgliederung: "S"
+  geschlecht: "pl"
+  nachbarn: ["Brentagruppe", "Dolomiten", "Gardaseeberge", "Nonsberggruppe", "Sarntaler Alpen", "Vizentiner Alpen"]
 
 - name: "Vizentiner Alpen"
   nr: "54"
   osm_relation_id: 2513045
   grossgliederung: "S"
+  geschlecht: "pl"
+  nachbarn: ["Dolomiten", "Fleimstaler Alpen", "Gardaseeberge"]
 
 - name: "Gailtaler Alpen"
   nr: "56"
   osm_relation_id: 2170766
   grossgliederung: "S"
+  geschlecht: "pl"
+  nachbarn: ["Ankogelgruppe", "Gurktaler Alpen", "Karawanken und Bachergebirge", "Karnischer Hauptkamm", "Kreuzeckgruppe", "Schobergruppe", "Villgratner Berge"]
 
 - name: "Karnischer Hauptkamm"
   nr: "57a"
   osm_relation_id: 2170777
   grossgliederung: "S"
+  geschlecht: "m"
+  nachbarn: ["Dolomiten", "Gailtaler Alpen", "Julische Alpen", "Karawanken und Bachergebirge", "Südliche Karnische Alpen", "Villgratner Berge"]
 
 - name: "Südliche Karnische Alpen"
   nr: "57b"
   osm_relation_id: 2171020
   grossgliederung: "S"
+  geschlecht: "pl"
+  nachbarn: ["Dolomiten", "Julische Alpen", "Karnischer Hauptkamm"]
 
 - name: "Julische Alpen"
   nr: "58"
   osm_relation_id: 2174015
   grossgliederung: "S"
+  geschlecht: "pl"
+  nachbarn: ["Karawanken und Bachergebirge", "Karnischer Hauptkamm", "Südliche Karnische Alpen"]
 
 - name: "Karawanken und Bachergebirge"
   nr: "59"
   osm_relation_id: 2515928
   grossgliederung: "S"
+  geschlecht: "pl"
+  nachbarn: ["Gailtaler Alpen", "Gurktaler Alpen", "Julische Alpen", "Karnischer Hauptkamm", "Lavanttaler Alpen", "Steiner Alpen"]
 
 - name: "Steiner Alpen"
   nr: "60"
   osm_relation_id: 2513971
   grossgliederung: "S"
+  geschlecht: "pl"
+  nachbarn: ["Karawanken und Bachergebirge"]
 
 # =========================================================
 # Westliche Ostalpen (6 Gruppen, Nr. 63–68)
@@ -373,28 +511,40 @@
   nr: "63"
   osm_relation_id: 2505682
   grossgliederung: "W"
+  geschlecht: "pl"
+  nachbarn: ["Albula-Alpen", "Plattagruppe", "Rätikon", "Silvretta"]
 
 - name: "Plattagruppe"
   nr: "64"
   osm_relation_id: 2505756
   grossgliederung: "W"
+  geschlecht: "f"
+  nachbarn: ["Albula-Alpen", "Bernina-Alpen", "Plessur-Alpen"]
 
 - name: "Albula-Alpen"
   nr: "65"
   osm_relation_id: 2505790
   grossgliederung: "W"
+  geschlecht: "pl"
+  nachbarn: ["Bernina-Alpen", "Livigno-Alpen", "Plattagruppe", "Plessur-Alpen", "Sesvennagruppe", "Silvretta"]
 
 - name: "Bernina-Alpen"
   nr: "66"
   osm_relation_id: 2506037
   grossgliederung: "W"
+  geschlecht: "pl"
+  nachbarn: ["Albula-Alpen", "Bergamasker Alpen", "Livigno-Alpen", "Plattagruppe", "Sobretta-Gavia-Gruppe"]
 
 - name: "Livigno-Alpen"
   nr: "67"
   osm_relation_id: 2506103
   grossgliederung: "W"
+  geschlecht: "pl"
+  nachbarn: ["Albula-Alpen", "Bernina-Alpen", "Ortler-Alpen", "Sesvennagruppe", "Sobretta-Gavia-Gruppe"]
 
 - name: "Bergamasker Alpen"
   nr: "68"
   osm_relation_id: 2506537
   grossgliederung: "W"
+  geschlecht: "pl"
+  nachbarn: ["Adamello-Presanella-Alpen", "Bernina-Alpen", "Gardaseeberge", "Sobretta-Gavia-Gruppe"]

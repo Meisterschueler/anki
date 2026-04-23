@@ -9,7 +9,7 @@ from shapely.geometry import Polygon as ShapelyPolygon
 from src.regions import BBox, Region
 from src.cards import (
     draw_ring,
-    draw_pass_arrow,
+    draw_pass_symbol,
     compute_question_marks,
     draw_question_marks,
     render_punkt_overlay,
@@ -63,13 +63,13 @@ class TestDrawRing:
 
 
 # ==============================================================
-# Doppelpfeil (Unicode ↔)
+# Pass-Symbol ][
 # ==============================================================
 
-class TestPassArrow:
+class TestPassSymbol:
     def test_draws_pixels(self):
         img = Image.new("RGBA", (200, 200), (0, 0, 0, 0))
-        draw_pass_arrow(img, 100, 100, azimuth_deg=0)
+        draw_pass_symbol(img, 100, 100, azimuth_deg=0)
         alpha = np.array(img)[:, :, 3]
         assert alpha.sum() > 0
 
@@ -77,7 +77,7 @@ class TestPassArrow:
         images = []
         for az in [0, 90, 45]:
             img = Image.new("RGBA", (200, 200), (0, 0, 0, 0))
-            draw_pass_arrow(img, 100, 100, azimuth_deg=az)
+            draw_pass_symbol(img, 100, 100, azimuth_deg=az)
             images.append(np.array(img))
         # 0° und 90° sollen sich unterscheiden
         assert not np.array_equal(images[0], images[1])

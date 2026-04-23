@@ -4,7 +4,7 @@ Rendert die Markierungen für jeden Kartentyp als transparentes RGBA-Overlay:
 
 - Täler: rote Umrisslinie (gebufferter Korridor)
 - Seen/Gipfel: roter Ring
-- Pässe: roter Ring (Vorderseite) + Doppelpfeil (Rückseite)
+- Pässe: roter Ring (Vorderseite) + ][‑Symbol (Rückseite)
 - Gebirgsgruppen: Fragezeichen (VS) / Polygon (RS)
 - Einzugsgebiete, Großgliederung: rotes Polygon (nur RS)
 """
@@ -21,6 +21,7 @@ from shapely.geometry import Polygon as ShapelyPolygon, MultiPolygon, shape
 from shapely import maximum_inscribed_circle
 
 from src.layers import (
+    abbreviate,
     geo_to_pixel,
     geo_coords_to_pixels,
     load_geojson,
@@ -38,19 +39,22 @@ logger = logging.getLogger(__name__)
 COLOR_MARKER = (204, 0, 0, 255)       # #cc0000, wie altes Projekt
 COLOR_MARKER_FILL = (204, 0, 0, 0)    # transparent (nur Outline)
 COLOR_POLY = (204, 0, 0, 140)         # rotes Polygon (halbtransparent)
+COLOR_NEIGHBOR = (0, 40, 160, 255)    # dunkelblau für Nachbar-Gebirgsgruppen
 COLOR_RIVER_OVERLAY = (30, 100, 200, 255)  # blau für Flusslinie im Overlay
 RIVER_OVERLAY_WIDTH = 8                # Flusslinie im Einzugsgebiet-Overlay
-EINZUG_OUTLINE_WIDTH = 3               # Umriss Einzugsgebiet
+EINZUG_OUTLINE_WIDTH = 6               # Umriss Einzugsgebiet
 RING_RADIUS = 18                       # äußerer Radius des Rings
-RING_WIDTH = 4                         # Strichstärke Ring
+RING_WIDTH = 6                         # Strichstärke Ring
 VALLEY_LINE_WIDTH = 6                  # Strichstärke Tallinie
 VALLEY_BUFFER_PX = 20                  # Puffer um Tallinie → Korridor-Umriss
 VALLEY_CLUSTER_THRESHOLD = 0.15        # max. Lücke (°) für räumliches Clustering
 VALLEY_DEDUP_RATIO = 0.8              # Überlappungs-Anteil für Duplikat-Erkennung
-ARROW_FONT = "arial.ttf"               # Font für Pass-Doppelpfeil (↔)
-ARROW_FONT_SIZE = 80                   # Schriftgröße Pass-Pfeil
-ARROW_OUTLINE_WIDTH = 3                # weiße Outline um Pass-Pfeil
-COLOR_ARROW_OUTLINE = (255, 255, 255, 255)  # weiß
+PASS_SYMBOL_SIZE = 80                  # Gesamthöhe des ][‑Pass-Symbols
+PASS_STROKE_WIDTH = 7                  # Strichstärke Pass-Symbol
+PASS_OUTLINE_WIDTH = 5                 # weiße Outline um Pass-Symbol
+PASS_OUTLINE_EXTRA = 6                 # Outline-Aufschlag (Breite)
+PASS_SERIF_LEN = 14                    # Länge der Serifen
+PASS_GAP = 8                           # Abstand ][
 SYMBOL_SIZE = 10                       # Halbgröße der Punkt-Symbole
 COLOR_LAKE = (30, 100, 200, 255)       # blau für See-Symbol
 COLOR_VORFLUTER = (230, 140, 0, 200)   # orange für Vorfluter-Korridor
@@ -152,48 +156,48 @@ def _draw_mountain_symbol(
 
 
 # ==============================================================
-# Doppelpfeil (Pässe, nur Rückseite) — Unicode ↔
+# Pass-Symbol ][ (Rückseite)
 # ==============================================================
 
-def draw_pass_arrow(
+def draw_pass_symbol(
     img: Image.Image,
     cx: float, cy: float,
     azimuth_deg: float,
     color: tuple = COLOR_MARKER,
-    font_name: str = ARROW_FONT,
-    font_size: int = ARROW_FONT_SIZE,
-    outline_width: int = ARROW_OUTLINE_WIDTH,
-    outline_color: tuple = COLOR_ARROW_OUTLINE,
+    outline_color: tuple = (255, 255, 255, 255),
+    size: int = PASS_SYMBOL_SIZE,
+    stroke: int = PASS_STROKE_WIDTH,
+    outline: int = PASS_OUTLINE_WIDTH,
+    outline_extra: int = PASS_OUTLINE_EXTRA,
+    serif_len: int = PASS_SERIF_LEN,
+    gap: int = PASS_GAP,
 ) -> None:
-    """Rendert ↔ als roten Doppelpfeil mit weißem Rand, rotiert nach Azimut.
+    """Rendert ein ][‑Pass-Symbol (eckige Klammern), rotiert nach Azimut.
 
-    Das Unicode-Zeichen wird auf ein temporäres Bild gerendert, rotiert
-    und auf das Ziel-Image gepastedt.
+    Das Symbol wird auf ein temporäres Bild gezeichnet, rotiert und
+    auf das Ziel-Image gepastedt.
     """
-    char = "↔"
-    try:
-        font = ImageFont.truetype(font_name, font_size)
-    except OSError:
-        font = ImageFont.load_default()
-
-    bbox = font.getbbox(char)
-    tw = bbox[2] - bbox[0]
-    th = bbox[3] - bbox[1]
-    pad = outline_width * 2 + 4
-    tmp_size = max(tw, th) + pad * 2
-
+    pad = 20
+    tmp_size = size + pad * 2
     tmp = Image.new("RGBA", (tmp_size, tmp_size), (0, 0, 0, 0))
-    tmp_draw = ImageDraw.Draw(tmp)
+    draw = ImageDraw.Draw(tmp)
 
-    tx = tmp_size // 2 - tw // 2 - bbox[0]
-    ty = tmp_size // 2 - th // 2 - bbox[1]
-    tmp_draw.text(
-        (tx, ty), char, fill=color, font=font,
-        stroke_width=outline_width, stroke_fill=outline_color,
-    )
+    mid = tmp_size // 2
+    half = size // 2
 
-    # ↔ ist horizontal → bei Azimut 0 (N-S) um 90° drehen
-    rotation = -(azimuth_deg - 90)
+    # Erst weiße Outline (dicker), dann rotes Symbol drüber
+    for fc, lw in [(outline_color, stroke + outline_extra), (color, stroke)]:
+        # Linke Klammer ]
+        draw.line([(mid - gap, mid - half), (mid - gap, mid + half)], fill=fc, width=lw)
+        draw.line([(mid - gap - serif_len, mid - half), (mid - gap, mid - half)], fill=fc, width=lw)
+        draw.line([(mid - gap - serif_len, mid + half), (mid - gap, mid + half)], fill=fc, width=lw)
+        # Rechte Klammer [
+        draw.line([(mid + gap, mid - half), (mid + gap, mid + half)], fill=fc, width=lw)
+        draw.line([(mid + gap + serif_len, mid - half), (mid + gap, mid - half)], fill=fc, width=lw)
+        draw.line([(mid + gap + serif_len, mid + half), (mid + gap, mid + half)], fill=fc, width=lw)
+
+    # Rotation: Symbol ist vertikal → bei Azimut 0 (N-S) keine Drehung
+    rotation = -azimuth_deg
     rotated = tmp.rotate(rotation, resample=Image.BICUBIC, expand=False)
 
     paste_x = int(cx - tmp_size // 2)
@@ -573,11 +577,11 @@ def render_gipfel_back_overlay(
 def render_pass_back_overlay(
     region: Region, lat: float, lon: float, azimut: float,
 ) -> Image.Image:
-    """Pass-Rückseite: roter ↔-Doppelpfeil mit weißem Rand."""
+    """Pass-Rückseite: rotes ][‑Symbol mit weißem Rand."""
     w, h = region.image_size()
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     cx, cy = geo_to_pixel(lon, lat, region.bbox, w, h)
-    draw_pass_arrow(img, cx, cy, azimut)
+    draw_pass_symbol(img, cx, cy, azimut)
     return img
 
 
@@ -620,14 +624,52 @@ def render_gebirgsgruppe_front(
 
 def render_gebirgsgruppe_back(
     region: Region, polygon_geojson: dict,
+    neighbor_features: list[dict] | None = None,
 ) -> Image.Image | None:
-    """Gebirgsgruppen-Rückseite: roter Umriss (ohne Füllung)."""
+    """Gebirgsgruppen-Rückseite: roter Umriss + blaue Nachbarn mit Labels."""
     w, h = region.image_size()
     bbox = region.bbox
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
+    # Nachbar-Gebirgsgruppen: halbtransparente Füllung + Umriss + Label
+    if neighbor_features:
+        try:
+            label_font = ImageFont.truetype("arial.ttf", 42)
+        except OSError:
+            label_font = ImageFont.load_default()
+
+        neighbor_fill = (COLOR_NEIGHBOR[0], COLOR_NEIGHBOR[1], COLOR_NEIGHBOR[2], 50)
+        for feat in neighbor_features:
+            geom_n = feat.get("geometry", feat)
+            draw_polygon_pil(draw, geom_n, bbox, w, h, fill=neighbor_fill, outline=None)
+            _draw_polygon_outline(draw, geom_n, bbox, w, h, COLOR_NEIGHBOR, RING_WIDTH)
+
+            # Label an Centroid / representative_point
+            shp = shape(geom_n)
+            pt = shp.centroid
+            if not shp.contains(pt):
+                pt = shp.representative_point()
+            px, py = geo_to_pixel(pt.x, pt.y, bbox, w, h)
+
+            # Nur Label zeichnen wenn innerhalb des Bildes
+            if 0 <= px <= w and 0 <= py <= h:
+                name_n = feat.get("properties", {}).get("name", "")
+                abbr = abbreviate(name_n)
+                text_bb = draw.textbbox((0, 0), abbr, font=label_font)
+                tw = text_bb[2] - text_bb[0]
+                th = text_bb[3] - text_bb[1]
+                draw.text(
+                    (px - tw / 2, py - th / 2),
+                    abbr,
+                    fill=(255, 255, 255, 255),
+                    font=label_font,
+                )
+
+    # Ziel-Gebirgsgruppe: halbtransparente rote Füllung + Umriss
     geom = polygon_geojson.get("geometry", polygon_geojson)
+    target_fill = (COLOR_MARKER[0], COLOR_MARKER[1], COLOR_MARKER[2], 45)
+    draw_polygon_pil(draw, geom, bbox, w, h, fill=target_fill, outline=None)
     _draw_polygon_outline(draw, geom, bbox, w, h, COLOR_MARKER, RING_WIDTH)
 
     return img

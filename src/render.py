@@ -10,8 +10,10 @@ Dateinamen beginnen mit dem Region-Key als Präfix, damit es im
 Anki-Mediaordner keine Namenskollisionen gibt.
 
 Usage:
-    python -m src.render              # alle Regionen
-    python -m src.render ostalpen     # nur Ostalpen
+    python -m src.render                          # alle Regionen
+    python -m src.render ostalpen                 # nur Ostalpen
+    python -m src.render --clean taeler           # Tal-Bilder löschen + neu rendern
+    python -m src.render --clean gebirgsgruppen ostalpen  # nur Ostalpen
 """
 
 import argparse
@@ -29,7 +31,6 @@ from src.cards import (
     render_see_back_overlay,
     render_gipfel_back_overlay,
     render_pass_back_overlay,
-    render_gebirgsgruppe_front,
     render_gebirgsgruppe_back,
     render_einzugsgebiet_overlay,
     render_polygon_overlay,
@@ -282,7 +283,7 @@ def _render_paesse(region: Region, out_dir: Path, prefix: str) -> None:
 def _render_gebirgsgruppen(
     region: Region, out_dir: Path, prefix: str,
 ) -> None:
-    """Rendert Gebirgsgruppen-Overlays (Fragezeichen VS, Polygon RS)."""
+    """Rendert Gebirgsgruppen-Overlays (nur RS: roter Umriss + grüne Nachbarn)."""
     if not region.einteilung:
         logger.warning("Keine Einteilung für %s — Gebirgsgruppen übersprungen", region.key)
         return
@@ -293,25 +294,36 @@ def _render_gebirgsgruppen(
     with open(geojson_path, encoding="utf-8") as f:
         geojson = json.load(f)
 
+    # Feature-Lookup für Nachbar-Suche
+    feat_by_name: dict[str, dict] = {
+        feat["properties"]["name"]: feat for feat in geojson["features"]
+    }
+
+    # Nachbarn aus YAML laden
+    yaml_path = CONTENT_DIR / region.key / "gebirgsgruppen.yaml"
+    yaml_items = _load_yaml(yaml_path) if yaml_path.exists() else []
+    nachbarn_by_name: dict[str, list[str]] = {
+        item["name"]: item.get("nachbarn", []) for item in yaml_items
+    }
+
     for feature in geojson["features"]:
         name = feature["properties"]["name"]
         safe = _safe_filename(name)
 
-        front_path = out_dir / f"{prefix}_gebirgsgruppe_{safe}_front.{IMG_EXT}"
-        if not front_path.exists():
-            img = render_gebirgsgruppe_front(region, feature)
-            if img:
-                save_image(img, front_path)
-            else:
-                logger.warning("Kein Front-Overlay für Gebirgsgruppe '%s'", name)
-
-        back_path = out_dir / f"{prefix}_gebirgsgruppe_{safe}_back.{IMG_EXT}"
+        back_path = out_dir / f"{prefix}_gebirgsgruppe_{safe}.{IMG_EXT}"
         if not back_path.exists():
-            img = render_gebirgsgruppe_back(region, feature)
+            # Nachbar-Features zusammensuchen
+            neighbor_names = nachbarn_by_name.get(name, [])
+            neighbor_features = [
+                feat_by_name[n] for n in neighbor_names if n in feat_by_name
+            ]
+            img = render_gebirgsgruppe_back(
+                region, feature, neighbor_features=neighbor_features,
+            )
             if img:
                 save_image(img, back_path)
             else:
-                logger.warning("Kein Back-Overlay für Gebirgsgruppe '%s'", name)
+                logger.warning("Kein Overlay für Gebirgsgruppe '%s'", name)
 
 
 def _render_einzugsgebiete(
@@ -659,11 +671,54 @@ def _render_grossgliederung(
                 logger.warning("Kein Overlay für Grossgliederung '%s'", name)
 
 
+# Mapping Kartentyp → Dateinamens-Glob (Singular-Präfix in Dateinamen)
+_CLEAN_GLOBS: dict[str, str] = {
+    "taeler":          "*_tal_*",
+    "seen":            "*_see_*",
+    "gipfel":          "*_gipfel_*",
+    "paesse":          "*_pass_*",
+    "gebirgsgruppen":  "*_gebirgsgruppe_*",
+    "einzugsgebiete":  "*_einzugsgebiet_*",
+    "grossgliederung": "*_grossgliederung_*",
+    "basemap":         "*_basemap*",
+    "kontext":         "*_kontext.*",
+    "einteilung":      "*_einteilung.*",
+}
+
+
+def _clean_kartentypen(typen: list[str], regions: list[str]) -> None:
+    """Löscht generierte Bilder für die angegebenen Kartentypen."""
+    for typ in typen:
+        if typ not in _CLEAN_GLOBS:
+            logger.error(
+                "Unbekannter Kartentyp: %s (gültig: %s)",
+                typ, ", ".join(sorted(_CLEAN_GLOBS)),
+            )
+            continue
+        pattern = _CLEAN_GLOBS[typ]
+        for region_key in regions:
+            img_dir = OUTPUT_DIR / "images" / region_key
+            if not img_dir.exists():
+                continue
+            deleted = 0
+            for f in img_dir.glob(pattern):
+                f.unlink()
+                deleted += 1
+            if deleted:
+                logger.info("%d %s-Bilder gelöscht in %s", deleted, typ, region_key)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Bilder generieren (Stufe 2).")
     parser.add_argument(
         "regions", nargs="*",
         help="Region(en) rendern (leer = alle)",
+    )
+    parser.add_argument(
+        "--clean", nargs="+", metavar="TYP",
+        help="Generierte Bilder für diese Kartentypen löschen vor dem Rendern. "
+             "Gültige Typen: taeler, seen, gipfel, paesse, gebirgsgruppen, "
+             "einzugsgebiete, grossgliederung, basemap, kontext, einteilung",
     )
     args = parser.parse_args()
 
@@ -672,6 +727,10 @@ def main() -> None:
     all_regions = load_regions()
 
     targets = args.regions if args.regions else list(all_regions.keys())
+
+    if args.clean:
+        _clean_kartentypen(args.clean, targets)
+
     for key in targets:
         if key not in all_regions:
             logger.error("Unbekannte Region: %s (verfügbar: %s)", key, ", ".join(all_regions))

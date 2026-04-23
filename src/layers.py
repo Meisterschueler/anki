@@ -275,7 +275,7 @@ def load_geojson(path: Path) -> dict | None:
 # 13 Stützstellen, lineare Interpolation.  Bewährt in der Segelflug-
 # Navigation: mintgrün (Täler) → gelb → braun → lavendel/blau (Gipfel).
 # Jeder Eintrag: (max_höhe_m, (R, G, B))
-HYPSOMETRIC_PALETTE = [
+_PALETTE_XCSOAR = [
     (0,    (0x70, 0xc0, 0xa7)),  # Mintgrün (Tiefland)
     (500,  (0xca, 0xe7, 0xb9)),  # helles Grün
     (1000, (0xf4, 0xea, 0xaf)),  # Gelb
@@ -290,6 +290,51 @@ HYPSOMETRIC_PALETTE = [
     (6000, (0xb7, 0xb9, 0xff)),  # Plateau
     (7000, (0xb7, 0xb9, 0xff)),  # Plateau
 ]
+
+# Extrahiert aus WeGlide/glidercheck.com Terrain-Tiles (April 2026).
+# 100m-Auflösung, gefiltert auf beleuchtete NW-Hänge + Flachstellen.
+# Quelle: _extract_palette.py → maptiles.glidercheck.com/hypsometric/
+_PALETTE_WEGLIDE = [
+    (0,    (0xd3, 0xdd, 0xa1)),  # Olivgrün (Tiefland)
+    (300,  (0xd3, 0xdd, 0xa1)),
+    (400,  (0xe1, 0xeb, 0xac)),
+    (500,  (0xec, 0xee, 0xad)),
+    (600,  (0xef, 0xe7, 0xa9)),
+    (700,  (0xef, 0xe4, 0xa4)),
+    (800,  (0xf2, 0xe3, 0xa1)),
+    (900,  (0xed, 0xda, 0x98)),
+    (1000, (0xf3, 0xd9, 0x96)),
+    (1100, (0xf2, 0xd7, 0x95)),
+    (1200, (0xef, 0xd3, 0x95)),
+    (1300, (0xef, 0xd2, 0x97)),
+    (1400, (0xea, 0xcc, 0x96)),
+    (1500, (0xe6, 0xc8, 0x96)),
+    (1600, (0xe2, 0xc4, 0x95)),
+    (1700, (0xdc, 0xbe, 0x93)),
+    (1800, (0xdc, 0xbc, 0x97)),
+    (1900, (0xdd, 0xbc, 0x9b)),
+    (2000, (0xdf, 0xbd, 0xa2)),
+    (2100, (0xe1, 0xbe, 0xa8)),
+    (2200, (0xe3, 0xbf, 0xae)),
+    (2300, (0xe2, 0xbd, 0xb0)),
+    (2400, (0xe3, 0xc2, 0xb8)),
+    (2500, (0xe4, 0xc8, 0xbf)),
+    (2600, (0xdf, 0xca, 0xc3)),
+    (2700, (0xe1, 0xd0, 0xc9)),
+    (2800, (0xde, 0xd3, 0xcd)),
+    (2900, (0xdd, 0xd9, 0xd3)),
+    (3000, (0xda, 0xdc, 0xd6)),
+    (3100, (0xdb, 0xe1, 0xdb)),
+    (3200, (0xe0, 0xe6, 0xe0)),
+    (3300, (0xe4, 0xe8, 0xe6)),
+    (3400, (0xe5, 0xea, 0xe4)),
+    (4000, (0xf0, 0xf2, 0xf0)),  # Schnee/Eis
+    (5000, (0xf0, 0xf2, 0xf0)),  # Plateau
+]
+
+# ── Aktive Palette umschalten ──────────────────────────
+# Zum Zurückwechseln: HYPSOMETRIC_PALETTE = _PALETTE_XCSOAR
+HYPSOMETRIC_PALETTE = _PALETTE_WEGLIDE
 
 
 def _elevation_to_color(elevation: np.ndarray) -> np.ndarray:
@@ -645,7 +690,7 @@ def render_einteilung(region: Region) -> Image.Image | None:
 # Abkürzungen automatisch generieren
 # ────────────────────────────────────────────────────────────
 
-def _abbreviate(name: str) -> str:
+def abbreviate(name: str) -> str:
     """Erzeugt aus einem Gebirgsgruppen-Namen eine kompakte Abkürzung.
 
     Regeln:
@@ -728,13 +773,13 @@ def _draw_einteilung_polygons(
 
     # 2) Abkürzungen als Labels im Polygon-Schwerpunkt
     try:
-        label_font = ImageFont.truetype("arial.ttf", 32)
+        label_font = ImageFont.truetype("arial.ttf", 42)
     except OSError:
         label_font = ImageFont.load_default()
 
     for feature in geojson["features"]:
         name = feature["properties"].get("name", "")
-        abbr = _abbreviate(name)
+        abbr = abbreviate(name)
         geom = feature["geometry"]
         shp = shapely_shape(geom)
         pt = shp.centroid

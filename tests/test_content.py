@@ -103,3 +103,48 @@ class TestEinzugsgebiete:
         gebiete = load_yaml(path)
         for g in gebiete:
             assert "name" in g
+
+
+class TestGebirgsgruppen:
+    @pytest.fixture(params=["ostalpen", "westalpen"])
+    def gruppen_data(self, content_dir: Path, request):
+        path = content_dir / request.param / "gebirgsgruppen.yaml"
+        items = load_yaml(path)
+        return request.param, items
+
+    def test_geschlecht_required(self, gruppen_data):
+        region, items = gruppen_data
+        for g in items:
+            assert "geschlecht" in g, (
+                f"{region}/{g['name']}: geschlecht fehlt"
+            )
+            assert g["geschlecht"] in ("m", "f", "n", "pl"), (
+                f"{region}/{g['name']}: ungültiges geschlecht '{g['geschlecht']}'"
+            )
+
+    def test_nachbarn_field_exists(self, gruppen_data):
+        region, items = gruppen_data
+        for g in items:
+            assert "nachbarn" in g, (
+                f"{region}/{g['name']}: nachbarn fehlt"
+            )
+            assert isinstance(g["nachbarn"], list), (
+                f"{region}/{g['name']}: nachbarn muss eine Liste sein"
+            )
+
+    def test_nachbarn_names_exist(self, gruppen_data):
+        """Alle Nachbar-Referenzen müssen auf existierende Gruppen verweisen."""
+        region, items = gruppen_data
+        names = {g["name"] for g in items}
+        for g in items:
+            for n in g.get("nachbarn", []):
+                assert n in names, (
+                    f"{region}/{g['name']}: Nachbar '{n}' nicht in Gruppen-Liste"
+                )
+
+    def test_no_self_reference(self, gruppen_data):
+        region, items = gruppen_data
+        for g in items:
+            assert g["name"] not in g.get("nachbarn", []), (
+                f"{region}/{g['name']}: Selbstreferenz in nachbarn"
+            )

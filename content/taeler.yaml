@@ -1,0 +1,501 @@
+# Alle Täler des Projekts — zentrale Attributdefinition
+#
+# Jedes Tal taucht hier genau einmal auf. Die regionsspezifischen
+# Dateien ({region}/taeler.yaml) enthalten nur Namenslisten und
+# referenzieren auf diese Datei.
+#
+# Felder:
+#   name:             Talname (Verknüpfungsschlüssel zu talsysteme_baum.yaml + OSM)
+#   geschlecht:       m/f/n (der/die/das) — Default n für -tal
+#   alternativname:   Lokalname (nur wenn abweichend vom deutschen Namen)
+#   geometrie_quelle: "osm" oder "river" (Fallback über Fluss-Geometrie)
+#   fluss:            Referenzfluss (aus Wikipedia)
+#   laenge_km:        Tallänge in km (laut Wikipedia, ggf. geschätzt)
+#   quelle_url:       Wikipedia-Artikel
+#   bemerkung:        Optionaler Hinweis
+#
+# Entwässerungshierarchie → siehe talsysteme_baum.yaml
+# Sortierung: nach Flusssystem
+
+# ══════════════════════════════════════════════════════════
+# Inn-System
+# ══════════════════════════════════════════════════════════
+
+- name: "Inntal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Inn"
+  laenge_km: 517
+  bemerkung: "Gesamtlänge des Inn; alpiner Abschnitt ca. Maloja–Kufstein (~280 km)"
+  quelle_url: "https://de.wikipedia.org/wiki/Inntal"
+
+- name: "Oberinntal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Inn"
+  laenge_km: 90
+  quelle_url: "https://de.wikipedia.org/wiki/Oberinntal"
+
+- name: "Unterinntal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Inn"
+  laenge_km: 90
+  quelle_url: "https://de.wikipedia.org/wiki/Unterinntal"
+
+- name: "Oberengadin"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Inn"
+  laenge_km: 60
+  bemerkung: "Hochtal, Seenplatte (St. Moritzersee, Silvaplanersee, Silsersee)"
+  quelle_url: "https://de.wikipedia.org/wiki/Oberengadin"
+
+- name: "Engadin"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Inn"
+  bemerkung: "Zusammenfassung von Oberengadin + Oberinntal für die Übersicht"
+
+- name: "Ötztal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Ötztaler Ache"
+  laenge_km: 65
+  quelle_url: "https://de.wikipedia.org/wiki/%C3%96tztal"
+
+- name: "Kaunertal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Fagge"
+  laenge_km: 20
+  quelle_url: "https://de.wikipedia.org/wiki/Kaunertal"
+
+- name: "Pitztal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Pitze"
+  laenge_km: 40
+  quelle_url: "https://de.wikipedia.org/wiki/Pitztal"
+
+- name: "Paznaun"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Trisanna"
+  laenge_km: 40
+  quelle_url: "https://de.wikipedia.org/wiki/Paznaun"
+
+- name: "Wipptal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Sill (Nordseite) / Eisack (Südseite)"
+  laenge_km: 70
+  bemerkung: "Quertäler beiderseits des Brenners; Sill nach Norden, Eisack nach Süden"
+  quelle_url: "https://de.wikipedia.org/wiki/Wipptal"
+
+- name: "Stubaital"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Ruetz"
+  laenge_km: 28
+  quelle_url: "https://de.wikipedia.org/wiki/Stubaital"
+
+- name: "Zillertal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Ziller"
+  laenge_km: 32
+  quelle_url: "https://de.wikipedia.org/wiki/Zillertal"
+
+- name: "Salzachtal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Salzach"
+  laenge_km: 225
+  bemerkung: "Pinzgau + Pongau + Tennengau + Flachgau; alpiner Abschnitt bis Salzburg (~180 km)"
+  quelle_url: "https://de.wikipedia.org/wiki/Salzach"
+
+- name: "Gasteinertal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Gasteiner Ache"
+  laenge_km: 40
+  quelle_url: "https://de.wikipedia.org/wiki/Gasteinertal"
+
+- name: "Glemmtal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Saalach (Oberlauf)"
+  laenge_km: 30
+  quelle_url: "https://de.wikipedia.org/wiki/Glemmtal"
+
+# ══════════════════════════════════════════════════════════
+# Etsch-System
+# ══════════════════════════════════════════════════════════
+
+- name: "Etschtal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Etsch (Adige)"
+  laenge_km: 200
+  bemerkung: "Vinschgau + Burggrafenamt + Überetsch + Trentino; alpines Längstal"
+  quelle_url: "https://de.wikipedia.org/wiki/Etschtal"
+
+- name: "Vinschgau"
+  geschlecht: "m"
+  geometrie_quelle: "osm"
+  fluss: "Etsch"
+  laenge_km: 71
+  quelle_url: "https://de.wikipedia.org/wiki/Vinschgau"
+
+- name: "Münstertal"
+  alternativname: "Val Müstair"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Rambach (Rom)"
+  laenge_km: 25
+  quelle_url: "https://de.wikipedia.org/wiki/Val_M%C3%BCstair"
+
+- name: "Eisacktal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Eisack (Isarco)"
+  laenge_km: 80
+  quelle_url: "https://de.wikipedia.org/wiki/Eisacktal"
+
+- name: "Sarntal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Talfer"
+  laenge_km: 45
+  quelle_url: "https://de.wikipedia.org/wiki/Sarntal"
+
+- name: "Pustertal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Rienz"
+  laenge_km: 100
+  bemerkung: "Westl. Teil → Rienz (Eisack/Etsch); östl. Teil → Drau; Wasserscheide bei Toblach"
+  quelle_url: "https://de.wikipedia.org/wiki/Pustertal"
+
+- name: "Gadertal"
+  alternativname: "Val Badia"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Gader (Gadera)"
+  laenge_km: 35
+  quelle_url: "https://de.wikipedia.org/wiki/Gadertal"
+
+# ══════════════════════════════════════════════════════════
+# Rhein-System
+# ══════════════════════════════════════════════════════════
+
+- name: "Rheintal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Alpenrhein"
+  laenge_km: 90
+  quelle_url: "https://de.wikipedia.org/wiki/Alpenrheintal"
+
+- name: "Vorderrheintal (Surselva)"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Vorderrhein"
+  laenge_km: 76
+  quelle_url: "https://de.wikipedia.org/wiki/Surselva"
+
+- name: "Hinterrheintal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Hinterrhein"
+  laenge_km: 64
+  quelle_url: "https://de.wikipedia.org/wiki/Hinterrhein"
+
+- name: "Prättigau"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Landquart"
+  laenge_km: 40
+  quelle_url: "https://de.wikipedia.org/wiki/Pr%C3%A4ttigau"
+
+- name: "Montafon"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Ill"
+  laenge_km: 39
+  quelle_url: "https://de.wikipedia.org/wiki/Montafon"
+
+- name: "Klostertal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Alfenz"
+  laenge_km: 30
+  quelle_url: "https://de.wikipedia.org/wiki/Klostertal"
+
+# ══════════════════════════════════════════════════════════
+# Rhône-System
+# ══════════════════════════════════════════════════════════
+
+- name: "Rhônetal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Rhône (Rotten)"
+  laenge_km: 165
+  bemerkung: "Walliser Haupttal; Genfersee bis Mittelmeer weitere ~550 km"
+  quelle_url: "https://de.wikipedia.org/wiki/Rhone"
+
+- name: "Goms"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Rhône (Rotten)"
+  laenge_km: 38
+  bemerkung: "Oberster Abschnitt des Rhônetals; Obergoms + Untergoms"
+  quelle_url: "https://de.wikipedia.org/wiki/Bezirk_Goms"
+
+- name: "Tarentaise"
+  geschlecht: "f"
+  geometrie_quelle: "osm"
+  fluss: "Isère"
+  laenge_km: 80
+  quelle_url: "https://de.wikipedia.org/wiki/Tarentaise"
+
+- name: "Mauriennetal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Arc"
+  laenge_km: 125
+  quelle_url: "https://fr.wikipedia.org/wiki/Maurienne"
+
+- name: "Arvetal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Arve"
+  laenge_km: 107
+  quelle_url: "https://fr.wikipedia.org/wiki/Arve_(rivi%C3%A8re)"
+
+- name: "Durancetal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Durance"
+  laenge_km: 305
+  bemerkung: "Längster Nebenfluss der Rhône; alpiner Abschnitt bis Sisteron (~150 km)"
+  quelle_url: "https://en.wikipedia.org/wiki/Durance"
+
+- name: "Mattertal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Mattervispa"
+  laenge_km: 25
+  quelle_url: "https://de.wikipedia.org/wiki/Mattertal"
+
+- name: "Saastal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Saaser Vispa"
+  laenge_km: 20
+  quelle_url: "https://de.wikipedia.org/wiki/Saastal"
+
+- name: "Lötschental"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Lonza"
+  laenge_km: 27
+  quelle_url: "https://de.wikipedia.org/wiki/L%C3%B6tschental"
+
+- name: "Val d'Hérens"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Borgne"
+  laenge_km: 30
+  quelle_url: "https://de.wikipedia.org/wiki/Val_d%E2%80%99H%C3%A9rens"
+
+- name: "Val d'Anniviers"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Navizence"
+  laenge_km: 25
+  quelle_url: "https://de.wikipedia.org/wiki/Val_d%E2%80%99Anniviers"
+
+# ══════════════════════════════════════════════════════════
+# Drau-System
+# ══════════════════════════════════════════════════════════
+
+- name: "Drautal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Drau (Drava)"
+  laenge_km: 260
+  bemerkung: "Oberlauf = Pustertal (bis Lienz); Drautal i.e.S. ab Lienz; Längstalfurche Kärntens"
+  quelle_url: "https://de.wikipedia.org/wiki/Drautal_in_%C3%96sterreich"
+
+- name: "Murtal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Mur"
+  laenge_km: 453
+  bemerkung: "Oberes Murtal (Lungau–Judenburg) + Mittleres Murtal (bis Graz) + Unteres Murtal"
+  quelle_url: "https://de.wikipedia.org/wiki/Oberes_Murtal"
+
+- name: "Mürztal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Mürz"
+  laenge_km: 75
+  quelle_url: "https://de.wikipedia.org/wiki/M%C3%BCrztal"
+
+- name: "Gailtal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Gail"
+  laenge_km: 120
+  quelle_url: "https://de.wikipedia.org/wiki/Gailtal"
+
+- name: "Lesachtal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Gail (Oberlauf)"
+  laenge_km: 20
+  bemerkung: "Oberster Abschnitt des Gailtals; Grenzgebiet Osttirol/Kärnten"
+  quelle_url: "https://de.wikipedia.org/wiki/Lesachtal"
+
+- name: "Iseltal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Isel"
+  laenge_km: 27
+  quelle_url: "https://de.wikipedia.org/wiki/Iseltal"
+
+- name: "Defereggental"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Schwarzach"
+  laenge_km: 30
+  bemerkung: "St. Jakob – St. Veit – Hopfgarten; Nebenfluss der Isel"
+  quelle_url: "https://de.wikipedia.org/wiki/Defereggental"
+
+- name: "Mölltal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Möll"
+  laenge_km: 80
+  quelle_url: "https://de.wikipedia.org/wiki/M%C3%B6lltal"
+
+- name: "Lavanttal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Lavant"
+  laenge_km: 64
+  quelle_url: "https://de.wikipedia.org/wiki/Lavanttal"
+
+- name: "Gurktal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Gurk"
+  laenge_km: 120
+  bemerkung: "Im engeren Sinn nur Mittleres Gurktal (Albeck–Althofen); Gurk = 157 km gesamt"
+  quelle_url: "https://de.wikipedia.org/wiki/Gurktal"
+
+# ══════════════════════════════════════════════════════════
+# Eigenständige Systeme
+# ══════════════════════════════════════════════════════════
+
+- name: "Ennstal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Enns"
+  laenge_km: 254
+  bemerkung: "Alpiner Abschnitt ca. Radstadt–Hieflau (~150 km); danach Voralpen"
+  quelle_url: "https://de.wikipedia.org/wiki/Enns_(Fluss)"
+
+- name: "Lechtal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Lech"
+  laenge_km: 75
+  bemerkung: "Ab Füssen ins Alpenvorland; Lech gesamt 256 km bis Donau"
+  quelle_url: "https://de.wikipedia.org/wiki/Lechtal"
+
+- name: "Aostatal"
+  alternativname: "Valle d'Aosta"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Dora Baltea"
+  laenge_km: 100
+  quelle_url: "https://it.wikipedia.org/wiki/Valle_d%27Aosta"
+
+- name: "Veltlintal"
+  alternativname: "Valtellina"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Adda"
+  laenge_km: 120
+  quelle_url: "https://it.wikipedia.org/wiki/Valtellina"
+
+- name: "Val Camonica"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Oglio"
+  laenge_km: 100
+  quelle_url: "https://it.wikipedia.org/wiki/Val_Camonica"
+
+- name: "Leventina"
+  geschlecht: "f"
+  geometrie_quelle: "osm"
+  fluss: "Ticino (Tessin)"
+  laenge_km: 26
+  bemerkung: "Steilstes alpines Haupttal; Tessin fließt weiter bis Lago Maggiore"
+  quelle_url: "https://de.wikipedia.org/wiki/Valle_Leventina"
+
+- name: "Misox"
+  alternativname: "Val Mesolcina"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Moesa"
+  laenge_km: 35
+  quelle_url: "https://de.wikipedia.org/wiki/Misox"
+
+- name: "Maggiatal"
+  alternativname: "Valle Maggia"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Maggia"
+  laenge_km: 50
+  quelle_url: "https://de.wikipedia.org/wiki/Maggiatal"
+
+- name: "Reusstal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Reuss"
+  laenge_km: 164
+  bemerkung: "Alpiner Abschnitt Andermatt–Flüelen (~40 km); danach Mittelland"
+  quelle_url: "https://de.wikipedia.org/wiki/Reusstal"
+
+- name: "Haslital"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Aare"
+  laenge_km: 30
+  quelle_url: "https://de.wikipedia.org/wiki/Haslital"
+
+- name: "Susatal"
+  alternativname: "Val di Susa"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Dora Riparia"
+  laenge_km: 90
+  quelle_url: "https://de.wikipedia.org/wiki/Susatal"
+
+- name: "Lauterbrunnental"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Weisse Lütschine"
+  laenge_km: 16
+  bemerkung: "Eines der tiefsten Trogtäler der Alpen; 72 Wasserfälle"
+  quelle_url: "https://de.wikipedia.org/wiki/Lauterbrunnental"
+
+- name: "Simmental"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Simme"
+  laenge_km: 60
+  quelle_url: "https://de.wikipedia.org/wiki/Simmental"
