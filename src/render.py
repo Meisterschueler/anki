@@ -82,8 +82,8 @@ def _ensure_grossgliederung_geojson() -> None:
         "Z": ("ave84.geojson", "grossgliederung", "Z", "Zentrale Ostalpen"),
         "S": ("ave84.geojson", "grossgliederung", "S", "Südliche Ostalpen"),
         "W": ("ave84.geojson", "grossgliederung", "W", "Westliche Ostalpen"),
-        "O": ("boulaz_hoehne.geojson", "grossgliederung", "O", "Östliche Westalpen"),
-        "SW": ("boulaz_hoehne.geojson", "grossgliederung", "SW", "Südwestliche Westalpen"),
+        "O": ("alpenkarte_trackfex.geojson", "grossgliederung", "O", "Östliche Westalpen"),
+        "SW": ("alpenkarte_trackfex.geojson", "grossgliederung", "SW", "Südwestliche Westalpen"),
     }
 
     base = DATA_DIR / "gebirgsgruppen"
@@ -308,6 +308,9 @@ def _render_gebirgsgruppen(
 
     for feature in geojson["features"]:
         name = feature["properties"]["name"]
+        # Nur Features rendern, die im YAML der Region definiert sind
+        if nachbarn_by_name and name not in nachbarn_by_name:
+            continue
         safe = _safe_filename(name)
 
         back_path = out_dir / f"{prefix}_gebirgsgruppe_{safe}.{IMG_EXT}"

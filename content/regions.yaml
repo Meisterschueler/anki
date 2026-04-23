@@ -16,5 +16,5 @@ westalpen:
   name: "3 Westalpen"
   bbox: [4.5, 42.8, 9.9, 47.7]
   basemap_rotation: true
-  einteilung: "boulaz_hoehne"
+  einteilung: "alpenkarte_trackfex"
   kartentypen: [taeler, einzugsgebiete, seen, gebirgsgruppen, gipfel, paesse]

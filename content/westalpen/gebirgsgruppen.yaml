@@ -58,14 +58,14 @@
   osm_relation_id: 11342347
   grossgliederung: "O"
   geschlecht: "pl"
-  nachbarn: ["Chablais-Alpen", "Emmentaler Alpen", "Freiburger Alpen", "Gotthard-Gruppe", "Leone-Gruppe", "Urner Alpen", "Walliser Alpen"]
+  nachbarn: ["Chablais-Alpen", "Emmentaler Alpen", "Freiburger Alpen", "Gotthard-Gruppe", "Leone-Gruppe", "Mont-Blanc-Gruppe", "Urner Alpen", "Walliser Alpen"]
 
 - name: "Adula-Alpen"
   nr: "76"
   osm_relation_id: 9157715
   grossgliederung: "O"
   geschlecht: "pl"
-  nachbarn: ["Glarner Alpen", "Gotthard-Gruppe", "Tessiner Alpen"]
+  nachbarn: ["Glarner Alpen", "Gotthard-Gruppe", "Tambogruppe", "Tessiner Alpen"]
 
 - name: "Gotthard-Gruppe"
   nr: "77"
@@ -79,14 +79,14 @@
   # Keine Gebirgs-Relation in OSM gefunden
   grossgliederung: "O"
   geschlecht: "f"
-  nachbarn: []
+  nachbarn: ["Adula-Alpen", "Tessiner Alpen"]
 
 - name: "Tessiner Alpen"
   nr: "79"
   osm_relation_id: 8147638
   grossgliederung: "O"
   geschlecht: "pl"
-  nachbarn: ["Adula-Alpen", "Gotthard-Gruppe", "Leone-Gruppe", "Walliser Alpen"]
+  nachbarn: ["Adula-Alpen", "Gotthard-Gruppe", "Leone-Gruppe", "Tambogruppe", "Walliser Alpen"]
 
 - name: "Leone-Gruppe"
   nr: "80"
@@ -111,21 +111,21 @@
   osm_relation_id: 12656627
   grossgliederung: "SW"
   geschlecht: "pl"
-  nachbarn: ["Berner Alpen", "Bornes-Alpen", "Freiburger Alpen"]
+  nachbarn: ["Berner Alpen", "Bornes-Alpen", "Freiburger Alpen", "Mont-Blanc-Gruppe"]
 
 - name: "Bornes-Alpen"
   nr: "83"
   osm_relation_id: 12114547
   grossgliederung: "SW"
   geschlecht: "pl"
-  nachbarn: ["Bauget-Alpen", "Chablais-Alpen"]
+  nachbarn: ["Bauget-Alpen", "Chablais-Alpen", "Mont-Blanc-Gruppe"]
 
 - name: "Mont-Blanc-Gruppe"
   nr: "84"
   osm_relation_id: 7465762
   grossgliederung: "SW"
   geschlecht: "f"
-  nachbarn: ["Walliser Alpen"]
+  nachbarn: ["Bauget-Alpen", "Berner Alpen", "Bornes-Alpen", "Chablais-Alpen", "Rutor-Gruppe", "Vanoise", "Walliser Alpen"]
 
 - name: "Paradiso-Gruppe"
   nr: "85"
@@ -139,77 +139,77 @@
   osm_relation_id: 7466117
   grossgliederung: "SW"
   geschlecht: "f"
-  nachbarn: ["Charbonnel-Gruppe", "Paradiso-Gruppe", "Vanoise", "Walliser Alpen"]
+  nachbarn: ["Charbonnel-Gruppe", "Mont-Blanc-Gruppe", "Paradiso-Gruppe", "Vanoise", "Walliser Alpen"]
 
 - name: "Bauget-Alpen"
   nr: "87"
   osm_relation_id: 7466521
   grossgliederung: "SW"
   geschlecht: "pl"
-  nachbarn: ["Bornes-Alpen"]
+  nachbarn: ["Belledonne-Gruppe", "Bornes-Alpen", "Chartreuse-Gruppe", "Mont-Blanc-Gruppe", "Vanoise"]
 
 - name: "Vanoise"
   nr: "88"
   osm_relation_id: 7468709
   grossgliederung: "SW"
   geschlecht: "f"
-  nachbarn: ["Belledonne-Gruppe", "Charbonnel-Gruppe", "Rutor-Gruppe", "Thabor-Gruppe"]
+  nachbarn: ["Bauget-Alpen", "Belledonne-Gruppe", "Charbonnel-Gruppe", "Mont-Blanc-Gruppe", "Rutor-Gruppe", "Thabor-Gruppe"]
 
 - name: "Chartreuse-Gruppe"
   nr: "89"
   osm_relation_id: 7468871
   grossgliederung: "SW"
   geschlecht: "f"
-  nachbarn: []
+  nachbarn: ["Bauget-Alpen", "Belledonne-Gruppe", "Drôme-Alpen"]
 
 - name: "Belledonne-Gruppe"
   nr: "90"
   osm_relation_id: 7468786
   grossgliederung: "SW"
   geschlecht: "f"
-  nachbarn: ["Vanoise"]
+  nachbarn: ["Bauget-Alpen", "Chartreuse-Gruppe", "Drôme-Alpen", "Pelvoux", "Thabor-Gruppe", "Vanoise"]
 
 - name: "Pelvoux"
   nr: "91"
   osm_relation_id: 7469148
   grossgliederung: "SW"
   geschlecht: "m"
-  nachbarn: ["Provenzalische Alpen", "Thabor-Gruppe"]
+  nachbarn: ["Belledonne-Gruppe", "Cottische Alpen", "Drôme-Alpen", "Provenzalische Alpen", "Thabor-Gruppe"]
 
 - name: "Charbonnel-Gruppe"
   nr: "92"
   osm_relation_id: 7467988
   grossgliederung: "SW"
   geschlecht: "f"
-  nachbarn: ["Cottische Alpen", "Paradiso-Gruppe", "Rutor-Gruppe", "Vanoise"]
+  nachbarn: ["Cottische Alpen", "Paradiso-Gruppe", "Rutor-Gruppe", "Thabor-Gruppe", "Vanoise"]
 
 - name: "Thabor-Gruppe"
   nr: "93"
   osm_relation_id: 7468988
   grossgliederung: "SW"
   geschlecht: "f"
-  nachbarn: ["Cottische Alpen", "Pelvoux", "Vanoise"]
+  nachbarn: ["Belledonne-Gruppe", "Charbonnel-Gruppe", "Cottische Alpen", "Pelvoux", "Vanoise"]
 
 - name: "Cottische Alpen"
   nr: "94"
   osm_relation_id: 7469149
   grossgliederung: "SW"
   geschlecht: "pl"
-  nachbarn: ["Charbonnel-Gruppe", "Thabor-Gruppe"]
+  nachbarn: ["Charbonnel-Gruppe", "Pelvoux", "Provenzalische Alpen", "Seealpen", "Thabor-Gruppe"]
 
 - name: "Drôme-Alpen"
   nr: "95"
   # Keine Gebirgs-Relation in OSM gefunden (nur Département Drôme)
   grossgliederung: "SW"
   geschlecht: "pl"
-  nachbarn: []
+  nachbarn: ["Belledonne-Gruppe", "Chartreuse-Gruppe", "Pelvoux", "Provenzalische Alpen"]
 
 - name: "Provenzalische Alpen"
   nr: "96"
   osm_relation_id: 7490092
   grossgliederung: "SW"
   geschlecht: "pl"
-  nachbarn: ["Pelvoux", "Provenzalische Voralpen", "Seealpen"]
+  nachbarn: ["Cottische Alpen", "Drôme-Alpen", "Pelvoux", "Provenzalische Voralpen", "Seealpen"]
 
 - name: "Provenzalische Voralpen"
   nr: "97"
@@ -223,7 +223,7 @@
   osm_relation_id: 7470949
   grossgliederung: "SW"
   geschlecht: "pl"
-  nachbarn: ["Ligurische Alpen", "Provenzalische Alpen", "Provenzalische Voralpen"]
+  nachbarn: ["Cottische Alpen", "Ligurische Alpen", "Provenzalische Alpen", "Provenzalische Voralpen"]
 
 - name: "Ligurische Alpen"
   nr: "99"

@@ -681,6 +681,9 @@ def build_gebirgsgruppen_notes(
     notes = []
     for feature in geojson["features"]:
         name = feature["properties"]["name"]
+        # Nur Features einbeziehen, die im YAML der Region definiert sind
+        if geschlecht_by_name and name not in geschlecht_by_name:
+            continue
         safe = _safe_filename(name)
         overlay_file = _img_tag(f"{region.key}_gebirgsgruppe_{safe}.{IMG_EXT}")
 

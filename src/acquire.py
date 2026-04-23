@@ -4,6 +4,7 @@ Downloads:
 - Copernicus GLO-30 DEM (1 arc-second, ~30 m) von AWS Open Data
 - OSM-Features (Flüsse, Seen, Grenzen, Täler) via Overpass API
 - Gebirgsgruppen-Polygone via Overpass API (je Region)
+- Alpenkarte-Gebirgsgruppen (106 Gruppen, Pechristener) von trackfex.de
 - HydroBASINS Level 08 Europe von hydrosheds.org
 
 Usage:
@@ -11,6 +12,7 @@ Usage:
     python -m src.acquire --dem             # nur DEM
     python -m src.acquire --osm             # nur OSM
     python -m src.acquire --gebirgsgruppen  # nur Gebirgsgruppen
+    python -m src.acquire --alpenkarte      # nur Alpenkarte (106 Gruppen)
 """
 
 import argparse
@@ -35,6 +37,36 @@ OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 OVERPASS_PAUSE = 10  # Sekunden Pause zwischen Queries, um Rate Limits zu vermeiden
 HYDROBASINS_URL = "https://data.hydrosheds.org/file/HydroBASINS/standard/hybas_eu_lev08_v1c.zip"
 HYDROBASINS_FILE = "hybas_eu_lev08_v1c.shp"
+
+ALPENKARTE_URL = "https://www.trackfex.de/gpx/alpenkarte4.geojson"
+ALPENKARTE_FILE = "alpenkarte_trackfex.geojson"
+
+# Namenskorrekturen: Trackfex popup_text → projektinterne Schreibweise.
+# Ostalpen: AVE84-Konvention, Westalpen: Boulaz/Höhne, Fallback: Wikipedia.
+# Maßgeblich sind die Namen in content/{ostalpen,westalpen}/gebirgsgruppen.yaml.
+_ALPENKARTE_NAME_CORRECTIONS: dict[str, str] = {
+    # Tippfehler in der Quelle
+    "Chablis-Alpen": "Chablais-Alpen",
+    "Tuner Alpen": "Tuxer Alpen",
+    "Loserer und Leoganger Steinberge": "Loferer und Leoganger Steinberge",
+    "Kitzbühler Alpen": "Kitzbüheler Alpen",
+    # AVE84-Schreibweise (Ostalpen)
+    "Bergamasker-Alpen": "Bergamasker Alpen",
+    "Bregenzerwald-Gebirge": "Bregenzerwaldgebirge",
+    "Gardasee-Berge": "Gardaseeberge",
+    "Plessuralpen": "Plessur-Alpen",
+    "Platta-Gruppe": "Plattagruppe",
+    "Samnaun-Gruppe": "Samnaungruppe",
+    "Sesvenna-Gruppe": "Sesvennagruppe",
+    "Sobretta-Gavia-Gebirge": "Sobretta-Gavia-Gruppe",
+    "Rax-Schneeberggruppe": "Rax-Schneeberg-Gruppe",
+    "Wetterstein und Mieminger Gebirge": "Wettersteingebirge und Mieminger Kette",
+    "Brandenberger Alpen": "Brandenberger Alpen (Rofangebirge)",
+    # Boulaz/Höhne-Schreibweise (Westalpen)
+    "Tambo-Gruppe": "Tambogruppe",
+    "Vanoise-Massiv": "Vanoise",
+    "Pelvoux-Gruppe": "Pelvoux",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -427,7 +459,7 @@ def acquire_gebirgsgruppen(region_key: str) -> None:
     """Lädt Gebirgsgruppen-Polygone für eine Region via Overpass API.
 
     Das Ausgabe-GeoJSON wird nach dem Einteilungs-System der Region benannt
-    (z.B. ave84.geojson, boulaz_hoehne.geojson).
+    (z.B. ave84.geojson).
     """
     regions = load_regions()
     region = regions.get(region_key)
@@ -483,6 +515,70 @@ def acquire_all_gebirgsgruppen() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Alpenkarte Trackfex (106 Gebirgsgruppen, alle Alpen)
+# ---------------------------------------------------------------------------
+
+
+def _clean_alpenkarte(raw_geojson: dict) -> dict:
+    """Bereinigt die Trackfex-GeoJSON: popup_text → name, Style-Properties entfernen,
+    Namenskorrekturen anwenden (Wikipedia-kanonische Schreibweise),
+    grossgliederung aus den YAML-Definitionen ergänzen.
+    """
+    # Grossgliederung aus content/{ostalpen,westalpen}/gebirgsgruppen.yaml laden
+    grossgliederung_map: dict[str, str] = {}
+    for region_key in ("ostalpen", "westalpen"):
+        yaml_path = CONTENT_DIR / region_key / "gebirgsgruppen.yaml"
+        if yaml_path.exists():
+            with open(yaml_path, encoding="utf-8") as f:
+                for g in yaml.safe_load(f):
+                    grossgliederung_map[g["name"]] = g["grossgliederung"]
+
+    features = []
+    for ft in raw_geojson["features"]:
+        raw_name = ft["properties"]["popup_text"]
+        name = _ALPENKARTE_NAME_CORRECTIONS.get(raw_name, raw_name)
+        props: dict[str, str] = {"name": name}
+        gl = grossgliederung_map.get(name)
+        if gl:
+            props["grossgliederung"] = gl
+        features.append({
+            "type": "Feature",
+            "properties": props,
+            "geometry": ft["geometry"],
+        })
+    return {"type": "FeatureCollection", "features": features}
+
+
+def acquire_alpenkarte() -> None:
+    """Lädt die Alpenkarte (106 Gebirgsgruppen) von trackfex.de
+    und bereinigt Namen nach Wikipedia-Schreibweise.
+    """
+    out_dir = DATA_DIR / "gebirgsgruppen"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / ALPENKARTE_FILE
+
+    if out_path.exists():
+        logger.info("Alpenkarte bereits vorhanden: %s", out_path)
+        return
+
+    logger.info("Lade Alpenkarte (106 Gebirgsgruppen) von trackfex.de ...")
+    resp = requests.get(ALPENKARTE_URL, timeout=60)
+    resp.raise_for_status()
+
+    raw = resp.json()
+    cleaned = _clean_alpenkarte(raw)
+
+    n = len(cleaned["features"])
+    if n != 106:
+        logger.warning("Alpenkarte: %d Features erwartet 106", n)
+
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(cleaned, f, ensure_ascii=False)
+
+    logger.info("Alpenkarte: %d Gebirgsgruppen → %s", n, out_path)
+
+
+# ---------------------------------------------------------------------------
 # HydroBASINS
 # ---------------------------------------------------------------------------
 
@@ -524,12 +620,13 @@ def main() -> None:
     parser.add_argument("--dem", action="store_true", help="Nur DEM herunterladen")
     parser.add_argument("--osm", action="store_true", help="Nur OSM herunterladen")
     parser.add_argument("--gebirgsgruppen", action="store_true", help="Nur Gebirgsgruppen herunterladen")
+    parser.add_argument("--alpenkarte", action="store_true", help="Nur Alpenkarte (106 Gruppen) herunterladen")
     parser.add_argument("--check", action="store_true", help="Nur prüfen was fehlt")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
-    run_all = not (args.dem or args.osm or args.gebirgsgruppen or args.check)
+    run_all = not (args.dem or args.osm or args.gebirgsgruppen or args.alpenkarte or args.check)
 
     if args.check:
         acquire_hydrobasins()
@@ -543,6 +640,9 @@ def main() -> None:
 
     if args.gebirgsgruppen or run_all:
         acquire_all_gebirgsgruppen()
+
+    if args.alpenkarte or run_all:
+        acquire_alpenkarte()
 
     # Immer prüfen ob manuelle Daten da sind
     acquire_hydrobasins()
