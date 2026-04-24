@@ -316,6 +316,30 @@
   laenge_km: 25
   quelle_url: "https://de.wikipedia.org/wiki/Val_d%E2%80%99Anniviers"
 
+- name: "Grésivaudan"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Isère"
+  laenge_km: 45
+  bemerkung: "Breites Isère-Haupttal Grenoble–Albertville; Teil der Tarentaise-Sillon alpin"
+  quelle_url: "https://fr.wikipedia.org/wiki/Gr%C3%A9sivaudan"
+
+- name: "Romanche-Tal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Romanche"
+  laenge_km: 78
+  bemerkung: "Col du Lautaret bis Vizille; Korridor Briançon–Grenoble"
+  quelle_url: "https://de.wikipedia.org/wiki/Romanche"
+
+- name: "Ubaye-Tal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Ubaye"
+  laenge_km: 62
+  bemerkung: "Barcelonnette; bekanntes Segelfluggebiet"
+  quelle_url: "https://fr.wikipedia.org/wiki/Vall%C3%A9e_de_l%27Ubaye"
+
 # ══════════════════════════════════════════════════════════
 # Drau-System
 # ══════════════════════════════════════════════════════════
@@ -395,6 +419,30 @@
   bemerkung: "Im engeren Sinn nur Mittleres Gurktal (Albeck–Althofen); Gurk = 157 km gesamt"
   quelle_url: "https://de.wikipedia.org/wiki/Gurktal"
 
+- name: "Rosental"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Drau"
+  laenge_km: 40
+  bemerkung: "Karawanken-Nordseite bei Klagenfurt; Ferlach–Rosenbach"
+  quelle_url: "https://de.wikipedia.org/wiki/Rosental_(K%C3%A4rnten)"
+
+- name: "Paltental"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Palten"
+  laenge_km: 38
+  bemerkung: "Trieben–Selzthal; Schoberpass-Nordrampe, Verbindung Ennstal–Murtal"
+  quelle_url: "https://de.wikipedia.org/wiki/Paltental"
+
+- name: "Liesingtal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Liesing"
+  laenge_km: 39
+  bemerkung: "Schoberpass–Judenburg; Verbindung Ennstal–Murtal (Südrampe)"
+  quelle_url: "https://de.wikipedia.org/wiki/Liesing_(Mur)"
+
 # ══════════════════════════════════════════════════════════
 # Eigenständige Systeme
 # ══════════════════════════════════════════════════════════
@@ -433,10 +481,19 @@
 
 - name: "Val Camonica"
   geschlecht: "n"
-  geometrie_quelle: "osm"
+  geometrie_quelle: "river"
   fluss: "Oglio"
   laenge_km: 100
   quelle_url: "https://it.wikipedia.org/wiki/Val_Camonica"
+
+- name: "Eschental"
+  alternativname: "Val d'Ossola"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Toce"
+  laenge_km: 70
+  bemerkung: "Simplon-Südseite; Durchflugtal Wallis–Lago Maggiore"
+  quelle_url: "https://de.wikipedia.org/wiki/Ossolatal"
 
 - name: "Leventina"
   geschlecht: "f"

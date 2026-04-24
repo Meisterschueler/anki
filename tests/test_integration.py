@@ -222,7 +222,7 @@ class TestBuildDeck:
                     m = _make_model_back_only("GL", region.key, False, False, "", "")
                     total += len(build_grossgliederung_notes(region, m))
 
-        assert total == 153, f"Erwartete 153 Notes, bekam {total}"
+        assert total == 160, f"Erwartete 160 Notes, bekam {total}"
 
 
 # ==============================================================

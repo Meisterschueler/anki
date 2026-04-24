@@ -773,6 +773,14 @@ _RIVER_VALLEYS: dict[str, tuple[str, tuple[float, float, float, float]]] = {
     "veltlintal": ("Adda", (9.3, 46.1, 10.42, 46.5)),
     "vorderrheintal": ("Vorderrhein", (8.6, 46.6, 9.45, 46.9)),
     "hinterrheintal": ("Hinterrhein", (9.0, 46.45, 9.5, 46.85)),
+    "val camonica": ("Oglio", (10.05, 45.85, 10.55, 46.35)),
+    "eschental": ("Toce / Tosa", (8.05, 45.95, 8.45, 46.35)),
+    "grésivaudan": ("Isère", (5.7, 45.2, 6.4, 45.7)),
+    "romanche-tal": ("La Romanche", (5.85, 44.95, 6.45, 45.15)),
+    "ubaye-tal": ("L'Ubaye", (6.35, 44.3, 6.95, 44.55)),
+    "paltental": ("Palten", (14.25, 47.42, 14.55, 47.55)),
+    "liesingtal": ("Liesing", (14.4, 47.2, 14.85, 47.45)),
+    "rosental": ("Drau", (13.95, 46.45, 14.5, 46.6)),
 }
 
 
