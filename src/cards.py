@@ -783,6 +783,13 @@ _RIVER_VALLEYS: dict[str, tuple[str, tuple[float, float, float, float]]] = {
     "paltental": ("Palten", (14.25, 47.42, 14.55, 47.55)),
     "liesingtal": ("Liesing", (14.4, 47.2, 14.85, 47.45)),
     "rosental": ("Drau", (13.95, 46.45, 14.5, 46.6)),
+    "prättigau": ("Landquart", (9.55, 46.78, 9.98, 46.98)),
+    "arvetal": ("L'Arve", (6.12, 45.89, 6.86, 46.05)),
+    "durancetal": ("La Durance", (5.7, 44.3, 6.72, 44.93)),
+    "lauterbrunnental": ("Weisse Lütschine", (7.88, 46.52, 7.93, 46.63)),
+    "reusstal": ("Reuss", (8.22, 46.64, 8.67, 47.0)),
+    "val d'anniviers": ("La Navisence", (7.54, 46.08, 7.64, 46.28)),
+    "val d'hérens": ("La Borgne", (7.38, 46.07, 7.51, 46.24)),
 }
 
 

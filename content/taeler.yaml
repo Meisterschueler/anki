@@ -244,7 +244,7 @@
 
 - name: "Prättigau"
   geschlecht: "n"
-  geometrie_quelle: "osm"
+  geometrie_quelle: "river"
   fluss: "Landquart"
   laenge_km: 40
   quelle_url: "https://de.wikipedia.org/wiki/Pr%C3%A4ttigau"
@@ -323,14 +323,14 @@
 
 - name: "Arvetal"
   geschlecht: "n"
-  geometrie_quelle: "osm"
+  geometrie_quelle: "river"
   fluss: "Arve"
   laenge_km: 107
   quelle_url: "https://fr.wikipedia.org/wiki/Arve_(rivi%C3%A8re)"
 
 - name: "Durancetal"
   geschlecht: "n"
-  geometrie_quelle: "osm"
+  geometrie_quelle: "river"
   fluss: "Durance"
   laenge_km: 305
   bemerkung: "Längster Nebenfluss der Rhône; alpiner Abschnitt bis Sisteron (~150 km)"
@@ -359,14 +359,14 @@
 
 - name: "Val d'Hérens"
   geschlecht: "n"
-  geometrie_quelle: "osm"
+  geometrie_quelle: "river"
   fluss: "Borgne"
   laenge_km: 30
   quelle_url: "https://de.wikipedia.org/wiki/Val_d%E2%80%99H%C3%A9rens"
 
 - name: "Val d'Anniviers"
   geschlecht: "n"
-  geometrie_quelle: "osm"
+  geometrie_quelle: "river"
   fluss: "Navizence"
   laenge_km: 25
   quelle_url: "https://de.wikipedia.org/wiki/Val_d%E2%80%99Anniviers"
@@ -616,7 +616,7 @@
 
 - name: "Reusstal"
   geschlecht: "n"
-  geometrie_quelle: "osm"
+  geometrie_quelle: "river"
   fluss: "Reuss"
   laenge_km: 164
   bemerkung: "Alpiner Abschnitt Andermatt–Flüelen (~40 km); danach Mittelland"
@@ -639,7 +639,7 @@
 
 - name: "Lauterbrunnental"
   geschlecht: "n"
-  geometrie_quelle: "osm"
+  geometrie_quelle: "river"
   fluss: "Weisse Lütschine"
   laenge_km: 16
   bemerkung: "Eines der tiefsten Trogtäler der Alpen; 72 Wasserfälle"
