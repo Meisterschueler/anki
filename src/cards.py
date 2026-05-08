@@ -43,18 +43,18 @@ COLOR_NEIGHBOR = (0, 40, 160, 255)    # dunkelblau für Nachbar-Gebirgsgruppen
 COLOR_RIVER_OVERLAY = (30, 100, 200, 255)  # blau für Flusslinie im Overlay
 RIVER_OVERLAY_WIDTH = 8                # Flusslinie im Einzugsgebiet-Overlay
 EINZUG_OUTLINE_WIDTH = 6               # Umriss Einzugsgebiet
-RING_RADIUS = 18                       # äußerer Radius des Rings
+RING_RADIUS = 72                       # äußerer Radius des Rings
 RING_WIDTH = 6                         # Strichstärke Ring
 VALLEY_LINE_WIDTH = 6                  # Strichstärke Tallinie
 VALLEY_BUFFER_PX = 20                  # Puffer um Tallinie → Korridor-Umriss
 VALLEY_CLUSTER_THRESHOLD = 0.15        # max. Lücke (°) für räumliches Clustering
 VALLEY_DEDUP_RATIO = 0.8              # Überlappungs-Anteil für Duplikat-Erkennung
-PASS_SYMBOL_SIZE = 80                  # Gesamthöhe des ][‑Pass-Symbols
-PASS_STROKE_WIDTH = 7                  # Strichstärke Pass-Symbol
-PASS_OUTLINE_WIDTH = 5                 # weiße Outline um Pass-Symbol
-PASS_OUTLINE_EXTRA = 6                 # Outline-Aufschlag (Breite)
-PASS_SERIF_LEN = 14                    # Länge der Serifen
-PASS_GAP = 8                           # Abstand ][
+PASS_SYMBOL_SIZE = 56                  # Gesamthöhe des ][‑Pass-Symbols
+PASS_STROKE_WIDTH = 5                  # Strichstärke Pass-Symbol
+PASS_OUTLINE_WIDTH = 4                 # weiße Outline um Pass-Symbol
+PASS_OUTLINE_EXTRA = 5                 # Outline-Aufschlag (Breite)
+PASS_SERIF_LEN = 10                    # Länge der Serifen
+PASS_GAP = 6                           # Abstand ][
 SYMBOL_SIZE = 10                       # Halbgröße der Punkt-Symbole
 COLOR_LAKE = (30, 100, 200, 255)       # blau für See-Symbol
 COLOR_VORFLUTER = (230, 140, 0, 200)   # orange für Vorfluter-Korridor
@@ -577,10 +577,12 @@ def render_gipfel_back_overlay(
 def render_pass_back_overlay(
     region: Region, lat: float, lon: float, azimut: float,
 ) -> Image.Image:
-    """Pass-Rückseite: rotes ][‑Symbol mit weißem Rand."""
+    """Pass-Rückseite: roter Ring + ][‑Symbol mit weißem Rand."""
     w, h = region.image_size()
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
     cx, cy = geo_to_pixel(lon, lat, region.bbox, w, h)
+    draw_ring(draw, cx, cy)
     draw_pass_symbol(img, cx, cy, azimut)
     return img
 

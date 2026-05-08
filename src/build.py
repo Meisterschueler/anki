@@ -618,12 +618,25 @@ def build_gipfel_notes(
     return notes
 
 
+def _tal_display_name(tal_name: str, tal_lookup: dict[str, dict]) -> str:
+    """Anzeigename für ein Tal: 'Misox (Val Mesolcina)' oder nur 'Stubaital'."""
+    entry = tal_lookup.get(tal_name)
+    if entry:
+        altname = entry.get("alternativname", "")
+        if altname:
+            return f"{tal_name} ({altname})"
+    return tal_name
+
+
 def build_paesse_notes(
     region: Region, model: genanki.Model,
 ) -> list[genanki.Note]:
     path = CONTENT_DIR / region.key / "paesse.yaml"
     items = _load_yaml(path)
     layers = _layer_fields(region)
+
+    all_taeler = _load_yaml(CONTENT_DIR / "taeler.yaml")
+    tal_lookup = {t["name"]: t for t in all_taeler}
 
     notes = []
     for item in items:
@@ -633,7 +646,8 @@ def build_paesse_notes(
         overlay_file = _img_tag(f"{region.key}_pass_{_safe_filename(name)}.{IMG_EXT}")
         extra = f"{hoehe} m"
         if taeler:
-            extra += f" · {' ↔ '.join(taeler)}"
+            display_taeler = [_tal_display_name(t, tal_lookup) for t in taeler]
+            extra += f" · {' ↔ '.join(display_taeler)}"
         g = item.get("geschlecht", "m")
         art = _ARTIKEL.get(g, "der")
         pron = _PRONOMEN.get(g, "er")

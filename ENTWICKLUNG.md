@@ -231,7 +231,7 @@ Pässe haben zusätzlich eine Übergangsachse (Azimut in Grad), die die Richtung
   lat: 47.0422
   lon: 11.5078
   hoehe: 1370
-  azimut: 170        # Richtung des Doppelpfeils (Grad, 0=Nord)
+  azimut: 170        # Richtung des ][‑Symbols (Grad, 0=Nord)
   taeler: ["Wipptal", "Eisacktal"]
 ```
 

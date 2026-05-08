@@ -134,7 +134,7 @@ Eine Gebirgsgruppe wird durch ein Polygon definiert. Auf der Vorderseite wird da
 ### Pässe
 
 - **Vorderseite**: "Wo liegt [Artikel] [Passname]? Welche Täler verbindet [Pronomen]?" (z.B. "Wo liegt das Timmelsjoch? Welche Täler verbindet es?") — Stumme Karte ohne Markierung.
-- **Rückseite**: Name des Passes, Höhe und verbundene Täler. Ein **roter Ring** mit einem **roten V** (Passsymbol) und ein **roter Doppelpfeil** entlang der Übergangsachse markieren die Position.
+- **Rückseite**: Name des Passes, Höhe und verbundene Täler. Ein **roter Ring** mit einem **roten ][‑Symbol** (Passsymbol, nach Azimut rotiert) markiert die Position.
 
 ### Einzugsgebiete
 

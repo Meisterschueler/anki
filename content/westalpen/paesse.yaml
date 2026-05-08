@@ -10,7 +10,7 @@
   lon: 7.1706
   hoehe: 2469
   azimut: 155
-  taeler: ["Rhonetal", "Aostatal"]
+  taeler: ["Rhônetal", "Aostatal"]
 
 - name: "Simplonpass"
   geschlecht: "m"
@@ -18,7 +18,7 @@
   lon: 8.0333
   hoehe: 2005
   azimut: 135
-  taeler: ["Rhonetal", "Valle d'Ossola"]
+  taeler: ["Rhônetal", "Eschental"]
 
 - name: "Col de l'Iseran"
   geschlecht: "m"
@@ -42,7 +42,7 @@
   lon: 8.3353
   hoehe: 2165
   azimut: 135
-  taeler: ["Haslital", "Rhonetal"]
+  taeler: ["Haslital", "Rhônetal"]
 
 - name: "Col du Galibier"
   geschlecht: "m"
@@ -90,7 +90,7 @@
   lon: 8.6714
   hoehe: 2044
   azimut: 75
-  taeler: ["Urseren", "Surselva"]
+  taeler: ["Urseren", "Vorderrheintal (Surselva)"]
 
 - name: "Nufenenpass"
   geschlecht: "m"
@@ -106,7 +106,7 @@
   lon: 8.8039
   hoehe: 1915
   azimut: 170
-  taeler: ["Surselva", "Leventina"]
+  taeler: ["Vorderrheintal (Surselva)", "Leventina"]
 
 - name: "Splügenpass"
   geschlecht: "m"
@@ -122,7 +122,7 @@
   lon: 9.1711
   hoehe: 2065
   azimut: 165
-  taeler: ["Hinterrheintal", "Val Mesolcina"]
+  taeler: ["Hinterrheintal", "Misox"]
 
 - name: "Col du Lautaret"
   geschlecht: "m"

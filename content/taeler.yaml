@@ -85,6 +85,14 @@
   laenge_km: 40
   quelle_url: "https://de.wikipedia.org/wiki/Paznaun"
 
+- name: "Stanzer Tal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Rosanna/Sanna"
+  laenge_km: 25
+  bemerkung: "Westliches Seitental des Oberinntals; Arlberg-Ostrampe"
+  quelle_url: "https://de.wikipedia.org/wiki/Stanzer_Tal"
+
 - name: "Wipptal"
   geschlecht: "n"
   geometrie_quelle: "osm"
@@ -92,6 +100,14 @@
   laenge_km: 70
   bemerkung: "Quertäler beiderseits des Brenners; Sill nach Norden, Eisack nach Süden"
   quelle_url: "https://de.wikipedia.org/wiki/Wipptal"
+
+- name: "Passeiertal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Passer"
+  laenge_km: 50
+  bemerkung: "Seitental des Etschtals bei Meran; Timmelsjoch-Südrampe"
+  quelle_url: "https://de.wikipedia.org/wiki/Passeier"
 
 - name: "Stubaital"
   geschlecht: "n"
@@ -115,6 +131,14 @@
   bemerkung: "Pinzgau + Pongau + Tennengau + Flachgau; alpiner Abschnitt bis Salzburg (~180 km)"
   quelle_url: "https://de.wikipedia.org/wiki/Salzach"
 
+- name: "Fuscher Tal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Fuscher Ache"
+  laenge_km: 28
+  bemerkung: "Nordrampe der Großglockner Hochalpenstraße"
+  quelle_url: "https://de.wikipedia.org/wiki/Fuscher_Ache"
+
 - name: "Gasteinertal"
   geschlecht: "n"
   geometrie_quelle: "osm"
@@ -128,6 +152,13 @@
   fluss: "Saalach (Oberlauf)"
   laenge_km: 30
   quelle_url: "https://de.wikipedia.org/wiki/Glemmtal"
+
+- name: "Lungau"
+  geschlecht: "m"
+  geometrie_quelle: "river"
+  fluss: "Mur (Oberlauf)"
+  bemerkung: "Talschaft im südöstlichen Salzburg; Tauernpass-Südrampe"
+  quelle_url: "https://de.wikipedia.org/wiki/Lungau"
 
 # ══════════════════════════════════════════════════════════
 # Etsch-System
@@ -232,9 +263,33 @@
   laenge_km: 30
   quelle_url: "https://de.wikipedia.org/wiki/Klostertal"
 
+- name: "Albulatal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Albula"
+  laenge_km: 20
+  quelle_url: "https://de.wikipedia.org/wiki/Albulatal"
+
+- name: "Oberhalbstein"
+  alternativname: "Surses"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Julia (Gelgia)"
+  laenge_km: 25
+  bemerkung: "Tiefencastel–Julierpass; Zufluss zum Hinterrhein"
+  quelle_url: "https://de.wikipedia.org/wiki/Oberhalbstein"
+
 # ══════════════════════════════════════════════════════════
 # Rhône-System
 # ══════════════════════════════════════════════════════════
+
+- name: "Urseren"
+  geschlecht: "f"
+  geometrie_quelle: "river"
+  fluss: "Reuss (Oberlauf)"
+  laenge_km: 15
+  bemerkung: "Hochtal bei Andermatt; Kreuzung Furka/Oberalp/Gotthard"
+  quelle_url: "https://de.wikipedia.org/wiki/Ursern"
 
 - name: "Rhônetal"
   geschlecht: "n"
@@ -340,6 +395,30 @@
   bemerkung: "Barcelonnette; bekanntes Segelfluggebiet"
   quelle_url: "https://fr.wikipedia.org/wiki/Vall%C3%A9e_de_l%27Ubaye"
 
+- name: "Briançonnais"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Durance (Oberlauf)"
+  laenge_km: 30
+  bemerkung: "Hochtal um Briançon; Kreuzung Galibier/Montgenèvre/Izoard"
+  quelle_url: "https://fr.wikipedia.org/wiki/Brian%C3%A7onnais"
+
+- name: "Guisane-Tal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Guisane"
+  laenge_km: 28
+  bemerkung: "Col du Lautaret bis Briançon; Nebenfluss der Durance"
+  quelle_url: "https://de.wikipedia.org/wiki/Guisane"
+
+- name: "Tinée-Tal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Tinée"
+  laenge_km: 70
+  bemerkung: "Seealpen; Col de la Bonette–Var; Nebenfluss des Var"
+  quelle_url: "https://de.wikipedia.org/wiki/Tin%C3%A9e"
+
 # ══════════════════════════════════════════════════════════
 # Drau-System
 # ══════════════════════════════════════════════════════════
@@ -367,12 +446,28 @@
   laenge_km: 75
   quelle_url: "https://de.wikipedia.org/wiki/M%C3%BCrztal"
 
+- name: "Schwarzatal"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Schwarza"
+  laenge_km: 66
+  bemerkung: "Niederösterreich; Semmering-Nordrampe; Quellfluss der Leitha"
+  quelle_url: "https://de.wikipedia.org/wiki/Schwarza_(Leitha)"
+
 - name: "Gailtal"
   geschlecht: "n"
   geometrie_quelle: "osm"
   fluss: "Gail"
   laenge_km: 120
   quelle_url: "https://de.wikipedia.org/wiki/Gailtal"
+
+- name: "Val But"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "But"
+  laenge_km: 30
+  bemerkung: "Karnische Alpen, Südrampe Plöckenpass; mündet bei Tolmezzo in den Tagliamento"
+  quelle_url: "https://it.wikipedia.org/wiki/Val_But"
 
 - name: "Lesachtal"
   geschlecht: "n"
@@ -556,3 +651,20 @@
   fluss: "Simme"
   laenge_km: 60
   quelle_url: "https://de.wikipedia.org/wiki/Simmental"
+
+- name: "Bergell"
+  alternativname: "Val Bregaglia"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Mera"
+  laenge_km: 25
+  bemerkung: "Malojapass bis Chiavenna; CH/IT-Grenztal"
+  quelle_url: "https://de.wikipedia.org/wiki/Bergell"
+
+- name: "Val San Giacomo"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Liro"
+  laenge_km: 25
+  bemerkung: "Südrampe Splügenpass; Lombardei"
+  quelle_url: "https://de.wikipedia.org/wiki/Val_San_Giacomo"

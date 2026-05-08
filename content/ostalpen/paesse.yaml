@@ -74,7 +74,7 @@
   lon: 10.4533
   hoehe: 2757
   azimut: 40
-  taeler: ["Vinschgau", "Valtellina"]
+  taeler: ["Vinschgau", "Veltlintal"]
 
 - name: "Plöckenpass"
   geschlecht: "m"
@@ -82,7 +82,7 @@
   lon: 12.9428
   hoehe: 1360
   azimut: 170
-  taeler: ["Gailtal", "Val Pontaiba"]
+  taeler: ["Gailtal", "Val But"]
 
 - name: "Berninapass"
   geschlecht: "m"
@@ -90,7 +90,7 @@
   lon: 10.0278
   hoehe: 2328
   azimut: 140
-  taeler: ["Engadin", "Valtellina"]
+  taeler: ["Engadin", "Veltlintal"]
 
 - name: "Julierpass"
   geschlecht: "m"
@@ -106,7 +106,7 @@
   lon: 9.6956
   hoehe: 1815
   azimut: 45
-  taeler: ["Engadin", "Val Bregaglia"]
+  taeler: ["Engadin", "Bergell"]
 
 - name: "Flüelapass"
   geschlecht: "m"
