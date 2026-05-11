@@ -11,6 +11,8 @@
 #   geometrie_quelle: "osm" oder "river" (Fallback über Fluss-Geometrie)
 #   fluss:            Referenzfluss (aus Wikipedia)
 #   laenge_km:        Tallänge in km (laut Wikipedia, ggf. geschätzt)
+#   trennt:           [Gebirgsgruppe links, Gebirgsgruppe rechts] — falls das Tal
+#                     eine Grenze zwischen zwei Gebirgsgruppen bildet (N/W zuerst)
 #   quelle_url:       Wikipedia-Artikel
 #   bemerkung:        Optionaler Hinweis
 #
@@ -34,6 +36,7 @@
   geometrie_quelle: "osm"
   fluss: "Inn"
   laenge_km: 90
+  trennt: ["Lechtaler Alpen", "Ötztaler Alpen"]
   bemerkung: "Landeck–Innsbruck; zentralalpines Haupttal, thermisch aktiv"
   quelle_url: "https://de.wikipedia.org/wiki/Oberinntal"
 
@@ -42,6 +45,7 @@
   geometrie_quelle: "osm"
   fluss: "Inn"
   laenge_km: 90
+  trennt: ["Karwendel", "Kitzbüheler Alpen"]
   bemerkung: "Innsbruck–Kufstein; Austritt ins Alpenvorland"
   quelle_url: "https://de.wikipedia.org/wiki/Unterinntal"
 
@@ -64,6 +68,7 @@
   geometrie_quelle: "osm"
   fluss: "Ötztaler Ache"
   laenge_km: 65
+  trennt: ["Stubaier Alpen", "Ötztaler Alpen"]
   bemerkung: "Längstes Seitental Tirols; Timmelsjoch-Nordrampe"
   quelle_url: "https://de.wikipedia.org/wiki/%C3%96tztal"
 
@@ -88,6 +93,7 @@
   geometrie_quelle: "osm"
   fluss: "Trisanna"
   laenge_km: 40
+  trennt: ["Silvretta", "Verwall"]
   bemerkung: "Silvretta-Nordseite; Ischgl–Galtür"
   quelle_url: "https://de.wikipedia.org/wiki/Paznaun"
 
@@ -96,6 +102,7 @@
   geometrie_quelle: "river"
   fluss: "Rosanna/Sanna"
   laenge_km: 25
+  trennt: ["Lechtaler Alpen", "Verwall"]
   bemerkung: "Westliches Seitental des Oberinntals; Arlberg-Ostrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Stanzer_Tal"
 
@@ -104,6 +111,7 @@
   geometrie_quelle: "osm"
   fluss: "Sill (Nordseite) / Eisack (Südseite)"
   laenge_km: 70
+  trennt: ["Stubaier Alpen", "Tuxer Alpen"]
   bemerkung: "Quertäler beiderseits des Brenners; Sill nach Norden, Eisack nach Süden"
   quelle_url: "https://de.wikipedia.org/wiki/Wipptal"
 
@@ -120,6 +128,7 @@
   geometrie_quelle: "osm"
   fluss: "Ruetz"
   laenge_km: 28
+  trennt: ["Stubaier Alpen", "Tuxer Alpen"]
   bemerkung: "Südliches Seitental bei Innsbruck; Stubaier Gletscher"
   quelle_url: "https://de.wikipedia.org/wiki/Stubaital"
 
@@ -128,6 +137,7 @@
   geometrie_quelle: "osm"
   fluss: "Ziller"
   laenge_km: 32
+  trennt: ["Tuxer Alpen", "Zillertaler Alpen"]
   bemerkung: "Südöstliches Seitental des Unterinntals; Zillertaler Alpen"
   quelle_url: "https://de.wikipedia.org/wiki/Zillertal"
 
@@ -136,6 +146,7 @@
   geometrie_quelle: "osm"
   fluss: "Salzach"
   laenge_km: 225
+  trennt: ["Kitzbüheler Alpen", "Hohe Tauern"]
   bemerkung: "Pinzgau + Pongau + Tennengau + Flachgau; alpiner Abschnitt bis Salzburg (~180 km)"
   quelle_url: "https://de.wikipedia.org/wiki/Salzach"
 
@@ -152,6 +163,7 @@
   geometrie_quelle: "osm"
   fluss: "Gasteiner Ache"
   laenge_km: 40
+  trennt: ["Ankogelgruppe", "Goldberggruppe"]
   bemerkung: "Südliches Seitental der Salzach; Bad Gastein, Tauerntunnel"
   quelle_url: "https://de.wikipedia.org/wiki/Gasteinertal"
 
@@ -204,6 +216,7 @@
   geometrie_quelle: "osm"
   fluss: "Eisack (Isarco)"
   laenge_km: 80
+  trennt: ["Sarntaler Alpen", "Dolomiten"]
   bemerkung: "Bozen–Brenner; zentrales Quertal Südtirols"
   quelle_url: "https://de.wikipedia.org/wiki/Eisacktal"
 
@@ -229,6 +242,7 @@
   geometrie_quelle: "osm"
   fluss: "Gader (Gadera)"
   laenge_km: 35
+  trennt: ["Dolomiten", "Zillertaler Alpen"]
   bemerkung: "Ladinisches Tal; Seitental des Eisacks bei Brixen"
   quelle_url: "https://de.wikipedia.org/wiki/Gadertal"
 
@@ -257,6 +271,7 @@
   geometrie_quelle: "river"
   fluss: "Hinterrhein"
   laenge_km: 64
+  trennt: ["Plattagruppe", "Plessur-Alpen"]
   bemerkung: "Splügen-/San-Bernardino-Nordrampe; Via-Mala-Schlucht"
   quelle_url: "https://de.wikipedia.org/wiki/Hinterrhein"
 
@@ -265,6 +280,7 @@
   geometrie_quelle: "river"
   fluss: "Landquart"
   laenge_km: 40
+  trennt: ["Rätikon", "Plessur-Alpen"]
   bemerkung: "Klosters–Landquart; Nordrampe Flüelapass/Vereina"
   quelle_url: "https://de.wikipedia.org/wiki/Pr%C3%A4ttigau"
 
@@ -273,6 +289,7 @@
   geometrie_quelle: "osm"
   fluss: "Ill"
   laenge_km: 39
+  trennt: ["Rätikon", "Silvretta"]
   bemerkung: "Bielerhöhe-Nordrampe; Silvretta-Westseite"
   quelle_url: "https://de.wikipedia.org/wiki/Montafon"
 
@@ -281,6 +298,7 @@
   geometrie_quelle: "osm"
   fluss: "Alfenz"
   laenge_km: 30
+  trennt: ["Lechquellengebirge", "Verwall"]
   bemerkung: "Bludenz–Arlbergpass; Arlberg-Westrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Klostertal"
 
@@ -289,6 +307,7 @@
   geometrie_quelle: "river"
   fluss: "Albula"
   laenge_km: 20
+  trennt: ["Albula-Alpen", "Plessur-Alpen"]
   bemerkung: "Tiefencastel–Albulapass; Verbindung Rheintal–Engadin"
   quelle_url: "https://de.wikipedia.org/wiki/Albulatal"
 
@@ -458,6 +477,7 @@
   geometrie_quelle: "osm"
   fluss: "Drau (Drava)"
   laenge_km: 260
+  trennt: ["Kreuzeckgruppe", "Gailtaler Alpen"]
   bemerkung: "Oberlauf = Pustertal (bis Lienz); Drautal i.e.S. ab Lienz; Längstalfurche Kärntens"
   quelle_url: "https://de.wikipedia.org/wiki/Drautal_in_%C3%96sterreich"
 
@@ -474,6 +494,7 @@
   geometrie_quelle: "osm"
   fluss: "Mürz"
   laenge_km: 75
+  trennt: ["Hochschwabgruppe", "Randgebirge östlich der Mur"]
   bemerkung: "Semmering-Westrampe; Verbindung Ennstal–Wiener Becken"
   quelle_url: "https://de.wikipedia.org/wiki/M%C3%BCrztal"
 
@@ -490,6 +511,7 @@
   geometrie_quelle: "osm"
   fluss: "Gail"
   laenge_km: 120
+  trennt: ["Gailtaler Alpen", "Karnischer Hauptkamm"]
   bemerkung: "Karnische Alpen-Nordseite; Längstal parallel zum Drautal"
   quelle_url: "https://de.wikipedia.org/wiki/Gailtal"
 
@@ -506,6 +528,7 @@
   geometrie_quelle: "osm"
   fluss: "Gail (Oberlauf)"
   laenge_km: 20
+  trennt: ["Gailtaler Alpen", "Karnischer Hauptkamm"]
   bemerkung: "Oberster Abschnitt des Gailtals; Grenzgebiet Osttirol/Kärnten"
   quelle_url: "https://de.wikipedia.org/wiki/Lesachtal"
 
@@ -514,6 +537,7 @@
   geometrie_quelle: "osm"
   fluss: "Isel"
   laenge_km: 27
+  trennt: ["Venedigergruppe", "Schobergruppe"]
   bemerkung: "Matrei–Lienz; Felbertauern-Südrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Iseltal"
 
@@ -522,6 +546,7 @@
   geometrie_quelle: "osm"
   fluss: "Schwarzach"
   laenge_km: 30
+  trennt: ["Venedigergruppe", "Villgratner Berge"]
   bemerkung: "St. Jakob – St. Veit – Hopfgarten; Nebenfluss der Isel"
   quelle_url: "https://de.wikipedia.org/wiki/Defereggental"
 
@@ -530,6 +555,7 @@
   geometrie_quelle: "osm"
   fluss: "Möll"
   laenge_km: 80
+  trennt: ["Glocknergruppe", "Kreuzeckgruppe"]
   bemerkung: "Großglockner-Südrampe; Heiligenblut–Möllbrücke"
   quelle_url: "https://de.wikipedia.org/wiki/M%C3%B6lltal"
 
@@ -538,6 +564,7 @@
   geometrie_quelle: "osm"
   fluss: "Lavant"
   laenge_km: 64
+  trennt: ["Lavanttaler Alpen", "Karawanken und Bachergebirge"]
   bemerkung: "Östlich der Saualpe; Wolfsberg; Übergang ins Grazer Becken"
   quelle_url: "https://de.wikipedia.org/wiki/Lavanttal"
 
@@ -546,6 +573,7 @@
   geometrie_quelle: "osm"
   fluss: "Gurk"
   laenge_km: 120
+  trennt: ["Gurktaler Alpen", "Lavanttaler Alpen"]
   bemerkung: "Im engeren Sinn nur Mittleres Gurktal (Albeck–Althofen); Gurk = 157 km gesamt"
   quelle_url: "https://de.wikipedia.org/wiki/Gurktal"
 
@@ -562,6 +590,7 @@
   geometrie_quelle: "river"
   fluss: "Palten"
   laenge_km: 38
+  trennt: ["Ennstaler Alpen", "Rottenmanner und Wölzer Tauern"]
   bemerkung: "Trieben–Selzthal; Schoberpass-Nordrampe, Verbindung Ennstal–Murtal"
   quelle_url: "https://de.wikipedia.org/wiki/Paltental"
 
@@ -570,6 +599,7 @@
   geometrie_quelle: "river"
   fluss: "Liesing"
   laenge_km: 39
+  trennt: ["Ennstaler Alpen", "Seckauer Tauern"]
   bemerkung: "Schoberpass–Judenburg; Verbindung Ennstal–Murtal (Südrampe)"
   quelle_url: "https://de.wikipedia.org/wiki/Liesing_(Mur)"
 
@@ -582,6 +612,7 @@
   geometrie_quelle: "osm"
   fluss: "Enns"
   laenge_km: 254
+  trennt: ["Dachsteingebirge", "Schladminger Tauern"]
   bemerkung: "Alpiner Abschnitt ca. Radstadt–Hieflau (~150 km); danach Voralpen"
   quelle_url: "https://de.wikipedia.org/wiki/Enns_(Fluss)"
 
@@ -590,6 +621,7 @@
   geometrie_quelle: "osm"
   fluss: "Lech"
   laenge_km: 75
+  trennt: ["Allgäuer Alpen", "Lechtaler Alpen"]
   bemerkung: "Ab Füssen ins Alpenvorland; Lech gesamt 256 km bis Donau"
   quelle_url: "https://de.wikipedia.org/wiki/Lechtal"
 
@@ -608,6 +640,7 @@
   geometrie_quelle: "river"
   fluss: "Adda"
   laenge_km: 120
+  trennt: ["Bernina-Alpen", "Bergamasker Alpen"]
   bemerkung: "Sondrio–Comer See; Stilfser-/Bernina-Südrampe"
   quelle_url: "https://it.wikipedia.org/wiki/Valtellina"
 
@@ -616,6 +649,7 @@
   geometrie_quelle: "river"
   fluss: "Oglio"
   laenge_km: 100
+  trennt: ["Adamello-Presanella-Alpen", "Bergamasker Alpen"]
   bemerkung: "Tonalepass-Westrampe; Oglio bis Iseosee"
   quelle_url: "https://it.wikipedia.org/wiki/Val_Camonica"
 
@@ -701,6 +735,7 @@
   geometrie_quelle: "river"
   fluss: "Mera"
   laenge_km: 25
+  trennt: ["Bernina-Alpen", "Albula-Alpen"]
   bemerkung: "Malojapass bis Chiavenna; CH/IT-Grenztal"
   quelle_url: "https://de.wikipedia.org/wiki/Bergell"
 
