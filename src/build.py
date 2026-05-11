@@ -540,11 +540,26 @@ def build_taeler_notes(
         display = f"{name} ({altname})" if altname else name
         # Hierarchie-Kette: Stubaital → Wipptal → Unterinntal → Inntal
         chain = get_drainage_chain(name)
-        extra = " → ".join([name] + chain) if chain else ""
+        trennt = item.get("trennt", [])
+
+        # Extra-Zeilen für Rückseite
+        extra_parts: list[str] = []
+        if trennt:
+            extra_parts.append(f"Trennt: {trennt[0]} | {trennt[1]}")
         if chain:
-            question = f"Wo liegt {art} {name} und in welche Täler mündet es?"
-        else:
-            question = f"Wo liegt {art} {name}?"
+            extra_parts.append(" → ".join([name] + chain))
+        bemerkung = item.get("bemerkung", "")
+        if bemerkung:
+            extra_parts.append(f"<i>{bemerkung}</i>")
+        extra = "<br>".join(extra_parts)
+
+        # Frage für Vorderseite
+        question = f"Wo liegt {art} {name}?"
+        if trennt:
+            question += " Welche Gebirgsgruppen trennt es?"
+        if chain:
+            question += " In welche Täler mündet es?"
+
         notes.append(genanki.Note(
             model=model,
             fields=[
