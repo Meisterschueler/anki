@@ -34,6 +34,7 @@
   geometrie_quelle: "osm"
   fluss: "Inn"
   laenge_km: 90
+  bemerkung: "Landeck–Innsbruck; zentralalpines Haupttal, thermisch aktiv"
   quelle_url: "https://de.wikipedia.org/wiki/Oberinntal"
 
 - name: "Unterinntal"
@@ -41,6 +42,7 @@
   geometrie_quelle: "osm"
   fluss: "Inn"
   laenge_km: 90
+  bemerkung: "Innsbruck–Kufstein; Austritt ins Alpenvorland"
   quelle_url: "https://de.wikipedia.org/wiki/Unterinntal"
 
 - name: "Oberengadin"
@@ -62,6 +64,7 @@
   geometrie_quelle: "osm"
   fluss: "Ötztaler Ache"
   laenge_km: 65
+  bemerkung: "Längstes Seitental Tirols; Timmelsjoch-Nordrampe"
   quelle_url: "https://de.wikipedia.org/wiki/%C3%96tztal"
 
 - name: "Kaunertal"
@@ -69,6 +72,7 @@
   geometrie_quelle: "osm"
   fluss: "Fagge"
   laenge_km: 20
+  bemerkung: "Südliches Seitental bei Prutz; Gletschergebiet"
   quelle_url: "https://de.wikipedia.org/wiki/Kaunertal"
 
 - name: "Pitztal"
@@ -76,6 +80,7 @@
   geometrie_quelle: "osm"
   fluss: "Pitze"
   laenge_km: 40
+  bemerkung: "Parallel zum Ötztal; Gletschergebiet (Pitztaler Gletscher)"
   quelle_url: "https://de.wikipedia.org/wiki/Pitztal"
 
 - name: "Paznaun"
@@ -83,6 +88,7 @@
   geometrie_quelle: "osm"
   fluss: "Trisanna"
   laenge_km: 40
+  bemerkung: "Silvretta-Nordseite; Ischgl–Galtür"
   quelle_url: "https://de.wikipedia.org/wiki/Paznaun"
 
 - name: "Stanzer Tal"
@@ -114,6 +120,7 @@
   geometrie_quelle: "osm"
   fluss: "Ruetz"
   laenge_km: 28
+  bemerkung: "Südliches Seitental bei Innsbruck; Stubaier Gletscher"
   quelle_url: "https://de.wikipedia.org/wiki/Stubaital"
 
 - name: "Zillertal"
@@ -121,6 +128,7 @@
   geometrie_quelle: "osm"
   fluss: "Ziller"
   laenge_km: 32
+  bemerkung: "Südöstliches Seitental des Unterinntals; Zillertaler Alpen"
   quelle_url: "https://de.wikipedia.org/wiki/Zillertal"
 
 - name: "Salzachtal"
@@ -144,6 +152,7 @@
   geometrie_quelle: "osm"
   fluss: "Gasteiner Ache"
   laenge_km: 40
+  bemerkung: "Südliches Seitental der Salzach; Bad Gastein, Tauerntunnel"
   quelle_url: "https://de.wikipedia.org/wiki/Gasteinertal"
 
 - name: "Glemmtal"
@@ -151,6 +160,7 @@
   geometrie_quelle: "osm"
   fluss: "Saalach (Oberlauf)"
   laenge_km: 30
+  bemerkung: "Oberlauf der Saalach; Saalbach-Hinterglemm"
   quelle_url: "https://de.wikipedia.org/wiki/Glemmtal"
 
 - name: "Lungau"
@@ -177,6 +187,7 @@
   geometrie_quelle: "osm"
   fluss: "Etsch"
   laenge_km: 71
+  bemerkung: "Oberstes Etschtal; Reschen–Meran; sonniges Längstal"
   quelle_url: "https://de.wikipedia.org/wiki/Vinschgau"
 
 - name: "Münstertal"
@@ -185,6 +196,7 @@
   geometrie_quelle: "osm"
   fluss: "Rambach (Rom)"
   laenge_km: 25
+  bemerkung: "Grenztal CH/IT; Ofenpass-Südrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Val_M%C3%BCstair"
 
 - name: "Eisacktal"
@@ -192,6 +204,7 @@
   geometrie_quelle: "osm"
   fluss: "Eisack (Isarco)"
   laenge_km: 80
+  bemerkung: "Bozen–Brenner; zentrales Quertal Südtirols"
   quelle_url: "https://de.wikipedia.org/wiki/Eisacktal"
 
 - name: "Sarntal"
@@ -199,6 +212,7 @@
   geometrie_quelle: "osm"
   fluss: "Talfer"
   laenge_km: 45
+  bemerkung: "Nördlich von Bozen; Verbindung Etschtal–Penserjoch"
   quelle_url: "https://de.wikipedia.org/wiki/Sarntal"
 
 - name: "Pustertal"
@@ -215,6 +229,7 @@
   geometrie_quelle: "osm"
   fluss: "Gader (Gadera)"
   laenge_km: 35
+  bemerkung: "Ladinisches Tal; Seitental des Eisacks bei Brixen"
   quelle_url: "https://de.wikipedia.org/wiki/Gadertal"
 
 # ══════════════════════════════════════════════════════════
@@ -226,6 +241,7 @@
   geometrie_quelle: "osm"
   fluss: "Alpenrhein"
   laenge_km: 90
+  bemerkung: "Alpenrhein: Chur–Bodensee; breites Grabenbruchtal"
   quelle_url: "https://de.wikipedia.org/wiki/Alpenrheintal"
 
 - name: "Vorderrheintal (Surselva)"
@@ -233,6 +249,7 @@
   geometrie_quelle: "river"
   fluss: "Vorderrhein"
   laenge_km: 76
+  bemerkung: "Disentis–Chur; Oberalppass-Nordrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Surselva"
 
 - name: "Hinterrheintal"
@@ -240,6 +257,7 @@
   geometrie_quelle: "river"
   fluss: "Hinterrhein"
   laenge_km: 64
+  bemerkung: "Splügen-/San-Bernardino-Nordrampe; Via-Mala-Schlucht"
   quelle_url: "https://de.wikipedia.org/wiki/Hinterrhein"
 
 - name: "Prättigau"
@@ -247,6 +265,7 @@
   geometrie_quelle: "river"
   fluss: "Landquart"
   laenge_km: 40
+  bemerkung: "Klosters–Landquart; Nordrampe Flüelapass/Vereina"
   quelle_url: "https://de.wikipedia.org/wiki/Pr%C3%A4ttigau"
 
 - name: "Montafon"
@@ -254,6 +273,7 @@
   geometrie_quelle: "osm"
   fluss: "Ill"
   laenge_km: 39
+  bemerkung: "Bielerhöhe-Nordrampe; Silvretta-Westseite"
   quelle_url: "https://de.wikipedia.org/wiki/Montafon"
 
 - name: "Klostertal"
@@ -261,6 +281,7 @@
   geometrie_quelle: "osm"
   fluss: "Alfenz"
   laenge_km: 30
+  bemerkung: "Bludenz–Arlbergpass; Arlberg-Westrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Klostertal"
 
 - name: "Albulatal"
@@ -268,6 +289,7 @@
   geometrie_quelle: "river"
   fluss: "Albula"
   laenge_km: 20
+  bemerkung: "Tiefencastel–Albulapass; Verbindung Rheintal–Engadin"
   quelle_url: "https://de.wikipedia.org/wiki/Albulatal"
 
 - name: "Oberhalbstein"
@@ -312,6 +334,7 @@
   geometrie_quelle: "osm"
   fluss: "Isère"
   laenge_km: 80
+  bemerkung: "Obere Isère; Bourg-Saint-Maurice; Petit-St-Bernard-Nordrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Tarentaise"
 
 - name: "Mauriennetal"
@@ -319,6 +342,7 @@
   geometrie_quelle: "osm"
   fluss: "Arc"
   laenge_km: 125
+  bemerkung: "Arc-Tal; Mont-Cenis-/Galibier-Nordrampe; Fréjus-Tunnel"
   quelle_url: "https://fr.wikipedia.org/wiki/Maurienne"
 
 - name: "Arvetal"
@@ -326,6 +350,7 @@
   geometrie_quelle: "river"
   fluss: "Arve"
   laenge_km: 107
+  bemerkung: "Chamonix–Genf; Mont-Blanc-Nordseite"
   quelle_url: "https://fr.wikipedia.org/wiki/Arve_(rivi%C3%A8re)"
 
 - name: "Durancetal"
@@ -341,6 +366,7 @@
   geometrie_quelle: "osm"
   fluss: "Mattervispa"
   laenge_km: 25
+  bemerkung: "Zermatt–Visp; steiles Engtal unter dem Matterhorn"
   quelle_url: "https://de.wikipedia.org/wiki/Mattertal"
 
 - name: "Saastal"
@@ -348,6 +374,7 @@
   geometrie_quelle: "osm"
   fluss: "Saaser Vispa"
   laenge_km: 20
+  bemerkung: "Parallel zum Mattertal; Saas-Fee; Gletschergebiet"
   quelle_url: "https://de.wikipedia.org/wiki/Saastal"
 
 - name: "Lötschental"
@@ -355,6 +382,7 @@
   geometrie_quelle: "osm"
   fluss: "Lonza"
   laenge_km: 27
+  bemerkung: "Grösstes nördliches Seitental des Rhônetals; Lötschbergtunnel"
   quelle_url: "https://de.wikipedia.org/wiki/L%C3%B6tschental"
 
 - name: "Val d'Hérens"
@@ -362,6 +390,7 @@
   geometrie_quelle: "river"
   fluss: "Borgne"
   laenge_km: 30
+  bemerkung: "Evolène–Sion; südliches Seitental des Rhônetals"
   quelle_url: "https://de.wikipedia.org/wiki/Val_d%E2%80%99H%C3%A9rens"
 
 - name: "Val d'Anniviers"
@@ -369,6 +398,7 @@
   geometrie_quelle: "river"
   fluss: "Navizence"
   laenge_km: 25
+  bemerkung: "Sierre–Zinal; steiles Walliser Seitental"
   quelle_url: "https://de.wikipedia.org/wiki/Val_d%E2%80%99Anniviers"
 
 - name: "Grésivaudan"
@@ -444,6 +474,7 @@
   geometrie_quelle: "osm"
   fluss: "Mürz"
   laenge_km: 75
+  bemerkung: "Semmering-Westrampe; Verbindung Ennstal–Wiener Becken"
   quelle_url: "https://de.wikipedia.org/wiki/M%C3%BCrztal"
 
 - name: "Schwarzatal"
@@ -459,6 +490,7 @@
   geometrie_quelle: "osm"
   fluss: "Gail"
   laenge_km: 120
+  bemerkung: "Karnische Alpen-Nordseite; Längstal parallel zum Drautal"
   quelle_url: "https://de.wikipedia.org/wiki/Gailtal"
 
 - name: "Val But"
@@ -482,6 +514,7 @@
   geometrie_quelle: "osm"
   fluss: "Isel"
   laenge_km: 27
+  bemerkung: "Matrei–Lienz; Felbertauern-Südrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Iseltal"
 
 - name: "Defereggental"
@@ -497,6 +530,7 @@
   geometrie_quelle: "osm"
   fluss: "Möll"
   laenge_km: 80
+  bemerkung: "Großglockner-Südrampe; Heiligenblut–Möllbrücke"
   quelle_url: "https://de.wikipedia.org/wiki/M%C3%B6lltal"
 
 - name: "Lavanttal"
@@ -504,6 +538,7 @@
   geometrie_quelle: "osm"
   fluss: "Lavant"
   laenge_km: 64
+  bemerkung: "Östlich der Saualpe; Wolfsberg; Übergang ins Grazer Becken"
   quelle_url: "https://de.wikipedia.org/wiki/Lavanttal"
 
 - name: "Gurktal"
@@ -564,6 +599,7 @@
   geometrie_quelle: "river"
   fluss: "Dora Baltea"
   laenge_km: 100
+  bemerkung: "Mont-Blanc-/Gr.-St.-Bernhard-Südrampe; trocken-warmes Klima"
   quelle_url: "https://it.wikipedia.org/wiki/Valle_d%27Aosta"
 
 - name: "Veltlintal"
@@ -572,6 +608,7 @@
   geometrie_quelle: "river"
   fluss: "Adda"
   laenge_km: 120
+  bemerkung: "Sondrio–Comer See; Stilfser-/Bernina-Südrampe"
   quelle_url: "https://it.wikipedia.org/wiki/Valtellina"
 
 - name: "Val Camonica"
@@ -579,6 +616,7 @@
   geometrie_quelle: "river"
   fluss: "Oglio"
   laenge_km: 100
+  bemerkung: "Tonalepass-Westrampe; Oglio bis Iseosee"
   quelle_url: "https://it.wikipedia.org/wiki/Val_Camonica"
 
 - name: "Eschental"
@@ -604,6 +642,7 @@
   geometrie_quelle: "osm"
   fluss: "Moesa"
   laenge_km: 35
+  bemerkung: "San-Bernardino-Südrampe; Bellinzona-Nordseite"
   quelle_url: "https://de.wikipedia.org/wiki/Misox"
 
 - name: "Maggiatal"
@@ -612,6 +651,7 @@
   geometrie_quelle: "osm"
   fluss: "Maggia"
   laenge_km: 50
+  bemerkung: "Grösstes Tessiner Seitental; steil, eng, wenig besiedelt"
   quelle_url: "https://de.wikipedia.org/wiki/Maggiatal"
 
 - name: "Reusstal"
@@ -627,6 +667,7 @@
   geometrie_quelle: "osm"
   fluss: "Aare"
   laenge_km: 30
+  bemerkung: "Grimsel-/Sustenpass-Nordrampe; Aaretal-Oberlauf"
   quelle_url: "https://de.wikipedia.org/wiki/Haslital"
 
 - name: "Susatal"
@@ -635,6 +676,7 @@
   geometrie_quelle: "osm"
   fluss: "Dora Riparia"
   laenge_km: 90
+  bemerkung: "Montgenèvre-/Fréjus-Ostrampe; Turin-Westzugang"
   quelle_url: "https://de.wikipedia.org/wiki/Susatal"
 
 - name: "Lauterbrunnental"
@@ -650,6 +692,7 @@
   geometrie_quelle: "osm"
   fluss: "Simme"
   laenge_km: 60
+  bemerkung: "Rawilpass-Region; Zweisimmen–Thun; Berner Oberland"
   quelle_url: "https://de.wikipedia.org/wiki/Simmental"
 
 - name: "Bergell"
