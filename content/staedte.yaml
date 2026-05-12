@@ -118,18 +118,12 @@ zusaetzlich:
   - name: "Triest"
     lat: 45.6496
     lon: 13.7768
-  - name: "Turin"
-    lat: 45.0703
-    lon: 7.6869
   - name: "Unterwössen"
     lat: 47.7367
     lon: 12.4700
   - name: "Vaduz"
     lat: 47.1410
     lon: 9.5215
-  - name: "Valence"
-    lat: 44.9334
-    lon: 4.8924
   - name: "Venedig"
     lat: 45.4408
     lon: 12.3155
@@ -145,6 +139,3 @@ zusaetzlich:
   - name: "Zell am See"
     lat: 47.3233
     lon: 12.7958
-  - name: "Zürich"
-    lat: 47.3769
-    lon: 8.5417

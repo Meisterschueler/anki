@@ -16,6 +16,7 @@
             - Kaunertal
             - Pitztal
             - Paznaun
+            - Stanzer Tal
         - Wipptal:
             - Stubaital
         - Zillertal
@@ -27,6 +28,7 @@
 - Etschtal:
     - Vinschgau:
         - Münstertal
+    - Passeiertal
     - Eisacktal:
         - Sarntal
         - Pustertal:
@@ -35,7 +37,8 @@
 # ── Rhein-System ────────────────────────────────────────
 - Rheintal:
     - Vorderrheintal (Surselva)
-    - Hinterrheintal
+    - Hinterrheintal:
+        - Albulatal
     - Prättigau
     - Montafon
     - Klostertal
@@ -50,6 +53,7 @@
     - Arvetal
     - Durancetal:
         - Ubaye-Tal
+        - Briançonnais
     - Mattertal
     - Saastal
     - Lötschental
@@ -76,12 +80,14 @@
     - Paltental
 - Aostatal
 - Veltlintal
+- Val San Giacomo
 - Val Camonica
 - Eschental
 - Leventina:
     - Misox
     - Maggiatal
-- Reusstal
+- Reusstal:
+    - Urseren
 - Haslital
 - Susatal
 - Lauterbrunnental

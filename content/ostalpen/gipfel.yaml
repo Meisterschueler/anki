@@ -28,7 +28,7 @@
   lat: 47.4211
   lon: 10.9853
   hoehe: 2962
-  gebirgsgruppe: "Wettersteingebirge"
+  gebirgsgruppe: "Wettersteingebirge und Mieminger Kette"
 
 - name: "Ortler"
   geschlecht: "m"
@@ -59,12 +59,14 @@
   gebirgsgruppe: "Julische Alpen"
 
 - name: "Dachstein"
+  geschlecht: "m"
   lat: 47.4753
   lon: 13.6061
   hoehe: 2995
   gebirgsgruppe: "Dachsteingebirge"
 
 - name: "Hochkönig"
+  geschlecht: "m"
   lat: 47.4189
   lon: 13.0617
   hoehe: 2941
