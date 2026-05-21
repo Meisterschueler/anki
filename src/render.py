@@ -283,7 +283,7 @@ def _render_paesse(region: Region, out_dir: Path, prefix: str) -> None:
 def _render_gebirgsgruppen(
     region: Region, out_dir: Path, prefix: str,
 ) -> None:
-    """Rendert Gebirgsgruppen-Overlays (nur RS: roter Umriss + grüne Nachbarn)."""
+    """Rendert Gebirgsgruppen-Overlays (nur RS: roter Umriss + blaue Nachbarn)."""
     if not region.einteilung:
         logger.warning("Keine Einteilung für %s — Gebirgsgruppen übersprungen", region.key)
         return
@@ -294,10 +294,23 @@ def _render_gebirgsgruppen(
     with open(geojson_path, encoding="utf-8") as f:
         geojson = json.load(f)
 
-    # Feature-Lookup für Nachbar-Suche
+    # Feature-Lookup für Nachbar-Suche (eigenes System)
     feat_by_name: dict[str, dict] = {
         feat["properties"]["name"]: feat for feat in geojson["features"]
     }
+
+    # Alle anderen GeoJSON-Dateien laden für systemübergreifende Nachbarn
+    cross_feat_by_name: dict[str, dict] = {}
+    gg_dir = DATA_DIR / "gebirgsgruppen"
+    for gj_path in gg_dir.glob("*.geojson"):
+        if gj_path.name == f"{region.einteilung}.geojson":
+            continue
+        with open(gj_path, encoding="utf-8") as f:
+            other = json.load(f)
+        for feat in other["features"]:
+            n = feat["properties"]["name"]
+            if n not in feat_by_name:
+                cross_feat_by_name[n] = feat
 
     # Nachbarn aus YAML laden
     yaml_path = CONTENT_DIR / region.key / "gebirgsgruppen.yaml"
@@ -315,13 +328,18 @@ def _render_gebirgsgruppen(
 
         back_path = out_dir / f"{prefix}_gebirgsgruppe_{safe}.{IMG_EXT}"
         if not back_path.exists():
-            # Nachbar-Features zusammensuchen
+            # Nachbar-Features: eigenes System (durchgezogen) vs. anderes (gestrichelt)
             neighbor_names = nachbarn_by_name.get(name, [])
             neighbor_features = [
                 feat_by_name[n] for n in neighbor_names if n in feat_by_name
             ]
+            cross_neighbor_features = [
+                cross_feat_by_name[n] for n in neighbor_names if n in cross_feat_by_name
+            ]
             img = render_gebirgsgruppe_back(
-                region, feature, neighbor_features=neighbor_features,
+                region, feature,
+                neighbor_features=neighbor_features,
+                cross_neighbor_features=cross_neighbor_features,
             )
             if img:
                 save_image(img, back_path)

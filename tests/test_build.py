@@ -152,7 +152,7 @@ class TestTaelerNotes:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_taeler_notes(region, model)
-        assert len(notes) == 35  # 35 Täler mit regionen: [ostalpen]
+        assert len(notes) == 37  # 37 Täler mit regionen: [ostalpen]
         names = [n.fields[0] for n in notes]
         assert "Oberinntal" in names
 

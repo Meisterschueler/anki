@@ -132,13 +132,19 @@ class TestGebirgsgruppen:
                 f"{region}/{g['name']}: nachbarn muss eine Liste sein"
             )
 
-    def test_nachbarn_names_exist(self, gruppen_data):
-        """Alle Nachbar-Referenzen müssen auf existierende Gruppen verweisen."""
+    def test_nachbarn_names_exist(self, gruppen_data, content_dir):
+        """Alle Nachbar-Referenzen müssen auf existierende Gruppen verweisen
+        (eigene Region oder systemübergreifend)."""
         region, items = gruppen_data
-        names = {g["name"] for g in items}
+        # Alle Gruppen aus beiden Regionen sammeln
+        all_names = set()
+        for r in ("ostalpen", "westalpen"):
+            path = content_dir / r / "gebirgsgruppen.yaml"
+            if path.exists():
+                all_names.update(g["name"] for g in load_yaml(path))
         for g in items:
             for n in g.get("nachbarn", []):
-                assert n in names, (
+                assert n in all_names, (
                     f"{region}/{g['name']}: Nachbar '{n}' nicht in Gruppen-Liste"
                 )
 

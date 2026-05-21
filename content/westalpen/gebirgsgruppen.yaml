@@ -16,7 +16,7 @@
   osm_relation_id: 11342353
   grossgliederung: "O"
   geschlecht: "pl"
-  nachbarn: ["Glarner Alpen", "Schwyzer Alpen"]
+  nachbarn: ["Bregenzerwaldgebirge", "Glarner Alpen", "Rätikon", "Schwyzer Alpen"]
 
 - name: "Schwyzer Alpen"
   nr: "70"
@@ -51,7 +51,7 @@
   osm_relation_id: 11342352
   grossgliederung: "O"
   geschlecht: "pl"
-  nachbarn: ["Adula-Alpen", "Appenzeller Alpen", "Gotthard-Gruppe", "Schwyzer Alpen", "Urner Alpen"]
+  nachbarn: ["Adula-Alpen", "Appenzeller Alpen", "Gotthard-Gruppe", "Plessur-Alpen", "Rätikon", "Schwyzer Alpen", "Urner Alpen"]
 
 - name: "Berner Alpen"
   nr: "75"
@@ -65,7 +65,7 @@
   osm_relation_id: 9157715
   grossgliederung: "O"
   geschlecht: "pl"
-  nachbarn: ["Glarner Alpen", "Gotthard-Gruppe", "Tambogruppe", "Tessiner Alpen"]
+  nachbarn: ["Glarner Alpen", "Gotthard-Gruppe", "Plattagruppe", "Plessur-Alpen", "Tambogruppe", "Tessiner Alpen"]
 
 - name: "Gotthard-Gruppe"
   nr: "77"
@@ -79,7 +79,7 @@
   # Keine Gebirgs-Relation in OSM gefunden
   grossgliederung: "O"
   geschlecht: "f"
-  nachbarn: ["Adula-Alpen", "Tessiner Alpen"]
+  nachbarn: ["Adula-Alpen", "Bergamasker Alpen", "Bernina-Alpen", "Plattagruppe", "Tessiner Alpen"]
 
 - name: "Tessiner Alpen"
   nr: "79"

@@ -45,7 +45,7 @@
   geometrie_quelle: "osm"
   fluss: "Inn"
   laenge_km: 90
-  trennt: ["Karwendel", "Kitzbüheler Alpen"]
+  trennt: ["Karwendel", "Tuxer Alpen"]
   bemerkung: "Innsbruck–Kufstein; Austritt ins Alpenvorland"
   quelle_url: "https://de.wikipedia.org/wiki/Unterinntal"
 
@@ -54,8 +54,18 @@
   geometrie_quelle: "osm"
   fluss: "Inn"
   laenge_km: 60
+  trennt: ["Albula-Alpen", "Bernina-Alpen"]
   bemerkung: "Hochtal, Seenplatte (St. Moritzersee, Silvaplanersee, Silsersee)"
   quelle_url: "https://de.wikipedia.org/wiki/Oberengadin"
+
+- name: "Unterengadin"
+  geschlecht: "n"
+  geometrie_quelle: "river"
+  fluss: "Inn"
+  laenge_km: 60
+  trennt: ["Silvretta", "Sesvennagruppe"]
+  bemerkung: "Zernez bis Martina; tief eingeschnittenes Inntal"
+  quelle_url: "https://de.wikipedia.org/wiki/Unterengadin"
 
 - name: "Engadin"
   geschlecht: "n"
@@ -120,6 +130,7 @@
   geometrie_quelle: "river"
   fluss: "Passer"
   laenge_km: 50
+  trennt: ["Ötztaler Alpen", "Stubaier Alpen"]
   bemerkung: "Seitental des Etschtals bei Meran; Timmelsjoch-Südrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Passeier"
 
@@ -146,7 +157,7 @@
   geometrie_quelle: "osm"
   fluss: "Salzach"
   laenge_km: 225
-  trennt: ["Kitzbüheler Alpen", "Hohe Tauern"]
+  trennt: ["Kitzbüheler Alpen", "Venedigergruppe"]
   bemerkung: "Pinzgau + Pongau + Tennengau + Flachgau; alpiner Abschnitt bis Salzburg (~180 km)"
   quelle_url: "https://de.wikipedia.org/wiki/Salzach"
 
@@ -271,7 +282,7 @@
   geometrie_quelle: "river"
   fluss: "Hinterrhein"
   laenge_km: 64
-  trennt: ["Plattagruppe", "Plessur-Alpen"]
+  trennt: ["Adula-Alpen", "Plattagruppe"]
   bemerkung: "Splügen-/San-Bernardino-Nordrampe; Via-Mala-Schlucht"
   quelle_url: "https://de.wikipedia.org/wiki/Hinterrhein"
 
@@ -289,7 +300,7 @@
   geometrie_quelle: "osm"
   fluss: "Ill"
   laenge_km: 39
-  trennt: ["Rätikon", "Silvretta"]
+  trennt: ["Rätikon", "Verwall"]
   bemerkung: "Bielerhöhe-Nordrampe; Silvretta-Westseite"
   quelle_url: "https://de.wikipedia.org/wiki/Montafon"
 
@@ -537,7 +548,7 @@
   geometrie_quelle: "osm"
   fluss: "Isel"
   laenge_km: 27
-  trennt: ["Venedigergruppe", "Schobergruppe"]
+  trennt: ["Schobergruppe", "Villgratner Berge"]
   bemerkung: "Matrei–Lienz; Felbertauern-Südrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Iseltal"
 
@@ -555,7 +566,7 @@
   geometrie_quelle: "osm"
   fluss: "Möll"
   laenge_km: 80
-  trennt: ["Glocknergruppe", "Kreuzeckgruppe"]
+  trennt: ["Glocknergruppe", "Schobergruppe"]
   bemerkung: "Großglockner-Südrampe; Heiligenblut–Möllbrücke"
   quelle_url: "https://de.wikipedia.org/wiki/M%C3%B6lltal"
 

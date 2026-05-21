@@ -627,25 +627,39 @@ def render_gebirgsgruppe_front(
 def render_gebirgsgruppe_back(
     region: Region, polygon_geojson: dict,
     neighbor_features: list[dict] | None = None,
+    cross_neighbor_features: list[dict] | None = None,
 ) -> Image.Image | None:
-    """Gebirgsgruppen-Rückseite: roter Umriss + blaue Nachbarn mit Labels."""
+    """Gebirgsgruppen-Rückseite: roter Umriss + blaue Nachbarn mit Labels.
+
+    neighbor_features: Nachbarn aus demselben System (durchgezogener Umriss)
+    cross_neighbor_features: Nachbarn aus dem anderen System (gestrichelter Umriss)
+    """
     w, h = region.image_size()
     bbox = region.bbox
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
     # Nachbar-Gebirgsgruppen: halbtransparente Füllung + Umriss + Label
+    all_neighbors = []
     if neighbor_features:
+        all_neighbors += [(feat, False) for feat in neighbor_features]
+    if cross_neighbor_features:
+        all_neighbors += [(feat, True) for feat in cross_neighbor_features]
+
+    if all_neighbors:
         try:
             label_font = ImageFont.truetype("arial.ttf", 42)
         except OSError:
             label_font = ImageFont.load_default()
 
         neighbor_fill = (COLOR_NEIGHBOR[0], COLOR_NEIGHBOR[1], COLOR_NEIGHBOR[2], 50)
-        for feat in neighbor_features:
+        for feat, is_cross in all_neighbors:
             geom_n = feat.get("geometry", feat)
             draw_polygon_pil(draw, geom_n, bbox, w, h, fill=neighbor_fill, outline=None)
-            _draw_polygon_outline(draw, geom_n, bbox, w, h, COLOR_NEIGHBOR, RING_WIDTH)
+            if is_cross:
+                _draw_polygon_outline_dashed(draw, geom_n, bbox, w, h, COLOR_NEIGHBOR, RING_WIDTH)
+            else:
+                _draw_polygon_outline(draw, geom_n, bbox, w, h, COLOR_NEIGHBOR, RING_WIDTH)
 
             # Label an Centroid / representative_point
             shp = shape(geom_n)
@@ -693,6 +707,60 @@ def _draw_polygon_outline(
                 px = geo_coords_to_pixels(ring, bbox, w, h)
                 if len(px) >= 3:
                     draw.line(px + [px[0]], fill=color, width=width, joint="curve")
+
+
+def _draw_dashed_line(
+    draw: ImageDraw.Draw, points: list[tuple[float, float]],
+    color: tuple, width: int, dash: int = 18, gap: int = 12,
+) -> None:
+    """Zeichnet eine gestrichelte Polylinie aus Einzelsegmenten."""
+    if len(points) < 2:
+        return
+    # Gesamtstrecke in Segmente aufteilen
+    drawing = True
+    remaining = dash
+    i = 0
+    cx, cy = points[0]
+    while i < len(points) - 1:
+        nx, ny = points[i + 1]
+        dx, dy = nx - cx, ny - cy
+        seg_len = math.hypot(dx, dy)
+        if seg_len < 1e-6:
+            i += 1
+            cx, cy = nx, ny
+            continue
+        ux, uy = dx / seg_len, dy / seg_len
+        consumed = 0.0
+        while consumed < seg_len:
+            step = min(remaining, seg_len - consumed)
+            ex, ey = cx + ux * step, cy + uy * step
+            if drawing:
+                draw.line([(cx, cy), (ex, ey)], fill=color, width=width)
+            consumed += step
+            remaining -= step
+            cx, cy = ex, ey
+            if remaining <= 0:
+                drawing = not drawing
+                remaining = gap if not drawing else dash
+        i += 1
+
+
+def _draw_polygon_outline_dashed(
+    draw: ImageDraw.Draw, geom: dict, bbox: BBox, w: int, h: int,
+    color: tuple, width: int,
+) -> None:
+    """Zeichnet gestrichelten Umriss eines Polygons/MultiPolygons."""
+    if geom["type"] == "Polygon":
+        for ring in geom["coordinates"]:
+            px = geo_coords_to_pixels(ring, bbox, w, h)
+            if len(px) >= 3:
+                _draw_dashed_line(draw, px + [px[0]], color, width)
+    elif geom["type"] == "MultiPolygon":
+        for polygon in geom["coordinates"]:
+            for ring in polygon:
+                px = geo_coords_to_pixels(ring, bbox, w, h)
+                if len(px) >= 3:
+                    _draw_dashed_line(draw, px + [px[0]], color, width)
 
 
 def render_polygon_overlay(
@@ -790,6 +858,7 @@ _RIVER_VALLEYS: dict[str, tuple[str, tuple[float, float, float, float]]] = {
     "reusstal": ("Reuss", (8.22, 46.64, 8.67, 47.0)),
     "val d'anniviers": ("La Navisence", (7.54, 46.08, 7.64, 46.28)),
     "val d'hérens": ("La Borgne", (7.38, 46.07, 7.51, 46.24)),
+    "unterengadin": ("Inn", (10.0, 46.65, 10.5, 46.9)),
 }
 
 

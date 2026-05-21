@@ -17,7 +17,7 @@
   osm_relation_id: 2119132
   grossgliederung: "N"
   geschlecht: "n"
-  nachbarn: ["Allgäuer Alpen", "Lechquellengebirge", "Rätikon"]
+  nachbarn: ["Allgäuer Alpen", "Appenzeller Alpen", "Lechquellengebirge", "Rätikon"]
 
 - name: "Allgäuer Alpen"
   nr: "2"
@@ -210,7 +210,7 @@
   osm_relation_id: 2128682
   grossgliederung: "Z"
   geschlecht: "n"
-  nachbarn: ["Bregenzerwaldgebirge", "Lechquellengebirge", "Plessur-Alpen", "Silvretta", "Verwall"]
+  nachbarn: ["Appenzeller Alpen", "Bregenzerwaldgebirge", "Glarner Alpen", "Lechquellengebirge", "Plessur-Alpen", "Silvretta", "Verwall"]
 
 - name: "Silvretta"
   nr: "26"
@@ -512,14 +512,14 @@
   osm_relation_id: 2505682
   grossgliederung: "W"
   geschlecht: "pl"
-  nachbarn: ["Albula-Alpen", "Plattagruppe", "Rätikon", "Silvretta"]
+  nachbarn: ["Adula-Alpen", "Albula-Alpen", "Glarner Alpen", "Plattagruppe", "Rätikon", "Silvretta"]
 
 - name: "Plattagruppe"
   nr: "64"
   osm_relation_id: 2505756
   grossgliederung: "W"
   geschlecht: "f"
-  nachbarn: ["Albula-Alpen", "Bernina-Alpen", "Plessur-Alpen"]
+  nachbarn: ["Adula-Alpen", "Albula-Alpen", "Bernina-Alpen", "Plessur-Alpen", "Tambogruppe"]
 
 - name: "Albula-Alpen"
   nr: "65"
@@ -533,7 +533,7 @@
   osm_relation_id: 2506037
   grossgliederung: "W"
   geschlecht: "pl"
-  nachbarn: ["Albula-Alpen", "Bergamasker Alpen", "Livigno-Alpen", "Plattagruppe", "Sobretta-Gavia-Gruppe"]
+  nachbarn: ["Albula-Alpen", "Bergamasker Alpen", "Livigno-Alpen", "Plattagruppe", "Sobretta-Gavia-Gruppe", "Tambogruppe"]
 
 - name: "Livigno-Alpen"
   nr: "67"
@@ -547,4 +547,4 @@
   osm_relation_id: 2506537
   grossgliederung: "W"
   geschlecht: "pl"
-  nachbarn: ["Adamello-Presanella-Alpen", "Bernina-Alpen", "Gardaseeberge", "Sobretta-Gavia-Gruppe"]
+  nachbarn: ["Adamello-Presanella-Alpen", "Bernina-Alpen", "Gardaseeberge", "Sobretta-Gavia-Gruppe", "Tambogruppe"]

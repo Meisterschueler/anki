@@ -11,7 +11,8 @@
 - Inntal:
     - Unterinntal:
         - Oberinntal:  # „Engadin" in Übersicht = Oberengadin + Oberinntal
-            - Oberengadin
+            - Unterengadin:
+                - Oberengadin
             - Ötztal
             - Kaunertal
             - Pitztal
@@ -22,6 +23,7 @@
         - Zillertal
     - Salzachtal:
         - Gasteinertal
+        - Fuscher Tal
         - Glemmtal
 
 # ── Etsch-System ────────────────────────────────────────
@@ -39,6 +41,7 @@
     - Vorderrheintal (Surselva)
     - Hinterrheintal:
         - Albulatal
+        - Oberhalbstein
     - Prättigau
     - Montafon
     - Klostertal
@@ -46,14 +49,15 @@
 # ── Rhône-System ────────────────────────────────────────
 - Rhônetal:
     - Goms
-    - Tarentaise:
+    - Grésivaudan:
+        - Tarentaise
         - Mauriennetal
-        - Grésivaudan:
-            - Romanche-Tal
+        - Romanche-Tal
     - Arvetal
     - Durancetal:
         - Ubaye-Tal
         - Briançonnais
+        - Guisane-Tal
     - Mattertal
     - Saastal
     - Lötschental
@@ -65,6 +69,7 @@
     - Murtal:
         - Mürztal
         - Liesingtal
+        - Lungau
     - Gailtal:
         - Lesachtal
     - Iseltal:
@@ -80,7 +85,8 @@
     - Paltental
 - Aostatal
 - Veltlintal
-- Val San Giacomo
+- Bergell:
+    - Val San Giacomo
 - Val Camonica
 - Eschental
 - Leventina:
@@ -92,3 +98,6 @@
 - Susatal
 - Lauterbrunnental
 - Simmental
+- Schwarzatal
+- Tinée-Tal
+- Val But
