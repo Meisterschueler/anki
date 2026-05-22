@@ -33,11 +33,11 @@
 
 - name: "Oberinntal"
   geschlecht: "n"
-  geometrie_quelle: "osm"
+  geometrie_quelle: "river"
   fluss: "Inn"
-  laenge_km: 90
-  trennt: ["Lechtaler Alpen", "Ötztaler Alpen"]
-  bemerkung: "Landeck–Innsbruck; zentralalpines Haupttal, thermisch aktiv"
+  laenge_km: 130
+  trennt: ["Samnaungruppe", "Lechtaler Alpen", "Ötztaler Alpen"]
+  bemerkung: "Finstermünz–Innsbruck; inkl. Oberes Gericht (Finstermünz–Landeck)"
   quelle_url: "https://de.wikipedia.org/wiki/Oberinntal"
 
 - name: "Unterinntal"
@@ -130,7 +130,7 @@
   geometrie_quelle: "river"
   fluss: "Passer"
   laenge_km: 50
-  trennt: ["Ötztaler Alpen", "Stubaier Alpen"]
+  trennt: ["Ötztaler Alpen", "Sarntaler Alpen", "Stubaier Alpen"]
   bemerkung: "Seitental des Etschtals bei Meran; Timmelsjoch-Südrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Passeier"
 

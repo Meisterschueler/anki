@@ -859,6 +859,8 @@ _RIVER_VALLEYS: dict[str, tuple[str, tuple[float, float, float, float]]] = {
     "val d'anniviers": ("La Navisence", (7.54, 46.08, 7.64, 46.28)),
     "val d'hérens": ("La Borgne", (7.38, 46.07, 7.51, 46.24)),
     "unterengadin": ("Inn", (10.0, 46.65, 10.5, 46.9)),
+    "oberinntal": ("Inn", (10.47, 46.85, 11.27, 47.35)),
+    "passeiertal": ("Passer - Passirio", (11.10, 46.63, 11.28, 46.95)),
 }
 
 
