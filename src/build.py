@@ -604,28 +604,35 @@ def build_gipfel_notes(
     region: Region, model: genanki.Model,
 ) -> list[genanki.Note]:
     path = CONTENT_DIR / region.key / "gipfel.yaml"
-    items = _load_yaml(path)
+    items = [item for item in _load_yaml(path) if item.get("relationen")]
     layers = _layer_fields(region)
 
     notes = []
     for item in items:
         name = item["name"]
         hoehe = item["hoehe"]
-        gg = item.get("gebirgsgruppe", "")
+        relationen = item.get("relationen", [])
         overlay_file = _img_tag(f"{region.key}_gipfel_{_safe_filename(name)}.{IMG_EXT}")
         extra = f"{hoehe} m"
-        if gg:
-            extra += f" · {gg}"
+        if relationen:
+            rel_text = ", ".join(
+                f'{r["name"]} ({r["richtung"]}, {r["distanz_km"]} km)' for r in relationen
+            )
+            extra += f"<br>Relationen: {rel_text}"
         g = item.get("geschlecht", "m")
         art = _ARTIKEL.get(g, "der")
-        pron = _PRONOMEN.get(g, "er")
+        rel_names = ", ".join(r["name"] for r in relationen)
+        question = (
+            f"Wo liegt {art} {name}? In welcher Gebirgsgruppe ist das? "
+            f"In welche Richtung und wie weit sind folgende Berge entfernt: {rel_names}?"
+        )
         notes.append(genanki.Note(
             model=model,
             fields=[
                 name,
                 overlay_file,
                 extra,
-                f"Wo liegt {art} {name}? In welcher Gebirgsgruppe liegt {pron}?",
+                question,
             ] + layers,
             guid=genanki.guid_for(f"gipfel_{region.key}_{name}"),
             tags=[region.key, "gipfel"],

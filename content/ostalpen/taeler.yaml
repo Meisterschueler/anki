@@ -1,40 +1,51 @@
 # Ostalpen — Täler-Auswahl
 # Attribute → siehe content/taeler.yaml
 
-- Oberinntal
 - Unterinntal
 - Oberengadin
 - Unterengadin
-- Ötztal
 - Kaunertal
-- Pitztal
 - Paznaun
-- Passeiertal
-- Wipptal
 - Stubaital
 - Zillertal
-- Gasteinertal
-- Glemmtal
 - Etschtal
-- Vinschgau
 - Münstertal
 - Eisacktal
 - Sarntal
 - Pustertal
 - Gadertal
 - Prättigau
-- Montafon
 - Klostertal
 - Mürztal
 - Lesachtal
 - Iseltal
 - Defereggental
-- Mölltal
 - Lavanttal
 - Gurktal
-- Lechtal
 - Liesingtal
 - Paltental
 - Rosental
 - Veltlintal
 - Val Camonica
+
+# ── Peak Soaring ────────────────────────────────────────
+# Schachen (47.42, 11.11) — übersprungen: Bergwiese/Alm, kein Tal, keine OSM-Geometrie
+- Oberinntal
+- Lechtal
+- Ötztal
+- Pitztal
+- Passeiertal
+- Wipptal
+- Vinschgau
+- Montafon
+- Gasteinertal
+- Glemmtal
+- Mölltal
+- Drautal
+- Salzachtal
+- Gailtal
+- Illertal
+- Schnalstal
+- Ahrntal
+- Jachenau
+- Risstal

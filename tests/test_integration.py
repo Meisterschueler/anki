@@ -182,11 +182,11 @@ class TestBuildDeck:
             assert has_collection, f"Keine collection-Datei in .apkg: {names}"
 
     def test_note_count(self, deck_path):
-        """Erwartete Gesamtzahl Notes: 23 (Übersicht) + 74 (Ostalpen) + 55 (Westalpen) = 152.
+        """Erwartete Gesamtzahl Notes: 23 (Übersicht) + 122 (Ostalpen) + 109 (Westalpen) = 254.
 
         Übersicht: 12 Haupttäler + 5 Einzugsgebiete + 6 Großgliederung = 23
-        Ostalpen: 31 Täler + 10 Seen + 10 Gipfel + 15 Pässe + 8 Einzugsgebiete = 74
-        Westalpen: 22 Täler + 5 Seen + 5 Gipfel + 18 Pässe + 5 Einzugsgebiete = 55
+        Ostalpen: 45 Täler + 12 Seen + 14 Gipfel + 43 Pässe + 8 Einzugsgebiete = 122
+        Westalpen: 26 Täler + 7 Seen + 37 Gipfel + 34 Pässe + 5 Einzugsgebiete = 109
         (Gebirgsgruppen übersprungen ohne GeoJSON)
         """
         # Wir können die Notes nicht direkt aus dem .apkg lesen,
@@ -222,7 +222,7 @@ class TestBuildDeck:
                     m = _make_model_back_only("GL", region.key, False, False, "", "")
                     total += len(build_grossgliederung_notes(region, m))
 
-        assert total == 162, f"Erwartete 162 Notes, bekam {total}"
+        assert total == 254, f"Erwartete 254 Notes, bekam {total}"
 
 
 # ==============================================================

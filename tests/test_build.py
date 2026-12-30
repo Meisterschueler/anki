@@ -152,7 +152,7 @@ class TestTaelerNotes:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_taeler_notes(region, model)
-        assert len(notes) == 37  # 37 Täler mit regionen: [ostalpen]
+        assert len(notes) == 45  # 45 Täler mit regionen: [ostalpen]
         names = [n.fields[0] for n in notes]
         assert "Oberinntal" in names
 
@@ -185,7 +185,7 @@ class TestSeenNotes:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_seen_notes(region, model)
-        assert len(notes) == 10
+        assert len(notes) == 12
         names = [n.fields[0] for n in notes]
         assert "Bodensee" in names
 
@@ -198,11 +198,14 @@ class TestGipfelNotes:
             "{{Question}}", '<div>{{Name}}</div><div>{{Extra}}</div>',
         )
         notes = build_gipfel_notes(region, model)
-        assert len(notes) == 10
-        # Extra enthält Höhe und Gebirgsgruppe
+        assert len(notes) == 14
+        # Extra enthält Höhe und Relationen, aber keine Gebirgsgruppe mehr
         gk = [n for n in notes if n.fields[0] == "Großglockner"][0]
         assert "3798" in gk.fields[2]
-        assert "Glocknergruppe" in gk.fields[2]
+        assert "Glocknergruppe" not in gk.fields[2]
+        assert "Relationen:" in gk.fields[2]
+        assert "Großvenediger" in gk.fields[3]
+        assert "In welcher Gebirgsgruppe ist das?" in gk.fields[3]
 
 
 class TestPaesseNotes:
@@ -213,7 +216,7 @@ class TestPaesseNotes:
             "{{Question}}", '<div>{{Name}}</div>',
         )
         notes = build_paesse_notes(region, model)
-        assert len(notes) == 15
+        assert len(notes) == 43
         brenner = [n for n in notes if n.fields[0] == "Brennerpass"][0]
         # Overlay (single file, back only)
         assert "pass_brennerpass" in brenner.fields[1]

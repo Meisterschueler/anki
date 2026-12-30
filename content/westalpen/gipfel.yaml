@@ -2,19 +2,43 @@
 # geschlecht: m/f/n (der/die/das)
 # Diese Liste wird nach und nach erweitert.
 
-- name: "Mont Blanc"
-  geschlecht: "m"
-  lat: 45.8326
-  lon: 6.8652
-  hoehe: 4808
-  gebirgsgruppe: "Mont-Blanc-Gruppe"
-
 - name: "Dufourspitze (Monte Rosa)"
   geschlecht: "f"
   lat: 45.9369
   lon: 7.8667
   hoehe: 4634
   gebirgsgruppe: "Walliser Alpen"
+  wiki_langs: 6
+
+# ── Peak Soaring ────────────────────────────────────────
+# ABWEICHUNGEN:
+#   Crête de Limans (44.08, 5.83): übersprungen (keine Höhe, nicht auf OSM gefunden)
+#   Chapeau de Gendarme: Koordinaten approx (nicht auf OSM gefunden)
+#   Crête de Peyrolle: Koordinaten approx (nahe Grande Peyrolle)
+#   Vachière: Koordinaten approx (nicht auf OSM gefunden)
+
+- name: "Mont Blanc"
+  geschlecht: "m"
+  lat: 45.8326
+  lon: 6.8652
+  hoehe: 4808
+  gebirgsgruppe: "Mont-Blanc-Gruppe"
+  quelle: "peak soaring"
+  wiki_langs: 115
+  schartenhoehe: 4692
+  relationen:
+    - name: "Gran Paradiso"
+      richtung: "SO"
+      distanz_km: 47
+    - name: "Grande Casse"
+      richtung: "S"
+      distanz_km: 48
+    - name: "Matterhorn"
+      richtung: "ONO"
+      distanz_km: 63
+    - name: "Jungfrau"
+      richtung: "NO"
+      distanz_km: 115
 
 - name: "Matterhorn"
   geschlecht: "n"
@@ -22,6 +46,19 @@
   lon: 7.6586
   hoehe: 4478
   gebirgsgruppe: "Walliser Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 84
+  schartenhoehe: 1043
+  relationen:
+    - name: "Gran Paradiso"
+      richtung: "SSW"
+      distanz_km: 59
+    - name: "Mont Blanc"
+      richtung: "WSW"
+      distanz_km: 63
+    - name: "Jungfrau"
+      richtung: "NNO"
+      distanz_km: 67
 
 - name: "Jungfrau"
   geschlecht: "f"
@@ -29,6 +66,16 @@
   lon: 7.9622
   hoehe: 4158
   gebirgsgruppe: "Berner Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 54
+  schartenhoehe: 694
+  relationen:
+    - name: "Matterhorn"
+      richtung: "SSW"
+      distanz_km: 67
+    - name: "Mont Blanc"
+      richtung: "SW"
+      distanz_km: 115
 
 - name: "Gran Paradiso"
   geschlecht: "m"
@@ -36,3 +83,616 @@
   lon: 7.2661
   hoehe: 4061
   gebirgsgruppe: "Paradiso-Gruppe"
+  quelle: "peak soaring"
+  wiki_langs: 42
+  schartenhoehe: 1888
+  relationen:
+    - name: "Grande Casse"
+      richtung: "WSW"
+      distanz_km: 36
+    - name: "Mont Blanc"
+      richtung: "NW"
+      distanz_km: 47
+    - name: "Matterhorn"
+      richtung: "NNO"
+      distanz_km: 59
+
+# — Berner Alpen —
+- name: "Eiger"
+  geschlecht: "m"
+  lat: 46.57763
+  lon: 8.00547
+  hoehe: 3967
+  gebirgsgruppe: "Berner Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 57
+  schartenhoehe: 361
+  relationen:
+    - name: "Jungfrau"
+      richtung: "SW"
+      distanz_km: 6
+
+- name: "Mönch"
+  geschlecht: "m"
+  lat: 46.5585
+  lon: 7.99727
+  hoehe: 4110
+  gebirgsgruppe: "Berner Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 28
+  schartenhoehe: 359
+  relationen:
+    - name: "Jungfrau"
+      richtung: "SW"
+      distanz_km: 4
+
+# — Walliser Alpen —
+- name: "Weißhorn"
+  geschlecht: "n"
+  lat: 46.10123
+  lon: 7.71615
+  hoehe: 4505
+  gebirgsgruppe: "Walliser Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 39
+  schartenhoehe: 1234
+
+- name: "Dom"
+  geschlecht: "m"
+  lat: 46.09393
+  lon: 7.85887
+  hoehe: 4545
+  gebirgsgruppe: "Walliser Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 27
+  schartenhoehe: 1570
+  relationen:
+    - name: "Matterhorn"
+      richtung: "SW"
+      distanz_km: 20
+
+- name: "Oberrothorn"
+  geschlecht: "n"
+  lat: 46.02754
+  lon: 7.8128
+  hoehe: 3413
+  gebirgsgruppe: "Walliser Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 14
+  schartenhoehe: 259
+  relationen:
+    - name: "Matterhorn"
+      richtung: "WSW"
+      distanz_km: 13
+
+- name: "Gornergrat"
+  geschlecht: "n"
+  lat: 45.9836
+  lon: 7.7847
+  hoehe: 3100
+  gebirgsgruppe: "Walliser Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 20
+  relationen:
+    - name: "Matterhorn"
+      richtung: "W"
+      distanz_km: 10
+
+- name: "Grand Combin"
+  geschlecht: "m"
+  lat: 45.93758
+  lon: 7.29922
+  hoehe: 4309
+  gebirgsgruppe: "Walliser Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 32
+  schartenhoehe: 1512
+  relationen:
+    - name: "Matterhorn"
+      richtung: "O"
+      distanz_km: 28
+    - name: "Mont Blanc"
+      richtung: "WSW"
+      distanz_km: 36
+
+# — Mont-Blanc-Gruppe —
+- name: "Grandes Jorasses"
+  geschlecht: "pl"
+  lat: 45.86816
+  lon: 6.98898
+  hoehe: 4208
+  gebirgsgruppe: "Mont-Blanc-Gruppe"
+  quelle: "peak soaring"
+  wiki_langs: 50
+  relationen:
+    - name: "Mont Blanc"
+      richtung: "WSW"
+      distanz_km: 10
+
+# — Paradiso-Gruppe —
+- name: "Grivola"
+  geschlecht: "f"
+  lat: 45.596
+  lon: 7.25744
+  hoehe: 3969
+  gebirgsgruppe: "Paradiso-Gruppe"
+  quelle: "peak soaring"
+  wiki_langs: 18
+  schartenhoehe: 714
+  relationen:
+    - name: "Gran Paradiso"
+      richtung: "S"
+      distanz_km: 9
+
+# — Vanoise —
+- name: "Grande Casse"
+  geschlecht: "f"
+  lat: 45.40514
+  lon: 6.82756
+  hoehe: 3855
+  gebirgsgruppe: "Vanoise"
+  quelle: "peak soaring"
+  wiki_langs: 18
+  schartenhoehe: 1305
+  relationen:
+    - name: "Dent Parrachée"
+      richtung: "SSW"
+      distanz_km: 14
+    - name: "Gran Paradiso"
+      richtung: "ONO"
+      distanz_km: 36
+    - name: "Mont Blanc"
+      richtung: "N"
+      distanz_km: 48
+
+- name: "Grand Roc Noir"
+  geschlecht: "m"
+  lat: 45.33028
+  lon: 6.89194
+  hoehe: 3587
+  gebirgsgruppe: "Vanoise"
+  quelle: "peak soaring"
+  wiki_langs: 11
+  schartenhoehe: 818
+
+- name: "Dent Parrachée"
+  geschlecht: "f"
+  lat: 45.28909
+  lon: 6.75608
+  hoehe: 3697
+  gebirgsgruppe: "Vanoise"
+  quelle: "peak soaring"
+  wiki_langs: 13
+  schartenhoehe: 1180
+  relationen:
+    - name: "Barre des Écrins"
+      richtung: "SW"
+      distanz_km: 51
+
+# — Charbonnel-Gruppe —
+- name: "Pointe de Charbonnel"
+  geschlecht: "f"
+  lat: 45.28047
+  lon: 7.05568
+  hoehe: 3752
+  gebirgsgruppe: "Charbonnel-Gruppe"
+  quelle: "peak soaring"
+  wiki_langs: 2
+
+# — Pelvoux (Écrins) —
+- name: "La Meije"
+  geschlecht: "f"
+  lat: 45.00504
+  lon: 6.30825
+  hoehe: 3982
+  gebirgsgruppe: "Pelvoux"
+  quelle: "peak soaring"
+  wiki_langs: 18
+  schartenhoehe: 821
+  relationen:
+    - name: "Barre des Écrins"
+      richtung: "SSO"
+      distanz_km: 10
+
+- name: "Dormillouse"
+  geschlecht: "f"
+  lat: 44.96559
+  lon: 6.71314
+  hoehe: 2510
+  gebirgsgruppe: "Pelvoux"
+  quelle: "peak soaring"
+  wiki_langs: 2
+
+- name: "Crête de Peyrolle"
+  geschlecht: "f"
+  lat: 44.9424
+  lon: 6.6439
+  hoehe: 2618
+  gebirgsgruppe: "Pelvoux"
+  quelle: "peak soaring"
+  wiki_langs: 0
+
+- name: "Barre des Écrins"
+  geschlecht: "f"
+  lat: 44.92216
+  lon: 6.35955
+  hoehe: 4102
+  gebirgsgruppe: "Pelvoux"
+  quelle: "peak soaring"
+  wiki_langs: 30
+  schartenhoehe: 2045
+  relationen:
+    - name: "Mont Guillaume"
+      richtung: "S"
+      distanz_km: 38
+    - name: "Pic de Bure"
+      richtung: "SW"
+      distanz_km: 47
+    - name: "Dent Parrachée"
+      richtung: "NO"
+      distanz_km: 51
+    - name: "Monte Viso"
+      richtung: "OSO"
+      distanz_km: 64
+    - name: "Glandasse"
+      richtung: "WSW"
+      distanz_km: 73
+
+- name: "Chapeau de Gendarme"
+  geschlecht: "m"
+  lat: 44.65
+  lon: 6.3
+  hoehe: 2682
+  gebirgsgruppe: "Pelvoux"
+  quelle: "peak soaring"
+  wiki_langs: 0
+
+- name: "Mont Guillaume"
+  geschlecht: "m"
+  lat: 44.58542
+  lon: 6.4371
+  hoehe: 2545
+  gebirgsgruppe: "Pelvoux"
+  quelle: "peak soaring"
+  wiki_langs: 2
+  relationen:
+    - name: "Grand Bérard"
+      richtung: "SO"
+      distanz_km: 23
+    - name: "Barre des Écrins"
+      richtung: "N"
+      distanz_km: 38
+    - name: "Pic de Bure"
+      richtung: "W"
+      distanz_km: 40
+    - name: "Monte Viso"
+      richtung: "O"
+      distanz_km: 52
+
+# — Cottische Alpen —
+- name: "Pic de Rochebrune"
+  geschlecht: "m"
+  lat: 44.82229
+  lon: 6.78751
+  hoehe: 3320
+  gebirgsgruppe: "Cottische Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 11
+  schartenhoehe: 1019
+  relationen:
+    - name: "Monte Viso"
+      richtung: "SO"
+      distanz_km: 29
+
+- name: "Monte Viso"
+  geschlecht: "m"
+  lat: 44.66744
+  lon: 7.08999
+  hoehe: 3841
+  gebirgsgruppe: "Cottische Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 175
+  relationen:
+    - name: "Grand Bérard"
+      richtung: "SW"
+      distanz_km: 42
+    - name: "Mont Guillaume"
+      richtung: "W"
+      distanz_km: 52
+    - name: "Barre des Écrins"
+      richtung: "WNW"
+      distanz_km: 64
+
+- name: "Grand Bérard"
+  geschlecht: "m"
+  lat: 44.44973
+  lon: 6.66027
+  hoehe: 3046
+  gebirgsgruppe: "Cottische Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 4
+  schartenhoehe: 939
+  relationen:
+    - name: "Les Trois Évêchés"
+      richtung: "SSW"
+      distanz_km: 20
+    - name: "Mont Guillaume"
+      richtung: "NW"
+      distanz_km: 23
+
+# — Drôme-Alpen —
+- name: "Glandasse"
+  geschlecht: "f"
+  lat: 44.74189
+  lon: 5.46343
+  hoehe: 2041
+  gebirgsgruppe: "Drôme-Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 3
+  relationen:
+    - name: "Pic de Bure"
+      richtung: "OSO"
+      distanz_km: 39
+    - name: "Mont Ventoux"
+      richtung: "SSW"
+      distanz_km: 65
+    - name: "Barre des Écrins"
+      richtung: "ONO"
+      distanz_km: 73
+
+- name: "Pic de Bure"
+  geschlecht: "m"
+  lat: 44.62666
+  lon: 5.93508
+  hoehe: 2709
+  gebirgsgruppe: "Drôme-Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 11
+  schartenhoehe: 1268
+  relationen:
+    - name: "Glandasse"
+      richtung: "WNW"
+      distanz_km: 39
+    - name: "Mont Guillaume"
+      richtung: "O"
+      distanz_km: 40
+    - name: "Barre des Écrins"
+      richtung: "NO"
+      distanz_km: 47
+
+- name: "Saint-Apôtre"
+  geschlecht: "m"
+  lat: 44.54085
+  lon: 5.7445
+  hoehe: 1491
+  gebirgsgruppe: "Drôme-Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 0
+  relationen:
+    - name: "Pic de Bure"
+      richtung: "ONO"
+      distanz_km: 18
+    - name: "Glandasse"
+      richtung: "NW"
+      distanz_km: 32
+
+- name: "Merlu"
+  geschlecht: "m"
+  lat: 44.48777
+  lon: 5.25752
+  hoehe: 1540
+  gebirgsgruppe: "Drôme-Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 0
+  relationen:
+    - name: "Glandasse"
+      richtung: "NNO"
+      distanz_km: 33
+    - name: "Mont Ventoux"
+      richtung: "S"
+      distanz_km: 35
+
+- name: "Arambre"
+  geschlecht: "m"
+  lat: 44.4302
+  lon: 5.74519
+  hoehe: 1444
+  gebirgsgruppe: "Drôme-Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 0
+  relationen:
+    - name: "Pic de Bure"
+      richtung: "NO"
+      distanz_km: 27
+
+- name: "Montagne de Saint-Genis"
+  geschlecht: "f"
+  lat: 44.3914
+  lon: 5.8375
+  hoehe: 1432
+  gebirgsgruppe: "Drôme-Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 0
+  relationen:
+    - name: "Pic de Bure"
+      richtung: "NNO"
+      distanz_km: 27
+    - name: "Montagne de Lure"
+      richtung: "S"
+      distanz_km: 30
+
+# — Provenzalische Alpen —
+- name: "Les Trois Évêchés"
+  geschlecht: "pl"
+  lat: 44.28914
+  lon: 6.5341
+  hoehe: 2818
+  gebirgsgruppe: "Provenzalische Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 4
+  relationen:
+    - name: "Grand Bérard"
+      richtung: "NNO"
+      distanz_km: 20
+    - name: "Carton"
+      richtung: "SSO"
+      distanz_km: 23
+
+- name: "Blayeul"
+  geschlecht: "m"
+  lat: 44.24681
+  lon: 6.31178
+  hoehe: 2189
+  gebirgsgruppe: "Provenzalische Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 3
+
+- name: "Vachière"
+  geschlecht: "f"
+  lat: 44.15
+  lon: 6.1
+  hoehe: 2083
+  gebirgsgruppe: "Provenzalische Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 0
+  relationen:
+    - name: "Montagne de Lure"
+      richtung: "W"
+      distanz_km: 24
+    - name: "Cheval Blanc"
+      richtung: "O"
+      distanz_km: 26
+
+- name: "Cheval Blanc"
+  geschlecht: "m"
+  lat: 44.12701
+  lon: 6.42381
+  hoehe: 2323
+  gebirgsgruppe: "Provenzalische Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 1
+  relationen:
+    - name: "Serre de Montdenier"
+      richtung: "SSW"
+      distanz_km: 29
+
+- name: "Carton"
+  geschlecht: "m"
+  lat: 44.11407
+  lon: 6.68163
+  hoehe: 2123
+  gebirgsgruppe: "Provenzalische Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 2
+  relationen:
+    - name: "Les Trois Évêchés"
+      richtung: "NNW"
+      distanz_km: 23
+
+- name: "Serre de Montdenier"
+  geschlecht: "m"
+  lat: 43.89788
+  lon: 6.25498
+  hoehe: 1750
+  gebirgsgruppe: "Provenzalische Alpen"
+  quelle: "peak soaring"
+  wiki_langs: 0
+  relationen:
+    - name: "Cheval Blanc"
+      richtung: "NNO"
+      distanz_km: 29
+
+# — Provenzalische Voralpen —
+- name: "Montagne de Chabre"
+  geschlecht: "f"
+  lat: 44.26583
+  lon: 5.64278
+  hoehe: 1393
+  gebirgsgruppe: "Provenzalische Voralpen"
+  quelle: "peak soaring"
+  wiki_langs: 0
+  relationen:
+    - name: "Montagne de Lure"
+      richtung: "SO"
+      distanz_km: 20
+
+- name: "Montagne de Jouère"
+  geschlecht: "f"
+  lat: 44.2744
+  lon: 6.10581
+  hoehe: 1886
+  gebirgsgruppe: "Provenzalische Voralpen"
+  quelle: "peak soaring"
+  wiki_langs: 0
+
+- name: "Sommet de Bluye"
+  geschlecht: "m"
+  lat: 44.2306
+  lon: 5.25464
+  hoehe: 1120
+  gebirgsgruppe: "Provenzalische Voralpen"
+  quelle: "peak soaring"
+  wiki_langs: 0
+  relationen:
+    - name: "Mont Ventoux"
+      richtung: "SSO"
+      distanz_km: 7
+
+- name: "Montagne de Gache"
+  geschlecht: "f"
+  lat: 44.23391
+  lon: 5.98769
+  hoehe: 1357
+  gebirgsgruppe: "Provenzalische Voralpen"
+  quelle: "peak soaring"
+  wiki_langs: 0
+  relationen:
+    - name: "Montagne de Lure"
+      richtung: "SW"
+      distanz_km: 19
+
+- name: "Pic du Comte"
+  geschlecht: "m"
+  lat: 44.19779
+  lon: 5.23966
+  hoehe: 1154
+  gebirgsgruppe: "Provenzalische Voralpen"
+  quelle: "peak soaring"
+  wiki_langs: 0
+  relationen:
+    - name: "Mont Ventoux"
+      richtung: "SO"
+      distanz_km: 4
+
+- name: "Mont Ventoux"
+  geschlecht: "m"
+  lat: 44.17396
+  lon: 5.2784
+  hoehe: 1909
+  gebirgsgruppe: "Provenzalische Voralpen"
+  quelle: "peak soaring"
+  wiki_langs: 46
+  schartenhoehe: 1150
+  relationen:
+    - name: "Montagne de Lure"
+      richtung: "O"
+      distanz_km: 42
+    - name: "Glandasse"
+      richtung: "NNO"
+      distanz_km: 65
+
+- name: "Montagne de Lure"
+  geschlecht: "f"
+  lat: 44.12333
+  lon: 5.80278
+  hoehe: 1826
+  gebirgsgruppe: "Provenzalische Voralpen"
+  quelle: "peak soaring"
+  wiki_langs: 12
+  relationen:
+    - name: "Vachière"
+      richtung: "O"
+      distanz_km: 24
+    - name: "Mont Ventoux"
+      richtung: "W"
+      distanz_km: 42

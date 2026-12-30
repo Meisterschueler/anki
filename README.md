@@ -103,7 +103,7 @@ Dieser Layer ist mit dem Button "Einteilung" ein- und ausblendbar.
 
 ### Täler
 
-- **Vorderseite**: "Wo liegt [Artikel] [Talname]?" (z.B. "Wo liegt das Inntal?", "Wo liegt der Vinschgau?") — Stumme Karte ohne Markierung. Der Artikel richtet sich nach dem grammatischen Geschlecht (`geschlecht` in YAML).
+- **Vorderseite**: "Wo liegt [Artikel] [Talname]?" (z.B. "Wo liegt das Inntal?", "Wo liegt der Vinschgau?") — Stumme Karte ohne Markierung. Der Artikel richtet sich nach dem grammatischen Geschlecht (`geschlecht` in YAML). Falls das Tal Gebirgsgruppen trennt (`trennt` in YAML), wird die Frage ergänzt: "Welche Gebirgsgruppen trennt es?" Falls das Tal in der Entwässerungshierarchie (`talsysteme_baum.yaml`) ein Mündungstal hat, wird gefragt: "In welche Täler mündet es?"
 - **Rückseite**: Name des Tals. Eine **rote Umrisslinie** (gebufferter Korridor entlang des Talverlaufs) markiert das Tal. Täler ohne OSM-Valley-Feature (z.B. Veltlintal, Vorderrheintal) nutzen die Flusslinie als Geometrie-Fallback.
 
 ### Seen
@@ -128,8 +128,9 @@ Eine Gebirgsgruppe wird durch ein Polygon definiert. Auf der Vorderseite wird da
 
 ### Gipfel
 
-- **Vorderseite**: "Wo liegt [Artikel] [Gipfelname]? In welcher Gebirgsgruppe liegt [Pronomen]?" (z.B. "Wo liegt die Zugspitze? In welcher Gebirgsgruppe liegt sie?") — Stumme Karte ohne Markierung. Artikel und Pronomen richten sich nach dem grammatischen Geschlecht (`geschlecht` in YAML).
-- **Rückseite**: Name des Gipfels, Höhe und Gebirgsgruppe. Ein **roter Ring** mit einem **roten Dreieck** (Bergsymbol) markiert die Position. Zusätzlich wird der **Umriss der zugehörigen Gebirgsgruppe** als roter Polygon-Umriss eingezeichnet (falls in den Daten vorhanden).
+- Es werden nur **Gipfel mit mindestens einer Relation** (`relationen` in YAML) als Karten erzeugt.
+- **Vorderseite**: "Wo liegt [Artikel] [Gipfelname]? In welcher Gebirgsgruppe ist das? In welche Richtung und wie weit sind folgende Berge entfernt: [Liste der Relationsgipfel]?" (z.B. "Wo liegt die Zugspitze? In welcher Gebirgsgruppe ist das? In welche Richtung und wie weit sind folgende Berge entfernt: Wildspitze?") — Stumme Karte ohne Markierung. Der Artikel richtet sich nach dem grammatischen Geschlecht (`geschlecht` in YAML).
+- **Rückseite**: Name des Gipfels, Höhe und Gebirgsgruppe. Ein **roter Ring** mit einem **roten Dreieck** (Bergsymbol) markiert die Position. Zusätzlich wird der **Umriss der zugehörigen Gebirgsgruppe** als roter Polygon-Umriss eingezeichnet (falls in den Daten vorhanden). **Pfeile zu benachbarten Gipfeln** mit Richtung und Entfernung werden eingezeichnet. Die Antwort listet die Relationen als "Name (Richtung, km)".
 
 ### Pässe
 

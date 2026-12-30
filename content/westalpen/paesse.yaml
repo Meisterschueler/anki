@@ -4,22 +4,6 @@
 # taeler: die beiden verbundenen Täler/Regionen
 # Diese Liste wird nach und nach erweitert.
 
-- name: "Großer St. Bernhard"
-  geschlecht: "m"
-  lat: 45.8686
-  lon: 7.1706
-  hoehe: 2469
-  azimut: 155
-  taeler: ["Rhônetal", "Aostatal"]
-
-- name: "Simplonpass"
-  geschlecht: "m"
-  lat: 46.2500
-  lon: 8.0333
-  hoehe: 2005
-  azimut: 135
-  taeler: ["Rhônetal", "Eschental"]
-
 - name: "Col de l'Iseran"
   geschlecht: "m"
   lat: 45.4169
@@ -59,14 +43,6 @@
   hoehe: 2084
   azimut: 140
   taeler: ["Mauriennetal", "Susatal"]
-
-- name: "Kleiner St. Bernhard"
-  geschlecht: "m"
-  lat: 45.6806
-  lon: 6.8833
-  hoehe: 2188
-  azimut: 115
-  taeler: ["Tarentaise", "Aostatal"]
 
 - name: "Furkapass"
   geschlecht: "m"
@@ -147,3 +123,180 @@
   hoehe: 1854
   azimut: 100
   taeler: ["Briançonnais", "Susatal"]
+
+# ── Peak Soaring ────────────────────────────────────────
+# Malojapass: bereits in Ostalpen enthalten, hier übersprungen
+
+- name: "Großer St. Bernhard"
+  geschlecht: "m"
+  lat: 45.8686
+  lon: 7.1706
+  hoehe: 2469
+  azimut: 155
+  taeler: ["Rhônetal", "Aostatal"]
+  quelle: "peak soaring"
+
+- name: "Simplonpass"
+  geschlecht: "m"
+  lat: 46.2500
+  lon: 8.0333
+  hoehe: 2005
+  azimut: 135
+  taeler: ["Rhônetal", "Eschental"]
+  quelle: "peak soaring"
+
+- name: "Kleiner St. Bernhard"
+  geschlecht: "m"
+  lat: 45.6806
+  lon: 6.8833
+  hoehe: 2188
+  azimut: 115
+  taeler: ["Tarentaise", "Aostatal"]
+  quelle: "peak soaring"
+
+# — Berner Alpen / Zentralschweiz —
+- name: "Glaubenbielenpass"
+  geschlecht: "m"
+  lat: 46.81881
+  lon: 8.09317
+  hoehe: 1611
+  azimut: 75
+  taeler: ["Sarneraatal", "Entlebuch"]
+  quelle: "peak soaring"
+
+- name: "Brünigpass"
+  geschlecht: "m"
+  lat: 46.75640
+  lon: 8.13760
+  hoehe: 1008
+  azimut: 70
+  taeler: ["Haslital", "Sarneraatal"]
+  quelle: "peak soaring"
+
+- name: "Lötschenlücke"
+  geschlecht: "f"
+  lat: 46.47445
+  lon: 7.96240
+  hoehe: 3173
+  azimut: 160
+  taeler: ["Lötschental", "Rhônetal"]
+  quelle: "peak soaring"
+
+- name: "Gemmipass"
+  geschlecht: "m"
+  lat: 46.39628
+  lon: 7.61147
+  hoehe: 2314
+  azimut: 170
+  taeler: ["Kandertal", "Rhônetal"]
+  quelle: "peak soaring"
+
+- name: "Rawilpass"
+  geschlecht: "m"
+  lat: 46.38333
+  lon: 7.44232
+  hoehe: 2429
+  azimut: 160
+  taeler: ["Simmental", "Rhônetal"]
+  quelle: "peak soaring"
+
+- name: "Sanetschpass"
+  geschlecht: "m"
+  lat: 46.33157
+  lon: 7.28623
+  hoehe: 2252
+  azimut: 170
+  taeler: ["Simmental", "Rhônetal"]
+  quelle: "peak soaring"
+
+# — Chablais / Mont-Blanc-Gebiet —
+- name: "Col de Jambaz"
+  geschlecht: "m"
+  lat: 46.23510
+  lon: 6.52004
+  hoehe: 1576
+  azimut: 125
+  taeler: ["Arvetal", "Rhônetal"]
+  quelle: "peak soaring"
+
+- name: "Col de l'Encrenaz"
+  geschlecht: "m"
+  lat: 46.17271
+  lon: 6.63367
+  hoehe: 1497
+  azimut: 135
+  taeler: ["Arvetal", "Rhônetal"]
+  quelle: "peak soaring"
+
+- name: "Col des Montets"
+  geschlecht: "m"
+  lat: 46.00391
+  lon: 6.92363
+  hoehe: 1461
+  azimut: 50
+  taeler: ["Arvetal", "Rhônetal"]
+  quelle: "peak soaring"
+
+- name: "Col des Aravis"
+  geschlecht: "m"
+  lat: 45.87228
+  lon: 6.46487
+  hoehe: 1486
+  azimut: 80
+  taeler: ["Arvetal", "Tarentaise"]
+  quelle: "peak soaring"
+
+- name: "Col Ferret"
+  geschlecht: "m"
+  lat: 45.88903
+  lon: 7.07786
+  hoehe: 2537
+  azimut: 155
+  taeler: ["Rhônetal", "Aostatal"]
+  quelle: "peak soaring"
+
+# — Walliser / Grajische Alpen —
+- name: "Theodulpass"
+  geschlecht: "m"
+  lat: 45.94350
+  lon: 7.70871
+  hoehe: 3295
+  azimut: 170
+  taeler: ["Mattertal", "Aostatal"]
+  quelle: "peak soaring"
+
+- name: "Col des Chavannes"
+  geschlecht: "m"
+  lat: 45.74942
+  lon: 6.83505
+  hoehe: 2603
+  azimut: 120
+  taeler: ["Tarentaise", "Aostatal"]
+  quelle: "peak soaring"
+
+- name: "Col du Joly"
+  geschlecht: "m"
+  lat: 45.78392
+  lon: 6.67401
+  hoehe: 1989
+  azimut: 70
+  taeler: ["Arvetal", "Tarentaise"]
+  quelle: "peak soaring"
+
+- name: "Col du Marais"
+  geschlecht: "m"
+  lat: 45.82430
+  lon: 6.33428
+  hoehe: 1750
+  azimut: 110
+  taeler: ["Arvetal", "Tarentaise"]
+  quelle: "peak soaring"
+
+- name: "Col de Leschaux"
+  geschlecht: "m"
+  lat: 45.77182
+  lon: 6.13164
+  hoehe: 1440
+  azimut: 135
+  taeler: ["Arvetal", "Grésivaudan"]
+  quelle: "peak soaring"

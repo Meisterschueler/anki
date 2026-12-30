@@ -30,11 +30,13 @@
 - Etschtal:
     - Vinschgau:
         - Münstertal
+        - Schnalstal
     - Passeiertal
     - Eisacktal:
         - Sarntal
         - Pustertal:
             - Gadertal
+            - Ahrntal
 
 # ── Rhein-System ────────────────────────────────────────
 - Rheintal:
@@ -81,6 +83,9 @@
 
 # ── Eigenständige Systeme (kein alpiner Vorfluter) ──────
 - Lechtal
+- Illertal
+- Jachenau
+- Risstal
 - Ennstal:
     - Paltental
 - Aostatal

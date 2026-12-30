@@ -4,62 +4,6 @@
 # taeler: die beiden verbundenen Täler/Regionen
 # Diese Liste wird nach und nach erweitert.
 
-- name: "Brennerpass"
-  geschlecht: "m"
-  lat: 47.0422
-  lon: 11.5078
-  hoehe: 1370
-  azimut: 170
-  taeler: ["Wipptal", "Eisacktal"]
-
-- name: "Arlbergpass"
-  geschlecht: "m"
-  lat: 47.1297
-  lon: 10.2117
-  hoehe: 1793
-  azimut: 90
-  taeler: ["Stanzer Tal", "Klostertal"]
-
-- name: "Reschenpass"
-  geschlecht: "m"
-  lat: 46.8500
-  lon: 10.5083
-  hoehe: 1507
-  azimut: 170
-  taeler: ["Oberinntal", "Vinschgau"]
-
-- name: "Timmelsjoch"
-  geschlecht: "n"
-  lat: 46.9075
-  lon: 11.0953
-  hoehe: 2474
-  azimut: 170
-  taeler: ["Ötztal", "Passeiertal"]
-
-- name: "Großglockner Hochalpenstraße"
-  geschlecht: "f"
-  lat: 47.0822
-  lon: 12.8428
-  hoehe: 2504
-  azimut: 150
-  taeler: ["Fuscher Tal", "Mölltal"]
-
-- name: "Tauernpass (Radstädter Tauern)"
-  geschlecht: "m"
-  lat: 47.2333
-  lon: 13.4167
-  hoehe: 1738
-  azimut: 155
-  taeler: ["Ennstal", "Lungau"]
-
-- name: "Fernpass"
-  geschlecht: "m"
-  lat: 47.3267
-  lon: 10.8167
-  hoehe: 1216
-  azimut: 145
-  taeler: ["Oberinntal", "Lechtal"]
-
 - name: "Semmering"
   geschlecht: "m"
   lat: 47.6333
@@ -67,30 +11,6 @@
   hoehe: 985
   azimut: 60
   taeler: ["Mürztal", "Schwarzatal"]
-
-- name: "Stilfser Joch"
-  geschlecht: "n"
-  lat: 46.5286
-  lon: 10.4533
-  hoehe: 2757
-  azimut: 40
-  taeler: ["Vinschgau", "Veltlintal"]
-
-- name: "Plöckenpass"
-  geschlecht: "m"
-  lat: 46.6047
-  lon: 12.9428
-  hoehe: 1360
-  azimut: 170
-  taeler: ["Gailtal", "Val But"]
-
-- name: "Berninapass"
-  geschlecht: "m"
-  lat: 46.4108
-  lon: 10.0278
-  hoehe: 2328
-  azimut: 140
-  taeler: ["Engadin", "Veltlintal"]
 
 - name: "Julierpass"
   geschlecht: "m"
@@ -100,6 +20,111 @@
   azimut: 170
   taeler: ["Oberhalbstein", "Engadin"]
 
+- name: "Albulapass"
+  geschlecht: "m"
+  lat: 46.5828
+  lon: 9.8344
+  hoehe: 2311
+  azimut: 145
+  taeler: ["Albulatal", "Engadin"]
+
+# Peak-Soaring-Pässe (aus: Benjamin Bachmaier, "Peak Soaring")
+# Koordinaten aus classifications/pois.py (Commit 0c4d8a9)
+#
+# ABWEICHUNGEN Buch vs. OSM:
+#   "Pass Turn" → "Pass Thurn" — Tippfehler im Buch (fehlendes 'h')
+
+- name: "Brennerpass"
+  geschlecht: "m"
+  lat: 47.0422
+  lon: 11.5078
+  hoehe: 1370
+  azimut: 170
+  taeler: ["Wipptal", "Eisacktal"]
+  quelle: "peak soaring"
+
+- name: "Arlbergpass"
+  geschlecht: "m"
+  lat: 47.1297
+  lon: 10.2117
+  hoehe: 1793
+  azimut: 90
+  taeler: ["Stanzer Tal", "Klostertal"]
+  quelle: "peak soaring"
+
+- name: "Reschenpass"
+  geschlecht: "m"
+  lat: 46.8500
+  lon: 10.5083
+  hoehe: 1507
+  azimut: 170
+  taeler: ["Oberinntal", "Vinschgau"]
+  quelle: "peak soaring"
+
+- name: "Timmelsjoch"
+  geschlecht: "n"
+  lat: 46.9075
+  lon: 11.0953
+  hoehe: 2474
+  azimut: 170
+  taeler: ["Ötztal", "Passeiertal"]
+  quelle: "peak soaring"
+
+- name: "Großglockner Hochalpenstraße"
+  # POI-Name: Hochtor
+  geschlecht: "f"
+  lat: 47.0822
+  lon: 12.8428
+  hoehe: 2504
+  azimut: 150
+  taeler: ["Fuscher Tal", "Mölltal"]
+  quelle: "peak soaring"
+
+- name: "Tauernpass (Radstädter Tauern)"
+  geschlecht: "m"
+  lat: 47.2333
+  lon: 13.4167
+  hoehe: 1738
+  azimut: 155
+  taeler: ["Ennstal", "Lungau"]
+  quelle: "peak soaring"
+
+- name: "Fernpass"
+  geschlecht: "m"
+  lat: 47.3267
+  lon: 10.8167
+  hoehe: 1216
+  azimut: 145
+  taeler: ["Oberinntal", "Lechtal"]
+  quelle: "peak soaring"
+
+- name: "Stilfser Joch"
+  geschlecht: "n"
+  lat: 46.5286
+  lon: 10.4533
+  hoehe: 2757
+  azimut: 40
+  taeler: ["Vinschgau", "Veltlintal"]
+  quelle: "peak soaring"
+
+- name: "Plöckenpass"
+  geschlecht: "m"
+  lat: 46.6047
+  lon: 12.9428
+  hoehe: 1360
+  azimut: 170
+  taeler: ["Gailtal", "Val But"]
+  quelle: "peak soaring"
+
+- name: "Berninapass"
+  geschlecht: "m"
+  lat: 46.4108
+  lon: 10.0278
+  hoehe: 2328
+  azimut: 140
+  taeler: ["Engadin", "Veltlintal"]
+  quelle: "peak soaring"
+
 - name: "Malojapass"
   geschlecht: "m"
   lat: 46.3997
@@ -107,6 +132,7 @@
   hoehe: 1815
   azimut: 45
   taeler: ["Engadin", "Bergell"]
+  quelle: "peak soaring"
 
 - name: "Flüelapass"
   geschlecht: "m"
@@ -115,11 +141,257 @@
   hoehe: 2383
   azimut: 130
   taeler: ["Prättigau", "Engadin"]
+  quelle: "peak soaring"
 
-- name: "Albulapass"
+- name: "Gerlospass"
   geschlecht: "m"
-  lat: 46.5828
-  lon: 9.8344
-  hoehe: 2311
-  azimut: 145
-  taeler: ["Albulatal", "Engadin"]
+  lat: 47.2429
+  lon: 12.1094
+  hoehe: 1507
+  azimut: 90
+  taeler: ["Zillertal", "Salzachtal"]
+  quelle: "peak soaring"
+
+- name: "Pass Thurn"
+  # Buch: "Pass Turn" (Tippfehler, fehlendes 'h')
+  geschlecht: "m"
+  lat: 47.3086
+  lon: 12.4085
+  hoehe: 1274
+  azimut: 0
+  taeler: ["Leukental", "Salzachtal"]
+  quelle: "peak soaring"
+
+- name: "Ofenpass"
+  geschlecht: "m"
+  lat: 46.6398
+  lon: 10.2922
+  hoehe: 2149
+  azimut: 80
+  taeler: ["Engadin", "Münstertal"]
+  quelle: "peak soaring"
+
+- name: "Felbertauern"
+  geschlecht: "m"
+  lat: 47.1472
+  lon: 12.4853
+  hoehe: 1650
+  azimut: 170
+  taeler: ["Salzachtal", "Iseltal"]
+  quelle: "peak soaring"
+
+- name: "Korntauern"
+  geschlecht: "m"
+  lat: 47.0944
+  lon: 13.0792
+  hoehe: 2460
+  azimut: 170
+  taeler: ["Gasteinertal", "Mölltal"]
+  quelle: "peak soaring"
+
+- name: "Katschberg"
+  geschlecht: "m"
+  lat: 47.0594
+  lon: 13.6161
+  hoehe: 1641
+  azimut: 170
+  taeler: ["Lungau", "Liesertal"]
+  quelle: "peak soaring"
+
+- name: "Turracher Höhe"
+  geschlecht: "f"
+  lat: 46.9139
+  lon: 13.8750
+  hoehe: 1763
+  azimut: 160
+  taeler: ["Murtal", "Gurktal"]
+  quelle: "peak soaring"
+
+- name: "Predilpass"
+  geschlecht: "m"
+  lat: 46.4125
+  lon: 13.5750
+  hoehe: 1156
+  azimut: 80
+  taeler: ["Kanaltal", "Isonzotal"]
+  quelle: "peak soaring"
+
+- name: "Wurzenpass"
+  geschlecht: "m"
+  lat: 46.5167
+  lon: 13.7500
+  hoehe: 1073
+  azimut: 170
+  taeler: ["Gailtal", "Savetal"]
+  quelle: "peak soaring"
+
+- name: "Nassfeld"
+  geschlecht: "n"
+  lat: 46.5583
+  lon: 13.2833
+  hoehe: 1530
+  azimut: 170
+  taeler: ["Gailtal", "Kanaltal"]
+  quelle: "peak soaring"
+
+- name: "Kreuzbergsattel"
+  geschlecht: "m"
+  lat: 46.6542
+  lon: 12.7883
+  hoehe: 1636
+  azimut: 170
+  taeler: ["Pustertal", "Val di Padola"]
+  quelle: "peak soaring"
+
+- name: "Gailbergsattel"
+  geschlecht: "m"
+  lat: 46.7250
+  lon: 13.0167
+  hoehe: 982
+  azimut: 90
+  taeler: ["Drautal", "Gailtal"]
+  quelle: "peak soaring"
+
+- name: "Passo Tre Croci"
+  geschlecht: "m"
+  lat: 46.5625
+  lon: 12.2167
+  hoehe: 1809
+  azimut: 80
+  taeler: ["Val d'Ampezzo", "Val d'Ansiei"]
+  quelle: "peak soaring"
+
+- name: "Kartitscher Sattel"
+  geschlecht: "m"
+  lat: 46.7228
+  lon: 12.5028
+  hoehe: 2174
+  azimut: 0
+  taeler: ["Pustertal", "Lesachtal"]
+  quelle: "peak soaring"
+
+- name: "Campo Carlo Magno"
+  geschlecht: "m"
+  lat: 46.2333
+  lon: 10.8667
+  hoehe: 1682
+  azimut: 0
+  taeler: ["Val Rendena", "Val di Sole"]
+  quelle: "peak soaring"
+
+- name: "Tonalepass"
+  geschlecht: "m"
+  lat: 46.2639
+  lon: 10.5861
+  hoehe: 1883
+  azimut: 80
+  taeler: ["Val di Sole", "Val Camonica"]
+  quelle: "peak soaring"
+
+- name: "Passo di Gavia"
+  geschlecht: "m"
+  lat: 46.3417
+  lon: 10.4889
+  hoehe: 2621
+  azimut: 170
+  taeler: ["Valfurva", "Val Camonica"]
+  quelle: "peak soaring"
+
+- name: "Passo Rolle"
+  geschlecht: "m"
+  lat: 46.2972
+  lon: 11.7861
+  hoehe: 1984
+  azimut: 25
+  taeler: ["Val di Fiemme", "Val di Primiero"]
+  quelle: "peak soaring"
+
+- name: "Pordoijoch"
+  geschlecht: "n"
+  lat: 46.4875
+  lon: 11.8125
+  hoehe: 2239
+  azimut: 70
+  taeler: ["Val di Fassa", "Buchenstein"]
+  quelle: "peak soaring"
+
+- name: "Sellajoch"
+  geschlecht: "n"
+  lat: 46.5083
+  lon: 11.7611
+  hoehe: 2240
+  azimut: 0
+  taeler: ["Grödnertal", "Val di Fassa"]
+  quelle: "peak soaring"
+
+- name: "Grödnerjoch"
+  geschlecht: "n"
+  lat: 46.5528
+  lon: 11.8083
+  hoehe: 2121
+  azimut: 90
+  taeler: ["Grödnertal", "Gadertal"]
+  quelle: "peak soaring"
+
+- name: "Falzaregopass"
+  geschlecht: "m"
+  lat: 46.5208
+  lon: 12.0083
+  hoehe: 2105
+  azimut: 10
+  taeler: ["Buchenstein", "Val d'Ampezzo"]
+  quelle: "peak soaring"
+
+- name: "Würzjoch"
+  geschlecht: "n"
+  lat: 46.6861
+  lon: 11.6889
+  hoehe: 2003
+  azimut: 70
+  taeler: ["Villnösstal", "Gadertal"]
+  quelle: "peak soaring"
+
+- name: "Penser Joch"
+  geschlecht: "n"
+  lat: 46.8361
+  lon: 11.4417
+  hoehe: 2211
+  azimut: 170
+  taeler: ["Wipptal", "Sarntal"]
+  quelle: "peak soaring"
+
+- name: "Eisjöchl"
+  geschlecht: "n"
+  lat: 46.7500
+  lon: 11.0833
+  hoehe: 2895
+  azimut: 80
+  taeler: ["Passeiertal", "Schnalstal"]
+  quelle: "peak soaring"
+
+- name: "Holzleitensattel"
+  geschlecht: "m"
+  lat: 47.3500
+  lon: 10.9333
+  hoehe: 1126
+  azimut: 0
+  taeler: ["Oberinntal", "Gaistal"]
+  quelle: "peak soaring"
+
+- name: "Mädelejoch"
+  geschlecht: "n"
+  lat: 47.3250
+  lon: 10.3667
+  hoehe: 1974
+  azimut: 0
+  taeler: ["Lechtal", "Trettachtal"]
+  quelle: "peak soaring"
+
+- name: "Bieler Höhe"
+  geschlecht: "f"
+  lat: 46.9181
+  lon: 10.0931
+  hoehe: 2037
+  azimut: 90
+  taeler: ["Montafon", "Paznaun"]
+  quelle: "peak soaring"

@@ -222,6 +222,15 @@
   bemerkung: "Grenztal CH/IT; Ofenpass-Südrampe"
   quelle_url: "https://de.wikipedia.org/wiki/Val_M%C3%BCstair"
 
+- name: "Schnalstal"
+  alternativname: "Val Senales"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Schnalser Bach"
+  laenge_km: 25
+  bemerkung: "Westliches Seitental des Vinschgau; Ötzi-Fundstelle; quelle: peak soaring"
+  quelle_url: "https://de.wikipedia.org/wiki/Schnalstal"
+
 - name: "Eisacktal"
   geschlecht: "n"
   geometrie_quelle: "osm"
@@ -256,6 +265,16 @@
   trennt: ["Dolomiten", "Zillertaler Alpen"]
   bemerkung: "Ladinisches Tal; Seitental des Eisacks bei Brixen"
   quelle_url: "https://de.wikipedia.org/wiki/Gadertal"
+
+- name: "Ahrntal"
+  alternativname: "Valle Aurina"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Ahr (Aurino)"
+  laenge_km: 30
+  trennt: ["Zillertaler Alpen", "Rieserferner-Gruppe"]
+  bemerkung: "Nördlichstes Tal Italiens; Seitental des Pustertals bei Bruneck; quelle: peak soaring"
+  quelle_url: "https://de.wikipedia.org/wiki/Ahrntal"
 
 # ══════════════════════════════════════════════════════════
 # Rhein-System
@@ -635,6 +654,30 @@
   trennt: ["Allgäuer Alpen", "Lechtaler Alpen"]
   bemerkung: "Ab Füssen ins Alpenvorland; Lech gesamt 256 km bis Donau"
   quelle_url: "https://de.wikipedia.org/wiki/Lechtal"
+
+- name: "Illertal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Iller"
+  laenge_km: 90
+  bemerkung: "Oberstdorf–Ulm; alpiner Abschnitt ca. 30 km (Allgäuer Alpen); quelle: peak soaring"
+  quelle_url: "https://de.wikipedia.org/wiki/Illertal"
+
+- name: "Jachenau"
+  geschlecht: "f"
+  geometrie_quelle: "osm"
+  fluss: "Jachen"
+  laenge_km: 15
+  bemerkung: "Seitental südlich von Bad Tölz; Bayerische Voralpen; quelle: peak soaring"
+  quelle_url: "https://de.wikipedia.org/wiki/Jachenau"
+
+- name: "Risstal"
+  geschlecht: "n"
+  geometrie_quelle: "osm"
+  fluss: "Rissbach"
+  laenge_km: 20
+  bemerkung: "Karwendeltal; Hinterriß–Vorderriß; Rissbach mündet in die Isar; quelle: peak soaring"
+  quelle_url: "https://de.wikipedia.org/wiki/Rissbach_(Isar)"
 
 - name: "Aostatal"
   alternativname: "Valle d'Aosta"

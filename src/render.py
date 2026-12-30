@@ -234,9 +234,12 @@ def _render_seen(
 def _render_gipfel(
     region: Region, out_dir: Path, prefix: str,
 ) -> None:
-    """Rendert Gipfel-Overlays (Ring + Bergsymbol + Gebirgsgruppen-Polygon)."""
+    """Rendert Gipfel-Overlays nur für Gipfel mit Relationen."""
     path = CONTENT_DIR / region.key / "gipfel.yaml"
-    items = _load_yaml(path)
+    items = [item for item in _load_yaml(path) if item.get("relationen")]
+
+    for old_overlay in out_dir.glob(f"{prefix}_gipfel_*.{IMG_EXT}"):
+        old_overlay.unlink()
 
     # Gebirgsgruppen-Polygone laden (für den roten Umriss auf der RS)
     gg_features = {}
@@ -248,17 +251,21 @@ def _render_gipfel(
             for feat in gg_data["features"]:
                 gg_features[feat["properties"]["name"]] = feat
 
+    # Gipfel-Lookup für Nachbar-Koordinaten
+    gipfel_lookup = {item["name"]: item for item in items}
+
     for item in items:
         name = item["name"]
         fname = f"{prefix}_gipfel_{_safe_filename(name)}.{IMG_EXT}"
         target = out_dir / fname
-        if target.exists():
-            continue
         gg_name = item.get("gebirgsgruppe", "")
         gg_feat = gg_features.get(gg_name)
+        relationen = item.get("relationen")
         img = render_gipfel_back_overlay(
             region, item["lat"], item["lon"],
             gebirgsgruppe_geojson=gg_feat,
+            relationen=relationen,
+            gipfel_lookup=gipfel_lookup,
         )
         save_image(img, target)
 

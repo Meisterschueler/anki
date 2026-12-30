@@ -59,6 +59,11 @@ SYMBOL_SIZE = 10                       # Halbgröße der Punkt-Symbole
 COLOR_LAKE = (30, 100, 200, 255)       # blau für See-Symbol
 COLOR_VORFLUTER = (230, 140, 0, 200)   # orange für Vorfluter-Korridor
 VALLEY_LINE_WIDTH_MAIN = 8             # Strichstärke Haupttal (breiter)
+COLOR_NEIGHBOR_PEAK = (0, 80, 180, 255)  # blau für Nachbar-Gipfel
+NEIGHBOR_ARROW_WIDTH = 4               # Strichstärke Nachbar-Pfeil
+NEIGHBOR_FONT_SIZE = 28                # Schriftgröße Entfernungslabel
+NEIGHBOR_RING_RADIUS = 36              # Ring-Radius Nachbar-Gipfel
+NEIGHBOR_RING_WIDTH = 4                # Ring-Strichstärke Nachbar
 
 # ==============================================================
 # Talsysteme-Parser (Entwässerungsbaum)
@@ -557,21 +562,139 @@ def render_see_back_overlay(
 def render_gipfel_back_overlay(
     region: Region, lat: float, lon: float,
     gebirgsgruppe_geojson: dict | None = None,
+    relationen: list[dict] | None = None,
+    gipfel_lookup: dict[str, dict] | None = None,
 ) -> Image.Image:
-    """Gipfel-Rückseite: Ring + Bergsymbol + optionaler Gebirgsgruppen-Umriss."""
+    """Gipfel-Rückseite: Ring + Bergsymbol + optionale Relationen.
+
+    Args:
+        relationen: Liste von {name, richtung, distanz_km} Dicts
+        gipfel_lookup: Dict name → {lat, lon, ...} für alle Gipfel der Region
+    """
     w, h = region.image_size()
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    # Gebirgsgruppe als roten Umriss (unter dem Ring)
-    if gebirgsgruppe_geojson:
-        geom = gebirgsgruppe_geojson.get("geometry", gebirgsgruppe_geojson)
-        _draw_polygon_outline(draw, geom, region.bbox, w, h, COLOR_MARKER, RING_WIDTH)
-
     cx, cy = geo_to_pixel(lon, lat, region.bbox, w, h)
-    draw_ring(draw, cx, cy)
+
+    # Relationen einzeichnen (Pfeile + Ringe + Entfernung)
+    if relationen and gipfel_lookup:
+        _draw_neighbor_peaks(img, draw, region, cx, cy, relationen, gipfel_lookup)
+
+    draw_ring(draw, cx, cy, radius=NEIGHBOR_RING_RADIUS, width=NEIGHBOR_RING_WIDTH)
     _draw_mountain_symbol(draw, cx, cy)
     return img
+
+
+def _draw_neighbor_peaks(
+    img: Image.Image, draw: ImageDraw.Draw,
+    region: Region,
+    cx: float, cy: float,
+    relationen: list[dict],
+    gipfel_lookup: dict[str, dict],
+) -> None:
+    """Zeichnet Relationen mit Pfeilen und Entfernungslabels."""
+    font = _load_font(NEIGHBOR_FONT_SIZE)
+    bbox = region.bbox
+    w, h = img.size
+
+    for nb in relationen:
+        nb_name = nb["name"]
+        nb_data = gipfel_lookup.get(nb_name)
+        if not nb_data:
+            continue
+        dist_km = nb["distanz_km"]
+
+        nx, ny = geo_to_pixel(nb_data["lon"], nb_data["lat"], bbox, w, h)
+
+        # Doppelpfeil zwischen den Kreisrändern
+        _draw_arrow(draw, cx, cy, nx, ny,
+                     color=COLOR_NEIGHBOR_PEAK, width=NEIGHBOR_ARROW_WIDTH,
+                 start_offset=NEIGHBOR_RING_RADIUS,
+                 end_offset=NEIGHBOR_RING_RADIUS,
+                 both_ends=True)
+
+        # Entfernungslabel an der Pfeilmitte
+        mid_x = (cx + nx) / 2
+        mid_y = (cy + ny) / 2
+        label = f"{dist_km} km"
+        _draw_label(draw, mid_x, mid_y, label, font,
+                     color=COLOR_NEIGHBOR_PEAK, bg=(255, 255, 255, 220))
+
+        # Ring + Bergsymbol am Nachbarn
+        draw_ring(draw, nx, ny,
+                  radius=NEIGHBOR_RING_RADIUS,
+                  width=NEIGHBOR_RING_WIDTH,
+                  color=COLOR_NEIGHBOR_PEAK)
+        _draw_mountain_symbol(draw, nx, ny,
+                               size=SYMBOL_SIZE - 2,
+                               color=COLOR_MARKER)
+
+
+def _draw_arrow(
+    draw: ImageDraw.Draw,
+    x1: float, y1: float, x2: float, y2: float,
+    color: tuple, width: int,
+    start_offset: int = 0, end_offset: int = 0,
+    head_length: int = 16, head_angle: float = 25.0,
+    both_ends: bool = False,
+) -> None:
+    """Zeichnet einen Pfeil von (x1,y1) nach (x2,y2) mit einer oder zwei Spitzen.
+
+    start_offset/end_offset: Abstand vom Start/Endpunkt (um Ringe nicht zu überzeichnen).
+    """
+    dx = x2 - x1
+    dy = y2 - y1
+    length = math.hypot(dx, dy)
+    if length < 1:
+        return
+
+    # Einheitsvektor
+    ux, uy = dx / length, dy / length
+
+    # Offset-Punkte
+    ax = x1 + ux * start_offset
+    ay = y1 + uy * start_offset
+    bx = x2 - ux * end_offset
+    by = y2 - uy * end_offset
+
+    # Linie
+    draw.line([(ax, ay), (bx, by)], fill=color, width=width)
+
+    angle = math.radians(head_angle)
+
+    def _draw_head(px: float, py: float, vx: float, vy: float) -> None:
+        for sign in (-1, 1):
+            hx = px - head_length * (vx * math.cos(angle) - sign * vy * math.sin(angle))
+            hy = py - head_length * (vy * math.cos(angle) + sign * vx * math.sin(angle))
+            draw.line([(px, py), (hx, hy)], fill=color, width=width)
+
+    # Pfeilspitze am Endpunkt
+    _draw_head(bx, by, ux, uy)
+
+    if both_ends:
+        _draw_head(ax, ay, -ux, -uy)
+
+
+def _draw_label(
+    draw: ImageDraw.Draw,
+    cx: float, cy: float,
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    color: tuple = (0, 0, 0, 255),
+    bg: tuple = (255, 255, 255, 200),
+    padding: int = 4,
+) -> None:
+    """Zeichnet einen Text mit Hintergrund-Rechteck, zentriert auf (cx, cy)."""
+    bb = draw.textbbox((0, 0), text, font=font)
+    tw = bb[2] - bb[0]
+    th = bb[3] - bb[1]
+    rx = cx - tw / 2 - padding
+    ry = cy - th / 2 - padding
+    draw.rectangle([rx, ry, rx + tw + 2 * padding, ry + th + 2 * padding],
+                    fill=bg, outline=color, width=1)
+    draw.text((cx - tw / 2 - bb[0], cy - th / 2 - bb[1]),
+              text, fill=color, font=font)
 
 
 def render_pass_back_overlay(

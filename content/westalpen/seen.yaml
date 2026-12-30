@@ -3,16 +3,6 @@
 # geschlecht: m/f/n (der/die/das) — Seen sind immer m
 # Diese Liste wird nach und nach erweitert.
 
-- name: "Genfersee"
-  geschlecht: "m"
-  lat: 46.4500
-  lon: 6.5200
-
-- name: "Lago Maggiore"
-  geschlecht: "m"
-  lat: 45.9500
-  lon: 8.6333
-
 - name: "Vierwaldstättersee"
   geschlecht: "m"
   lat: 47.0167
@@ -27,3 +17,28 @@
   geschlecht: "m"
   lat: 46.0167
   lon: 9.2667
+
+# ── Peak Soaring ────────────────────────────────────────
+- name: "Genfersee"
+  geschlecht: "m"
+  lat: 46.4500
+  lon: 6.5200
+  quelle: "peak soaring"
+
+- name: "Lago Maggiore"
+  geschlecht: "m"
+  lat: 45.9500
+  lon: 8.6333
+  quelle: "peak soaring"
+
+- name: "Lac de Sainte-Croix"
+  geschlecht: "m"
+  lat: 43.7600
+  lon: 6.1800
+  quelle: "peak soaring"
+
+- name: "Lac de Serre-Ponçon"
+  geschlecht: "m"
+  lat: 44.5300
+  lon: 6.3300
+  quelle: "peak soaring"

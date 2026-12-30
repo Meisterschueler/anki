@@ -42,15 +42,15 @@ Tests: `python -m pytest tests/ -x -q`
 content/
 ├── regions.yaml              # Regionen mit bbox, kartentypen
 ├── staedte.yaml              # Städte für Kontext-Layer
-├── taeler.yaml               # Alle Täler: name, geschlecht, fluss, laenge_km, …
+├── taeler.yaml               # Alle Täler: name, geschlecht, geometrie_quelle, fluss, laenge_km, trennt, bemerkung, quelle_url, …
 ├── talsysteme_baum.yaml      # Entwässerungshierarchie (Verschachtelung = mündet in)
 ├── {region}/
 │   ├── taeler.yaml           # Namensliste → referenziert content/taeler.yaml
 │   ├── seen.yaml             # name, geschlecht, lat, lon
-│   ├── gipfel.yaml           # name, geschlecht, lat, lon, hoehe, gebirgsgruppe
+│   ├── gipfel.yaml           # name, geschlecht, lat, lon, hoehe, gebirgsgruppe, [quelle], [wiki_langs], [schartenhoehe], [relationen]
 │   ├── paesse.yaml           # name, geschlecht, lat, lon, hoehe, azimut, taeler
-│   ├── gebirgsgruppen.yaml   # name, abkuerzung, osm_relation_id
-│   └── einzugsgebiete.yaml   # name, lat, lon
+│   ├── gebirgsgruppen.yaml   # name, nr, osm_relation_id, grossgliederung, geschlecht, nachbarn
+│   └── einzugsgebiete.yaml   # name, geschlecht, lat, lon
 ```
 
 - Geometrien werden über den **Namen** mit GeoJSON in `data/osm/` verknüpft — keine hardcodierten Koordinaten im YAML

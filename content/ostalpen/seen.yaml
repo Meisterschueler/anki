@@ -18,11 +18,6 @@
   lat: 45.6500
   lon: 10.6333
 
-- name: "Achensee"
-  geschlecht: "m"
-  lat: 47.4333
-  lon: 11.7167
-
 - name: "Wörthersee"
   geschlecht: "m"
   lat: 46.6250
@@ -52,3 +47,20 @@
   geschlecht: "m"
   lat: 47.8667
   lon: 13.5333
+
+# ── Peak Soaring ────────────────────────────────────────
+- name: "Achensee"
+  geschlecht: "m"
+  lat: 47.4333
+  lon: 11.7167
+  quelle: "peak soaring"
+
+- name: "Reschensee"
+  geschlecht: "m"
+  lat: 46.8167
+  lon: 10.5333
+
+- name: "Tegernsee"
+  geschlecht: "m"
+  lat: 47.7130
+  lon: 11.7583

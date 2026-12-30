@@ -2,33 +2,19 @@
 # geschlecht: m/f/n (der/die/das)
 # Diese Liste wird nach und nach erweitert.
 
-- name: "Großglockner"
-  geschlecht: "m"
-  lat: 47.0742
-  lon: 12.6947
-  hoehe: 3798
-  gebirgsgruppe: "Glocknergruppe"
-
 - name: "Wildspitze"
   geschlecht: "f"
   lat: 46.8853
   lon: 10.8672
   hoehe: 3768
   gebirgsgruppe: "Ötztaler Alpen"
-
-- name: "Großvenediger"
-  geschlecht: "m"
-  lat: 47.1092
-  lon: 12.3464
-  hoehe: 3657
-  gebirgsgruppe: "Venedigergruppe"
-
-- name: "Zugspitze"
-  geschlecht: "f"
-  lat: 47.4211
-  lon: 10.9853
-  hoehe: 2962
-  gebirgsgruppe: "Wettersteingebirge und Mieminger Kette"
+  relationen:
+    - name: "Ortler"
+      richtung: "SSW"
+      distanz_km: 49
+    - name: "Zugspitze"
+      richtung: "N"
+      distanz_km: 60
 
 - name: "Ortler"
   geschlecht: "m"
@@ -36,6 +22,16 @@
   lon: 10.5428
   hoehe: 3905
   gebirgsgruppe: "Ortler-Alpen"
+  relationen:
+    - name: "Wildspitze"
+      richtung: "NNO"
+      distanz_km: 49
+    - name: "Piz Bernina"
+      richtung: "WSW"
+      distanz_km: 50
+    - name: "Marmolada"
+      richtung: "O"
+      distanz_km: 101
 
 - name: "Piz Bernina"
   geschlecht: "m"
@@ -43,6 +39,10 @@
   lon: 9.9083
   hoehe: 4049
   gebirgsgruppe: "Bernina-Alpen"
+  relationen:
+    - name: "Ortler"
+      richtung: "ONO"
+      distanz_km: 50
 
 - name: "Marmolada"
   geschlecht: "f"
@@ -50,6 +50,16 @@
   lon: 11.8608
   hoehe: 3343
   gebirgsgruppe: "Dolomiten"
+  relationen:
+    - name: "Großvenediger"
+      richtung: "NNO"
+      distanz_km: 84
+    - name: "Ortler"
+      richtung: "W"
+      distanz_km: 101
+    - name: "Triglav"
+      richtung: "O"
+      distanz_km: 152
 
 - name: "Triglav"
   geschlecht: "m"
@@ -57,13 +67,13 @@
   lon: 13.8364
   hoehe: 2864
   gebirgsgruppe: "Julische Alpen"
-
-- name: "Dachstein"
-  geschlecht: "m"
-  lat: 47.4753
-  lon: 13.6061
-  hoehe: 2995
-  gebirgsgruppe: "Dachsteingebirge"
+  relationen:
+    - name: "Dobratsch"
+      richtung: "NNW"
+      distanz_km: 28
+    - name: "Marmolada"
+      richtung: "W"
+      distanz_km: 152
 
 - name: "Hochkönig"
   geschlecht: "m"
@@ -71,3 +81,348 @@
   lon: 13.0617
   hoehe: 2941
   gebirgsgruppe: "Berchtesgadener Alpen"
+  relationen:
+    - name: "Dachstein"
+      richtung: "O"
+      distanz_km: 41
+    - name: "Großglockner"
+      richtung: "SW"
+      distanz_km: 47
+    - name: "Wilder Kaiser"
+      richtung: "WNW"
+      distanz_km: 59
+
+- name: "Wilder Kaiser"
+  geschlecht: "m"
+  lat: 47.5617
+  lon: 12.3022
+  hoehe: 2344
+  gebirgsgruppe: "Kaisergebirge"
+  quelle: "Wikipedia"
+  relationen:
+    - name: "Hochkönig"
+      richtung: "OSO"
+      distanz_km: 59
+    - name: "Hafelekarspitze"
+      richtung: "WSW"
+      distanz_km: 74
+
+- name: "Dobratsch"
+  geschlecht: "m"
+  lat: 46.6036
+  lon: 13.6642
+  hoehe: 2166
+  gebirgsgruppe: "Gailtaler Alpen"
+  quelle: "Wikipedia"
+  relationen:
+    - name: "Triglav"
+      richtung: "SSO"
+      distanz_km: 28
+    - name: "Großglockner"
+      richtung: "NW"
+      distanz_km: 90
+
+- name: "Grimming"
+  geschlecht: "m"
+  lat: 47.5206
+  lon: 14.0169
+  hoehe: 2351
+  gebirgsgruppe: "Dachsteingebirge"
+  relationen:
+    - name: "Dachstein"
+      richtung: "W"
+      distanz_km: 31
+
+# Peak-Soaring-Gipfel (aus: Benjamin Bachmaier, "Peak Soaring")
+# Koordinaten: korrigierte Gipfel-Koordinaten aus classifications/pois.py (Commit 0c4d8a9)
+#
+# ABWEICHUNGEN Buch vs. OSM/Realität:
+# ── Namensabweichungen ──
+#   Buch                    → hier verwendet           Anmerkung
+#   "Hohe Kiste"            → "Hohe Kisten"            Plural auf OSM
+#   "Volldöpp" (1509 m)     → "Voldöppberg"            Buch nutzt Ortsname statt Gipfelname
+# ── Höhenabweichungen ──
+#   Hafelekar               Buch: 3599 m, OSM: 2334 m  Offensichtlicher Druckfehler im Buch
+#   Hirschberg              Buch: 1660 m, OSM: 1670 m  Mittagsspitze; OSM-Wert übernommen
+# ── Koordinatenabweichungen (Nominatim → Gipfel korrigiert) ──
+#   Blomberg, Heimgarten, Hafelekar, Stanser Joch, Voldöppberg, Schlossberg
+# ── Übersprungen ──
+#   Nockspitze (47.23, 11.38): nicht im Buch bestätigt, ersetzt durch Hochnissl
+
+- name: "Großglockner"
+  geschlecht: "m"
+  lat: 47.0742
+  lon: 12.6947
+  hoehe: 3798
+  gebirgsgruppe: "Glocknergruppe"
+  quelle: "peak soaring"
+  relationen:
+    - name: "Großvenediger"
+      richtung: "W"
+      distanz_km: 27
+    - name: "Hochkönig"
+      richtung: "NO"
+      distanz_km: 47
+    - name: "Dobratsch"
+      richtung: "SO"
+      distanz_km: 90
+
+- name: "Großvenediger"
+  geschlecht: "m"
+  lat: 47.1092
+  lon: 12.3464
+  hoehe: 3657
+  gebirgsgruppe: "Venedigergruppe"
+  quelle: "peak soaring"
+  relationen:
+    - name: "Großglockner"
+      richtung: "O"
+      distanz_km: 27
+    - name: "Marmolada"
+      richtung: "SSW"
+      distanz_km: 84
+
+- name: "Zugspitze"
+  geschlecht: "f"
+  lat: 47.4211
+  lon: 10.9853
+  hoehe: 2962
+  gebirgsgruppe: "Wettersteingebirge und Mieminger Kette"
+  quelle: "peak soaring"
+  relationen:
+    - name: "Hafelekarspitze"
+      richtung: "OSO"
+      distanz_km: 33
+    - name: "Wildspitze"
+      richtung: "S"
+      distanz_km: 60
+
+- name: "Dachstein"
+  geschlecht: "m"
+  lat: 47.4753
+  lon: 13.6061
+  hoehe: 2995
+  gebirgsgruppe: "Dachsteingebirge"
+  quelle: "peak soaring"
+  relationen:
+    - name: "Grimming"
+      richtung: "O"
+      distanz_km: 31
+    - name: "Hochkönig"
+      richtung: "W"
+      distanz_km: 41
+
+- name: "Blomberg"
+  geschlecht: "m"
+  lat: 47.7333
+  lon: 11.4917
+  hoehe: 1236
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
+
+- name: "Rabenkopf"
+  geschlecht: "m"
+  lat: 47.6504
+  lon: 11.412
+  hoehe: 1555
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
+
+- name: "Benediktenwand"
+  geschlecht: "f"
+  lat: 47.6532
+  lon: 11.4655
+  hoehe: 1800
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
+
+- name: "Latschenkopf"
+  geschlecht: "m"
+  lat: 47.6566
+  lon: 11.499
+  hoehe: 1488
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
+
+- name: "Jochberg"
+  geschlecht: "m"
+  lat: 47.6259
+  lon: 11.3719
+  hoehe: 1565
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
+
+- name: "Heimgarten"
+  geschlecht: "m"
+  lat: 47.6136
+  lon: 11.2819
+  hoehe: 1791
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
+
+- name: "Hirschberg"
+  geschlecht: "m"
+  lat: 47.6608
+  lon: 11.6961
+  hoehe: 1670
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
+
+- name: "Hohe Kisten"
+  geschlecht: "f"
+  lat: 47.5611
+  lon: 11.208
+  hoehe: 1922
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
+
+- name: "Wank"
+  geschlecht: "m"
+  lat: 47.5087
+  lon: 11.143
+  hoehe: 1780
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
+
+- name: "Kramerspitz"
+  geschlecht: "f"
+  lat: 47.5069
+  lon: 11.0473
+  hoehe: 1985
+  gebirgsgruppe: "Ammergauer Alpen"
+  quelle: "peak soaring"
+
+- name: "Schlossberg"
+  geschlecht: "m"
+  lat: 47.4607
+  lon: 10.6988
+  hoehe: 1283
+  gebirgsgruppe: "Ammergauer Alpen"
+  quelle: "peak soaring"
+
+- name: "Wallberg"
+  geschlecht: "m"
+  lat: 47.6659
+  lon: 11.7968
+  hoehe: 1722
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
+
+- name: "Östliche Karwendelspitze"
+  geschlecht: "f"
+  lat: 47.4449
+  lon: 11.4214
+  hoehe: 2537
+  gebirgsgruppe: "Karwendel"
+  quelle: "peak soaring"
+
+- name: "Westliche Karwendelspitze"
+  geschlecht: "f"
+  lat: 47.43
+  lon: 11.2989
+  hoehe: 2385
+  gebirgsgruppe: "Karwendel"
+  quelle: "peak soaring"
+
+- name: "Birkkarspitze"
+  geschlecht: "f"
+  lat: 47.4113
+  lon: 11.4376
+  hoehe: 2749
+  gebirgsgruppe: "Karwendel"
+  quelle: "peak soaring"
+
+- name: "Großer Bettelwurf"
+  geschlecht: "m"
+  lat: 47.3442
+  lon: 11.5199
+  hoehe: 2726
+  gebirgsgruppe: "Karwendel"
+  quelle: "peak soaring"
+
+- name: "Hafelekarspitze"
+  geschlecht: "f"
+  lat: 47.3128
+  lon: 11.3864
+  hoehe: 2334
+  gebirgsgruppe: "Karwendel"
+  quelle: "peak soaring"
+  relationen:
+    - name: "Zugspitze"
+      richtung: "WNW"
+      distanz_km: 33
+    - name: "Wilder Kaiser"
+      richtung: "ONO"
+      distanz_km: 74
+
+- name: "Hintere Brandjochspitze"
+  geschlecht: "f"
+  lat: 47.2953
+  lon: 11.3356
+  hoehe: 2599
+  gebirgsgruppe: "Karwendel"
+  quelle: "peak soaring"
+
+- name: "Stanser Joch"
+  geschlecht: "n"
+  lat: 47.3994
+  lon: 11.6989
+  hoehe: 2102
+  gebirgsgruppe: "Karwendel"
+  quelle: "peak soaring"
+
+- name: "Bärenkopf"
+  geschlecht: "m"
+  lat: 47.4148
+  lon: 11.7123
+  hoehe: 1991
+  gebirgsgruppe: "Karwendel"
+  quelle: "peak soaring"
+
+- name: "Hochnissl"
+  geschlecht: "m"
+  lat: 47.3669
+  lon: 11.6181
+  hoehe: 2547
+  gebirgsgruppe: "Karwendel"
+  quelle: "peak soaring"
+
+- name: "Voldöppberg"
+  geschlecht: "m"
+  lat: 47.4744
+  lon: 11.8884
+  hoehe: 1509
+  gebirgsgruppe: "Brandenberger Alpen (Rofangebirge)"
+  quelle: "peak soaring"
+
+- name: "Kienberg"
+  geschlecht: "m"
+  lat: 47.5156
+  lon: 11.9492
+  hoehe: 1786
+  gebirgsgruppe: "Brandenberger Alpen (Rofangebirge)"
+  quelle: "peak soaring"
+
+- name: "Pendling"
+  geschlecht: "m"
+  lat: 47.5713
+  lon: 12.109
+  hoehe: 1563
+  gebirgsgruppe: "Brandenberger Alpen (Rofangebirge)"
+  quelle: "peak soaring"
+
+- name: "Seeberg"
+  geschlecht: "m"
+  lat: 47.6642
+  lon: 11.9978
+  hoehe: 1538
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
+
+- name: "Maroldschneid"
+  geschlecht: "f"
+  lat: 47.6436
+  lon: 11.9667
+  hoehe: 1688
+  gebirgsgruppe: "Bayerische Voralpen"
+  quelle: "peak soaring"
